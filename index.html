@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</title>
-<link rel="icon" href="logo.jpg">
+<link rel="icon" href="logo.png"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0d3f66">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0d3f66;--night:#072640;--gold:#b98f2f;--sun:#f1d68a;--ivory:#faf8f2;--teal:#0f7c6b;--rose:#ab3652;--ease:cubic-bezier(.2,.8,.2,1)}
@@ -51,22 +52,29 @@ footer{background:var(--night);color:#fff;text-align:center;padding:26px}
 .cols{display:flex;gap:8px;align-items:flex-end;padding:12px;min-height:200px}.cols div{flex:1;min-width:52px;text-align:center}.cols i{display:block;border-radius:8px 8px 0 0;background:linear-gradient(var(--gold),var(--navy));animation:up .8s var(--ease)}@keyframes up{from{height:0}}
 #doc{display:none;text-align:center;padding:24px}#doc table{margin-bottom:16px}
 @media print{.doc>*{display:none!important}.doc #doc{display:block!important}}
+.hero{background:radial-gradient(circle at 50% 30%,#fff 30%,#f4ead0);color:var(--night);text-align:center;padding:32px 0 48px;border-bottom:5px solid var(--gold)}.hero .wrap{display:block}.hero h1{color:var(--navy)}.hero img{display:block;width:min(520px,92%);margin:0 auto 16px;animation:rise 1s var(--ease)}
+.slip{max-width:520px;margin:auto;border:2px solid #0d3f66;border-radius:12px;padding:20px;text-align:left}.slip td{white-space:normal}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}@keyframes grow{from{width:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{nav,footer,form,.tools,.tabs,#toast,.act,#admin>h2{display:none!important}.print{display:block}th{background:#eee;color:#000}table{font-size:11px;white-space:normal}th,td{border:1px solid #555;padding:4px}}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><img src="logo.jpg" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><button id="go">এডমিন</button></div></nav>
+<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><button id="go">এডমিন</button></div></nav>
 
 <main id="site">
   <div class="hero"><div class="wrap">
-    <div><h1>আপনার সেবা, আমাদের দায়িত্ব</h1><p>ঝামেলাহীন অনলাইন আবেদন, কম্পিউটার প্রশিক্ষণ ও সব ধরনের ডিজিটাল সেবা।</p><p style="margin-top:22px"><a class="btn gold" href="#products">পণ্য দেখুন</a></p></div>
-    <div class="arch"><img src="logo.jpg" alt="মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার"></div>
+    <img src="logo.png" alt="মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার">
+    <h1>আপনার সেবা, আমাদের দায়িত্ব</h1><p>ঝামেলাহীন অনলাইন আবেদন, কম্পিউটার প্রশিক্ষণ ও সব ধরনের ডিজিটাল সেবা।</p>
+    <p style="margin-top:20px"><a class="btn gold" href="#products">পণ্য দেখুন</a></p>
   </div></div>
   <section class="wrap"><h2>আমাদের সেবা</h2><div class="cards" id="services"></div></section>
   <section class="wrap"><h2>আবেদনের অবস্থা যাচাই</h2><form id="check"><input name="appno" placeholder="আবেদন নাম্বার" required><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><button>যাচাই করুন</button></form><p id="result" role="status"></p></section>
+  <section class="wrap"><h2>সেবার রেট কার্ড</h2><div id="rates">লোড হচ্ছে…</div></section>
+  <section class="wrap"><h2>অনলাইনে কাজের অনুরোধ</h2><form id="request"><input name="name" placeholder="আপনার নাম" required maxlength="80"><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><select name="service"><option>অন্যান্য</option></select><input name="details" placeholder="কাজের বিবরণ" maxlength="500"><button>অনুরোধ পাঠান</button></form></section>
+  <section class="wrap"><h2>অনলাইন ভর্তি ফরম</h2><form id="admission"><input name="name" placeholder="শিক্ষার্থীর নাম" required maxlength="80"><input name="guardian" placeholder="পিতা / অভিভাবক" maxlength="80"><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><select name="course" aria-label="কোর্স"><option>বেসিক কম্পিউটার</option></select><input name="address" placeholder="ঠিকানা" maxlength="200"><button>আবেদন করুন</button></form></section>
   <section class="wrap" id="products"><h2>আমাদের পণ্য</h2><div class="cards" id="shop">পণ্য আসছে…</div></section>
+  <section class="wrap"><h2>ঠিকানা ও যোগাযোগ</h2><div id="contactinfo"></div><iframe title="দোকানের ম্যাপ" loading="lazy" style="width:100%;height:320px;border:0;border-radius:16px;margin-top:12px" src="https://www.google.com/maps?q=রাজগঞ্জ+বাজার,+বেগমগঞ্জ,+নোয়াখালী&output=embed"></iframe></section>
 </main>
 
 <main id="admin" class="wrap" hidden>
@@ -94,7 +102,7 @@ const img = p => p.image.startsWith('data:image/') ? `<img src="${esc(p.image)}"
 function shop(list) {
   $('#shop').innerHTML = list.map(p => `<div class="card">${img(p)}<h3>${esc(p.name)}</h3><div class="price">${tk(p.price)}</div><p>${esc(p.details)}</p></div>`).join('') || 'এখনো কোনো পণ্য যোগ করা হয়নি।';
 }
-const load = () => fetch(API).then(r => r.json()).then(r => shop(r.products)).catch(() => $('#shop').textContent = 'পণ্য লোড করা যায়নি।');
+const load = () => fetch(API).then(r => r.json()).then(r => { shop(r.products); rates(r.rates || []); courses(r.courses || []); }).catch(() => $('#shop').textContent = 'পণ্য লোড করা যায়নি।');
 load();
 
 const toast = (m, t = 3500) => { $('#toast').textContent = m; clearTimeout(toast.t); toast.t = setTimeout(() => $('#toast').textContent = '', t); };
@@ -307,9 +315,9 @@ draw = () => {
 
 // রিসিট, রিপোর্ট ও সার্টিফিকেট: প্রিন্ট থেকে "Save as PDF"
 function printDoc(html) {
-  $('#doc').innerHTML = `<img src="logo.jpg" width="110"><h2>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</h2>` + html;
+  $('#doc').innerHTML = `<img src="logo.png" width="110"><h2>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</h2><p>${SHOP.address}<br>${SHOP.phones.map(p => p.join(': ')).join(' | ')}</p>` + html;
   document.body.classList.add('doc');
-  $('#doc img').decode().finally(() => print());
+  $('#doc img').decode().finally(() => setTimeout(print, 400));
 }
 onafterprint = () => document.body.classList.remove('doc');
 $('#panel').addEventListener('click', async e => {
@@ -317,9 +325,9 @@ $('#panel').addEventListener('click', async e => {
   if (d.span) { span = d.span; draw(); }
   else if ('backup' in d) await api({action:'backup'});
   else if (d.receipt) {
-    const r = D[tab].find(x => x.id === d.receipt), st = tab === 'students';
-    const paid = tab === 'txns' ? r.amount : r.paid, due = tab === 'txns' ? r.due : st ? owed(r) : r.fee - r.paid;
-    printDoc(`<h3>মানি রিসিট নং ${esc(r.serial || r.id.slice(0,6))}</h3><p>তারিখ: ${esc(r.date)}<br>নাম: ${esc(r.applicant || r.name)}<br>বিবরণ: ${esc(tab === 'births' ? r.kind + ' আবেদন ' + r.appno : st ? r.course : r.category + ' ' + r.details)}</p><h3>জমা: ${tk(paid)} · বাকি: ${tk(due)}</h3><p style="margin-top:60px">গ্রহীতার স্বাক্ষর ____________</p>`);
+    const k = tab === 'receipt' ? 'txns' : tab, r = D[k].find(x => x.id === d.receipt), st = k === 'students';
+    const paid = k === 'txns' ? r.amount : r.paid, due = k === 'txns' ? r.due : st ? owed(r) : r.fee - r.paid;
+    slip(r, k, paid, due);
   } else if (d.cert) {
     const r = D.students.find(x => x.id === d.cert);
     printDoc(`<h1>প্রশিক্ষণ সনদ</h1><p>এই মর্মে প্রত্যয়ন করা যাচ্ছে যে <b>${esc(r.name)}</b> আমাদের প্রতিষ্ঠান থেকে <b>${esc(r.course)}</b> কোর্স সফলভাবে সম্পন্ন করেছেন।</p><p style="margin-top:80px">পরিচালকের স্বাক্ষর ____________</p>`);
@@ -331,6 +339,37 @@ $('#panel').addEventListener('click', async e => {
   }
 });
 
+function slip(r, k, paid, due) {
+  const what = k === 'births' ? r.kind + ' আবেদন ' + r.appno : k === 'students' ? r.course : r.category + ' ' + r.details;
+  const line = [['রিসিট নং', r.serial || r.id.slice(0,6)], ['তারিখ', r.date], ['নাম', r.applicant || r.name], ['মোবাইল', r.phone], ['বিবরণ', what], ['পেমেন্ট মাধ্যম', r.method || METHODS[0]], ['জমা', tk(paid)], ['বাকি', tk(due)]];
+  printDoc(`<div class="slip"><h3 style="text-align:center">মানি রিসিট</h3><table>${line.map(([a,b]) => `<tr><td>${a}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</table><p style="margin-top:50px;text-align:right">গ্রহীতার স্বাক্ষর ____________</p><div id="qr"></div><small>স্ক্যান করে অবস্থা দেখুন</small></div>`);
+  if (window.QRCode) new QRCode($('#qr'), {text: location.origin + location.pathname + '?track=' + r.id, width: 110, height: 110});
+}
+
+TABS.receipt = 'মানি রিসিট';
+let draft = '';
+const drawAll = draw;
+draw = () => {
+  drawAll();
+  if (tab !== 'receipt') return;
+  const input = (k, l, type = 'text', req = '') => `<label>${l}<input name="${k}" type="${type}" ${req} ${type === 'number' ? 'min="0" step="any"' : ''}></label>`;
+  const pick = (k, l, a) => `<label>${l}<select name="${k}">${a.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>`;
+  const recent = D.txns.filter(t => t.type === 'আয়').sort((a,b) => Number(b.serial) - Number(a.serial)).slice(0, 15);
+  $('#view').innerHTML = `<h2>মানি রিসিট</h2><form id="rcpt">${input('name','কাস্টমারের নাম','text','required')}${input('phone','মোবাইল','tel')}${pick('category','খাত',cats('আয়'))}${input('details','বিবরণ')}${input('amount','জমা টাকা','number','required')}${input('due','বাকি','number')}${pick('method','পেমেন্ট মাধ্যম',METHODS)}<button class="gold">সেভ ও রিসিট প্রিন্ট</button></form><h3>সাম্প্রতিক রিসিট</h3>` +
+    table(['নং','তারিখ','নাম','জমা'], recent.map(r => `<tr>${tr([esc(r.serial), r.date, esc(r.name), tk(r.amount)])}<td class="act"><button data-receipt="${esc(r.id)}">প্রিন্ট</button></td></tr>`).join(''));
+};
+const submitOther = $('#view').onsubmit;
+$('#view').onsubmit = async e => {
+  if (e.target.id !== 'rcpt') return submitOther(e);
+  e.preventDefault();
+  draft ||= uid();
+  const row = {...Object.fromEntries(new FormData(e.target)), id: draft, date: day(), type: 'আয়'};
+  if (!await api({action:'save', table:'txns', row})) return;
+  draft = ''; draw();
+  const r = D.txns.find(t => t.id === row.id);
+  slip(r, 'txns', r.amount, r.due);
+};
+
 $('#check').onsubmit = async e => {
   e.preventDefault();
   const out = $('#result'); out.textContent = 'খোঁজা হচ্ছে…';
@@ -340,6 +379,101 @@ $('#check').onsubmit = async e => {
   } catch { out.textContent = 'সংযোগ হয়নি, আবার চেষ্টা করুন'; }
 };
 setInterval(() => $('#clock').textContent = new Date().toLocaleString('bn-BD', {weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit', second:'2-digit'}), 1000);
+
+const SHOP = {address:'রাজগঞ্জ বাজার, বোর্ড অফিস সংলগ্ন, দোকান নং ০৪, রাজগঞ্জ, বেগমগঞ্জ, নোয়াখালী', phones:[['দোকান','01623832754'],['অপারেটর','01872241478']], hours:''};
+$('#contactinfo').innerHTML = `<p>${SHOP.address}</p>` + SHOP.phones.map(([l,n]) => `<p><b>${l}:</b> ${n} — <a href="tel:${n}">Call</a> · <a href="https://wa.me/88${n}" target="_blank" rel="noopener">WhatsApp</a></p>`).join('') + (SHOP.hours && `<p>খোলা: ${SHOP.hours}</p>`);
+$('footer').innerHTML += `<p>${SHOP.address}<br>${SHOP.phones.map(p => p.join(': ')).join(' | ')}</p>`;
+
+function rates(list) {
+  $('#rates').innerHTML = list.length ? table(['সেবা','মূল্য','বিবরণ'], list.map(r => `<tr>${tr([esc(r.name), tk(r.price), esc(r.note)])}<td></td></tr>`).join('')) : '<p>রেট জানতে ফোন করুন।</p>';
+  $('#request select').innerHTML = [...list.map(r => r.name), 'অন্যান্য'].map(n => `<option>${esc(n)}</option>`).join('');
+}
+$('#request').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector('button'); b.disabled = true;
+  try {
+    const r = await (await fetch(API, {method:'POST', body:JSON.stringify({action:'request', ...Object.fromEntries(new FormData(f))})})).json();
+    if (!r.ok) throw Error(r.error);
+    f.reset(); toast('অনুরোধ পাঠানো হয়েছে। আমরা ফোন করব।', 6000);
+  } catch (err) { toast(err.name === 'Error' ? err.message : 'পাঠানো যায়নি, ফোন করুন'); }
+  b.disabled = false;
+};
+
+const prevFields = fields;
+fields = () => ({...prevFields(),
+  rates: [['name','সেবার নাম','text',1],['price','মূল্য','number',1],['note','বিবরণ','text']],
+  requests: [['date','তারিখ','date',1],['name','নাম','text',1],['phone','মোবাইল','tel',1],['service','সেবা','text'],['details','বিবরণ','text'],['status','অবস্থা',['নতুন','চলমান','সম্পন্ন','বাতিল'],1]]});
+Object.assign(TABS, {requests:'অনলাইন অনুরোধ', rates:'রেট কার্ড'});
+const prevDraw = draw;
+draw = () => {
+  TABS.requests = `অনলাইন অনুরোধ (${D.requests.filter(r => r.status === 'নতুন').length})`;
+  prevDraw();
+  if (tab === 'rates') $('#view').innerHTML = `<h2>${TABS.rates}</h2>` + form(tab) + table(['সেবা','মূল্য','বিবরণ'], D.rates.map(r => `<tr>${tr([esc(r.name), tk(r.price), esc(r.note)])}${acts(r)}</tr>`).join(''));
+  if (tab === 'requests') $('#view').innerHTML = `<h2>${TABS.requests}</h2>` + (edit.id ? form(tab) : '') +
+    table(['তারিখ','নাম ও মোবাইল','সেবা ও বিবরণ','অবস্থা'], [...D.requests].reverse().map(r => `<tr>${tr([r.date, esc(r.name) + '<br>' + esc(r.phone), esc(r.service) + '<br>' + esc(r.details), esc(r.status)])}${acts(r, contact(r.phone, `প্রিয় ${r.name}, আপনার অনুরোধ পেয়েছি`))}</tr>`).join(''));
+};
+
+const track = new URLSearchParams(location.search).get('track');
+if (track) {
+  $('#result').textContent = 'খোঁজা হচ্ছে…'; $('#result').scrollIntoView();
+  fetch(API + '?' + new URLSearchParams({track})).then(r => r.json())
+    .then(r => $('#result').textContent = r.ok ? `${r.kind} (${r.date}) — অবস্থা: ${r.status}` : r.error)
+    .catch(() => $('#result').textContent = 'সংযোগ হয়নি');
+}
+if (location.hash === '#admin') $('#go').click();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+$('#admission').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector('button'); b.disabled = true;
+  try {
+    const r = await (await fetch(API, {method:'POST', body:JSON.stringify({action:'admission', ...Object.fromEntries(new FormData(f))})})).json();
+    if (!r.ok) throw Error(r.error);
+    f.reset(); toast('ভর্তি আবেদন জমা হয়েছে। আমরা যোগাযোগ করব।', 6000);
+  } catch (err) { toast(err.name === 'Error' ? err.message : 'পাঠানো যায়নি, ফোন করুন'); }
+  b.disabled = false;
+};
+function courses(list) {
+  if (list.length) $('#admission select').innerHTML = list.map(c => `<option>${esc(c)}</option>`).join('');
+}
+
+const mobile = s => String(s || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).match(/01\d{9}/)?.[0];
+let cust = '';
+// এক নাম্বারের সব কাজ, জমা ও বাকি
+function ledger() {
+  const linked = new Set([...D.births, ...D.students].map(x => x.id));
+  const all = [
+    ...D.txns.filter(t => t.type === 'আয়' && !linked.has(t.ref)).map(t => ({date:t.date, name:t.name, phone:mobile(t.phone), what:t.category + ' ' + t.details, paid:Number(t.amount), due:Number(t.due)})),
+    ...D.births.map(b => ({date:b.date, name:b.applicant, phone:mobile(b.phone), what:b.kind + ' আবেদন ' + b.appno + ' (' + b.status + ')', paid:Number(b.paid), due:b.status === 'বাতিল' ? 0 : Math.max(0, b.fee - b.paid)})),
+    ...D.students.map(s => ({date:s.date, name:s.name, phone:mobile(s.phone), what:'কোর্স: ' + s.course + ' (' + s.status + ')', paid:Number(s.paid), due:owed(s)}))
+  ].filter(x => x.phone);
+  const q = mobile(cust);
+  if (q) {
+    const mine = all.filter(x => x.phone === q).sort((a,b) => b.date.localeCompare(a.date));
+    return `<div class="stats"><div class="stat">মোট জমা<b>${tk(sum(mine,'paid'))}</b></div><div class="stat">মোট বাকি<b>${tk(sum(mine,'due'))}</b></div></div><p style="margin:12px 0">${q} · ${contact(q, `আপনার মোট বাকি ${tk(sum(mine,'due'))}`)}</p>` +
+      table(['তারিখ','নাম','কাজ','জমা','বাকি'], mine.map(x => `<tr>${tr([x.date, esc(x.name), esc(x.what), tk(x.paid), tk(x.due)])}<td class="act"></td></tr>`).join(''));
+  }
+  const g = {};
+  all.forEach(x => { const c = g[x.phone] ||= {name:x.name, n:0, due:0}; c.n++; c.due += x.due; });
+  const found = Object.entries(g).filter(([p,c]) => (p + c.name).toLowerCase().includes(cust.toLowerCase())).sort((a,b) => b[1].due - a[1].due);
+  return table(['নাম','মোবাইল','কাজ','বাকি'], found.map(([p,c]) => `<tr>${tr([esc(c.name), p, c.n, tk(c.due)])}<td class="act"><button data-cust="${p}">খাতা দেখুন</button></td></tr>`).join(''));
+}
+Object.assign(TABS, {customers:'কাস্টমার খাতা', admissions:'ভর্তি আবেদন'});
+const lastDraw = draw;
+draw = () => {
+  TABS.admissions = `ভর্তি আবেদন (${D.admissions.filter(a => a.status === 'নতুন').length})`;
+  lastDraw();
+  if (tab === 'customers') $('#view').innerHTML = `<h2>${TABS[tab]}</h2><div class="tools"><input data-f="cust" placeholder="মোবাইল বা নাম লিখে Enter" value="${esc(cust)}"><button data-cust="">সবাই</button><button data-print>প্রিন্ট</button></div>` + ledger();
+  if (tab === 'admissions') $('#view').innerHTML = `<h2>${TABS[tab]}</h2>` + table(['তারিখ','নাম ও মোবাইল','অভিভাবক ও ঠিকানা','কোর্স','অবস্থা'], [...D.admissions].reverse().map(a => `<tr>${tr([a.date, esc(a.name) + '<br>' + esc(a.phone), esc(a.guardian) + '<br>' + esc(a.address), esc(a.course), esc(a.status)])}<td class="act">${contact(a.phone, `প্রিয় ${a.name}, আপনার ভর্তি আবেদন পেয়েছি`)} <button data-admit="${esc(a.id)}">ভর্তি করুন</button> <button data-del="${esc(a.id)}">মুছুন</button></td></tr>`).join(''));
+  const type = $('#cat select');
+  if (type) type.add(new Option('কোর্স'));
+};
+$('#view').addEventListener('change', e => { if (e.target.dataset.f === 'cust') { cust = e.target.value; draw(); } });
+$('#panel').addEventListener('click', e => {
+  const d = e.target.closest('button')?.dataset; if (!d) return;
+  if ('cust' in d) { cust = d.cust; draw(); }
+  if (d.admit) { const a = D.admissions.find(x => x.id === d.admit); tab = 'students'; find = ''; edit = {name:a.name, phone:a.phone, course:a.course}; draw(); scrollTo(0,0); }
+});
 </script>
 </body>
 </html>
