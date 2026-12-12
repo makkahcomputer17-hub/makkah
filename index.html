@@ -90,7 +90,16 @@ const API = 'https://script.google.com/macros/s/AKfycbxubi3autXbwKM3boEavKFf7mwr
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const tk = n => '৳' + Number(n || 0).toLocaleString('bn-BD');
-const day = () => new Date().toLocaleDateString('en-CA');
+// পিসির ঘড়ি ভুল হলেও সার্ভারের সময় ও ঢাকার টাইম জোন ধরা হয়
+let offset = 0, synced = false;
+const now = () => new Date(Date.now() + offset);
+const day = () => now().toLocaleDateString('en-CA', {timeZone:'Asia/Dhaka'});
+function sync(t) {
+  if (!t || synced) return;
+  offset = t - Date.now(); synced = true;
+  period = day(); month = period.slice(0,7);
+  if (Math.abs(offset) > 120000) toast('আপনার পিসির ঘড়ি ভুল আছে। সাইটে সঠিক সময় দেখানো হচ্ছে।', 8000);
+}
 const uid = () => crypto.randomUUID();
 const sum = (a, k) => a.reduce((t, r) => t + Number(r[k] || 0), 0);
 let pw = '', D, tab = 'dash', period = day(), month = day().slice(0,7), find = '', edit = {}, busy = false;
@@ -102,7 +111,7 @@ const img = p => p.image.startsWith('data:image/') ? `<img src="${esc(p.image)}"
 function shop(list) {
   $('#shop').innerHTML = list.map(p => `<div class="card">${img(p)}<h3>${esc(p.name)}</h3><div class="price">${tk(p.price)}</div><p>${esc(p.details)}</p></div>`).join('') || 'এখনো কোনো পণ্য যোগ করা হয়নি।';
 }
-const load = () => fetch(API).then(r => r.json()).then(r => { shop(r.products); rates(r.rates || []); courses(r.courses || []); }).catch(() => $('#shop').textContent = 'পণ্য লোড করা যায়নি।');
+const load = () => fetch(API).then(r => r.json()).then(r => { sync(r.now); shop(r.products); rates(r.rates || []); courses(r.courses || []); }).catch(() => $('#shop').textContent = 'পণ্য লোড করা যায়নি।');
 load();
 
 const toast = (m, t = 3500) => { $('#toast').textContent = m; clearTimeout(toast.t); toast.t = setTimeout(() => $('#toast').textContent = '', t); };
@@ -112,7 +121,11 @@ async function api(body) {
   try {
     const r = await (await fetch(API, {method:'POST', body:JSON.stringify({...body, password:pw})})).json();
     if (!r.ok) throw Error(r.error);
-    D = r.data; toast(r.note || 'সম্পন্ন হয়েছে', 6000); return true;
+    D = r.data;
+    // পুরোনো ডিপ্লয়মেন্টে কিছু টেবিল না থাকলেও প্যানেল যেন ফাঁকা না হয়
+    const missing = ['txns','births','products','cats','students','closings','rates','requests','admissions'].filter(k => !D[k]);
+    missing.forEach(k => D[k] = []);
+    toast(missing.length ? 'Apps Script এ পুরোনো কোড চলছে। নতুন Code.gs দিয়ে setup Run করে New version ডিপ্লয় করুন।' : r.note || 'সম্পন্ন হয়েছে', missing.length ? 30000 : 6000); return true;
   } catch (e) { toast(e.name === 'Error' ? e.message : 'সংযোগ হয়নি, আবার চেষ্টা করুন'); return false; }
   finally { busy = false; }
 }
@@ -249,7 +262,7 @@ Object.assign(TABS, {students:'প্রশিক্ষণার্থী', cash
 // আজ পর্যন্ত প্রাপ্য (মাসিক ফি সহ)
 function owed(r) {
   if (r.status === 'বাতিল') return 0;
-  const a = new Date(r.date), b = new Date();
+  const a = new Date(r.date), b = new Date(day());
   const passed = r.status === 'কোর্স সম্পন্ন' ? Number(r.months) : Math.min(Number(r.months), (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1);
   return Math.max(0, Number(r.fee) + Number(r.monthly) * Math.max(0, passed) - Number(r.paid));
 }
@@ -271,11 +284,11 @@ acts = (r, extra = '') => {
 
 let span = 'দৈনিক';
 function chart() {
-  const now = new Date(), bars = [], iso = d => d.toLocaleDateString('en-CA');
+  const today = new Date(day() + 'T12:00'), bars = [], iso = d => d.toLocaleDateString('en-CA');
   const count = {দৈনিক:14, সাপ্তাহিক:8, মাসিক:12}[span];
   for (let i = count - 1; i >= 0; i--) {
-    let a = new Date(now), b;
-    if (span === 'মাসিক') { a = new Date(now.getFullYear(), now.getMonth() - i, 1); b = new Date(a.getFullYear(), a.getMonth() + 1, 0); }
+    let a = new Date(today), b;
+    if (span === 'মাসিক') { a = new Date(today.getFullYear(), today.getMonth() - i, 1); b = new Date(a.getFullYear(), a.getMonth() + 1, 0); }
     else { const len = span === 'দৈনিক' ? 1 : 7; a.setDate(a.getDate() - i * len - len + 1); b = new Date(a); b.setDate(b.getDate() + len - 1); }
     const v = sum(D.txns.filter(t => t.type === 'আয়' && t.date >= iso(a) && t.date <= iso(b)), 'amount');
     bars.push([span === 'মাসিক' ? iso(a).slice(5,7) : iso(a).slice(8) + '/' + iso(a).slice(5,7), v]);
@@ -378,7 +391,7 @@ $('#check').onsubmit = async e => {
     out.textContent = r.ok ? `${r.kind} আবেদন (${r.date}) — অবস্থা: ${r.status}` : r.error;
   } catch { out.textContent = 'সংযোগ হয়নি, আবার চেষ্টা করুন'; }
 };
-setInterval(() => $('#clock').textContent = new Date().toLocaleString('bn-BD', {weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit', second:'2-digit'}), 1000);
+setInterval(() => $('#clock').textContent = now().toLocaleString('bn-BD', {timeZone:'Asia/Dhaka', weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit', second:'2-digit'}), 1000);
 
 const SHOP = {address:'রাজগঞ্জ বাজার, বোর্ড অফিস সংলগ্ন, দোকান নং ০৪, রাজগঞ্জ, বেগমগঞ্জ, নোয়াখালী', phones:[['দোকান','01623832754'],['অপারেটর','01872241478']], hours:''};
 $('#contactinfo').innerHTML = `<p>${SHOP.address}</p>` + SHOP.phones.map(([l,n]) => `<p><b>${l}:</b> ${n} — <a href="tel:${n}">Call</a> · <a href="https://wa.me/88${n}" target="_blank" rel="noopener">WhatsApp</a></p>`).join('') + (SHOP.hours && `<p>খোলা: ${SHOP.hours}</p>`);
