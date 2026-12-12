@@ -48,13 +48,16 @@ td button{padding:2px 12px;font-size:.85rem}
 #toast{position:fixed;bottom:18px;left:50%;translate:-50%;background:var(--night);color:var(--sun);padding:10px 22px;border-radius:30px;z-index:9;width:max-content;max-width:92%}#toast:empty{display:none}
 footer{background:var(--night);color:#fff;text-align:center;padding:26px}
 .print{display:none;text-align:center}[hidden]{display:none!important}
+.cols{display:flex;gap:8px;align-items:flex-end;padding:12px;min-height:200px}.cols div{flex:1;min-width:52px;text-align:center}.cols i{display:block;border-radius:8px 8px 0 0;background:linear-gradient(var(--gold),var(--navy));animation:up .8s var(--ease)}@keyframes up{from{height:0}}
+#doc{display:none;text-align:center;padding:24px}#doc table{margin-bottom:16px}
+@media print{.doc>*{display:none!important}.doc #doc{display:block!important}}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}@keyframes grow{from{width:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{nav,footer,form,.tools,.tabs,#toast,.act,#admin>h2{display:none!important}.print{display:block}th{background:#eee;color:#000}table{font-size:11px;white-space:normal}th,td{border:1px solid #555;padding:4px}}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><img src="logo.jpg" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার</b><button id="go">এডমিন</button></div></nav>
+<nav><div class="wrap"><img src="logo.jpg" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><button id="go">এডমিন</button></div></nav>
 
 <main id="site">
   <div class="hero"><div class="wrap">
@@ -62,6 +65,7 @@ footer{background:var(--night);color:#fff;text-align:center;padding:26px}
     <div class="arch"><img src="logo.jpg" alt="মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার"></div>
   </div></div>
   <section class="wrap"><h2>আমাদের সেবা</h2><div class="cards" id="services"></div></section>
+  <section class="wrap"><h2>আবেদনের অবস্থা যাচাই</h2><form id="check"><input name="appno" placeholder="আবেদন নাম্বার" required><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><button>যাচাই করুন</button></form><p id="result" role="status"></p></section>
   <section class="wrap" id="products"><h2>আমাদের পণ্য</h2><div class="cards" id="shop">পণ্য আসছে…</div></section>
 </main>
 
@@ -69,6 +73,7 @@ footer{background:var(--night);color:#fff;text-align:center;padding:26px}
   <form id="login" style="max-width:420px;margin:60px auto"><label>পাসওয়ার্ড<input type="password" id="pass" required></label><button>প্রবেশ করুন</button></form>
   <div id="panel" hidden><div class="tabs" id="tabs"></div><div id="view"></div></div>
 </main>
+<div id="doc"></div>
 <footer>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</footer>
 <div id="toast" role="status"></div>
 
@@ -99,7 +104,7 @@ async function api(body) {
   try {
     const r = await (await fetch(API, {method:'POST', body:JSON.stringify({...body, password:pw})})).json();
     if (!r.ok) throw Error(r.error);
-    D = r.data; toast('সম্পন্ন হয়েছে'); return true;
+    D = r.data; toast(r.note || 'সম্পন্ন হয়েছে', 6000); return true;
   } catch (e) { toast(e.name === 'Error' ? e.message : 'সংযোগ হয়নি, আবার চেষ্টা করুন'); return false; }
   finally { busy = false; }
 }
@@ -118,7 +123,7 @@ $('#login').onsubmit = async e => {
 const TABS = {dash:'ড্যাশবোর্ড', txns:'আয় ও ব্যয়', births:'জন্ম ও মৃত্যু নিবন্ধন', products:'পণ্য', set:'সেটিংস'};
 const cats = t => D.cats.filter(c => c.type === t).map(c => c.name);
 // [কী, লেবেল, ধরন বা অপশন, আবশ্যক]
-const fields = () => ({
+let fields = () => ({
   txns: [['date','তারিখ','date',1],['type','আয় / ব্যয়',['আয়','ব্যয়'],1],['category','খাত',cats(edit.type || 'আয়'),1],['amount','নগদ টাকা','number',1],['due','বাকি','number'],['name','নাম','text'],['details','বিবরণ','text']],
   births: [['date','তারিখ','date',1],['applicant','আবেদনকারীর নাম','text',1],['guardian','পিতা / অভিভাবক','text'],['appno','আবেদন নাম্বার','text'],['phone','মোবাইল / রেফারেন্স','text'],['kind','ধরন',['নতুন','কারেকশন','PDF','মৃত্যু নিবন্ধন'],1],['certno','জন্মসনদ নাম্বার','text'],['dob','জন্মতারিখ','date'],['status','স্ট্যাটাস',['অপেক্ষমাণ','আবেদন জমা','অনুমোদিত','ডেলিভারি সম্পন্ন','বাতিল'],1],['fee','মোট ফি','number',1],['paid','মোট জমা','number']],
   products: [['name','পণ্যের নাম','text',1],['price','দাম','number',1],['details','বিবরণী','text'],['file','ছবি','file']]
@@ -133,7 +138,7 @@ function form(t) {
   }).join('')}<button class="gold">${edit.id ? 'আপডেট করুন' : 'সেভ করুন'}</button></form>`;
 }
 const table = (head, body) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join('')}<th class="act"></th></tr>${body || '<tr><td colspan="12">কোনো তথ্য নেই</td></tr>'}</table></div>`;
-const acts = (r, extra = '') => `<td class="act">${extra} <button data-edit="${esc(r.id)}">এডিট</button> <button data-del="${esc(r.id)}" style="background:var(--rose)">মুছুন</button></td>`;
+let acts = (r, extra = '') => `<td class="act">${extra} <button data-edit="${esc(r.id)}">এডিট</button> <button data-del="${esc(r.id)}" style="background:var(--rose)">মুছুন</button></td>`;
 const tr = a => a.map(x => `<td>${x}</td>`).join('');
 
 function draw() {
@@ -155,7 +160,7 @@ function draw() {
     }
   } else if (tab === 'txns') {
     h += form(tab) + tools + table(['তারিখ','ধরন','খাত','নাম ও বিবরণ','টাকা','বাকি'], list(tab).map(r => `<tr>${tr([r.date, r.type, esc(r.category), esc(r.name) + ' ' + esc(r.details), tk(r.amount), tk(r.due)])}${r.ref
-      ? `<td class="act">${D.births.some(b => b.id === r.ref) ? 'নিবন্ধন থেকে' : `<button data-del="${esc(r.id)}">মুছুন</button>`}</td>`
+      ? `<td class="act">${D.births.concat(D.students).some(b => b.id === r.ref) ? 'নিবন্ধন থেকে' : `<button data-del="${esc(r.id)}">মুছুন</button>`}</td>`
       : acts(r, r.due > 0 ? `<button data-get="${esc(r.id)}">বাকি আদায়</button>` : '')}</tr>`).join(''));
   } else if (tab === 'births') {
     h = `<div class="print"><h2>জন্ম ও মৃত্যু নিবন্ধন অনলাইন আবেদন সমূহ</h2><p>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার<br>মাস: ${month}</p></div>` + h + form(tab) + tools +
@@ -164,7 +169,7 @@ function draw() {
     h += form(tab) + table(['ছবি','নাম','দাম','বিবরণী'], D.products.map(r => `<tr>${tr([img(r).replace('<img','<img width="48"'), esc(r.name), tk(r.price), esc(r.details)])}${acts(r)}</tr>`).join(''));
   } else {
     h += `<form id="cat"><label>ধরন<select name="type"><option>আয়</option><option>ব্যয়</option></select></label><label>নতুন খাত<input name="name" required></label><button class="gold">খাত যোগ করুন</button></form>` +
-      table(['ধরন','খাত'], D.cats.map(c => `<tr>${tr([c.type, esc(c.name)])}<td class="act">${c.name === 'জন্ম নিবন্ধন' ? '' : `<button data-del="${esc(c.id)}">মুছুন</button>`}</td></tr>`).join('')) +
+      table(['ধরন','খাত'], D.cats.map(c => `<tr>${tr([c.type, esc(c.name)])}<td class="act">${['জন্ম নিবন্ধন','প্রশিক্ষণ ফি'].includes(c.name) ? '' : `<button data-del="${esc(c.id)}">মুছুন</button>`}</td></tr>`).join('')) +
       `<h3 style="margin:22px 0 10px">পাসওয়ার্ড পরিবর্তন</h3><form id="pwf"><label>নতুন পাসওয়ার্ড<input type="password" name="next" minlength="6" required></label><button>পরিবর্তন করুন</button></form>`;
   }
   $('#view').innerHTML = h;
@@ -188,19 +193,19 @@ $('#view').onsubmit = async e => {
   const f = e.target, v = Object.fromEntries(new FormData(f));
   if (f.id === 'pwf') { if (await api({action:'password', next:v.next})) { pw = v.next; f.reset(); } return; }
   if (f.id === 'cat') { if (await api({action:'save', table:'cats', row:{...v, id:uid()}})) draw(); return; }
-  edit.id ||= uid(); // আবার চাপলেও ডুপ্লিকেট হবে না
+  edit.id = tab === 'cash' ? 'c' + v.date : edit.id || uid(); // আবার চাপলেও ডুপ্লিকেট হবে না
   const row = {...edit, ...v};
   if (tab === 'products') {
     row.date ||= day(); delete row.file;
     try { if (v.file.size) row.image = await shrink(v.file); } catch (err) { return toast('ছবি পড়া যায়নি, JPG বা PNG দিন'); }
   }
   if (tab === 'births' && Number(row.paid) > Number(row.fee)) return toast('জমা টাকা ফি-এর বেশি হতে পারে না');
-  if (await api({action:'save', table:tab, row})) { edit = {}; draw(); }
+  if (await api({action:'save', table: tab === 'cash' ? 'closings' : tab, row})) { edit = {}; draw(); }
 };
 
 $('#panel').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
-  const d = b.dataset, t = tab === 'set' ? 'cats' : tab;
+  const d = b.dataset, t = tab === 'set' ? 'cats' : tab === 'cash' ? 'closings' : tab;
   if (d.tab) { tab = d.tab; edit = {}; find = ''; draw(); }
   else if (d.p) { period = d.p; draw(); }
   else if ('print' in d) print();
@@ -208,7 +213,8 @@ $('#panel').onclick = async e => {
   else if (d.del && confirm('মুছবেন? ব্যাকআপ trash শিটে থাকবে।')) { if (await api({action:'remove', table:t, id:d.del})) draw(); }
   else if (d.get) {
     const amount = prompt('কত টাকা আদায় হলো?');
-    if (amount && await api({action:'collect', id:d.get, amount, newId:uid()})) draw();
+    const method = amount && METHODS[Number(prompt('মাধ্যম: 1 ক্যাশ, 2 বিকাশ, 3 নগদ', '1')) - 1];
+    if (method && await api({action:'collect', id:d.get, amount, method, newId:uid()})) draw();
   }
 };
 $('#view').onchange = e => {
@@ -220,6 +226,120 @@ $('#view').onchange = e => {
   else return;
   draw();
 };
+
+const METHODS = ['ক্যাশ','বিকাশ','নগদ (Nagad)'];
+const baseFields = fields;
+fields = () => {
+  const f = baseFields(), m = ['method','পেমেন্ট মাধ্যম',METHODS,1], mail = ['email','ইমেইল','email'];
+  f.txns.push(m, ['phone','মোবাইল','tel']); f.births.push(mail, m);
+  f.students = [['date','ভর্তির তারিখ','date',1],['name','নাম','text',1],['phone','মোবাইল','tel',1],['course','কোর্স','text',1],['batch','ব্যাচ','text'],['fee','ভর্তি ফি','number',1],['monthly','মাসিক ফি','number'],['months','কোর্স (মাস)','number'],['paid','মোট জমা','number'],['status','অবস্থা',['চলমান','কোর্স সম্পন্ন','বাতিল'],1],mail,m];
+  f.cash = [['date','তারিখ','date',1],['opening','শুরুর ক্যাশ','number',1],['counted','গুনে পাওয়া ক্যাশ','number',1],['note','মন্তব্য','text']];
+  return f;
+};
+Object.assign(TABS, {students:'প্রশিক্ষণার্থী', cash:'ক্যাশ মিলান'});
+
+// আজ পর্যন্ত প্রাপ্য (মাসিক ফি সহ)
+function owed(r) {
+  if (r.status === 'বাতিল') return 0;
+  const a = new Date(r.date), b = new Date();
+  const passed = r.status === 'কোর্স সম্পন্ন' ? Number(r.months) : Math.min(Number(r.months), (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1);
+  return Math.max(0, Number(r.fee) + Number(r.monthly) * Math.max(0, passed) - Number(r.paid));
+}
+function contact(phone, msg) {
+  const n = String(phone || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).match(/01\d{9}/)?.[0];
+  if (!n) return '';
+  const t = encodeURIComponent(msg + ' — মক্কা কম্পিউটার');
+  return `<a href="https://wa.me/88${n}?text=${t}" target="_blank" rel="noopener">WhatsApp</a> · <a href="sms:${n}?body=${t}">SMS</a> · <a href="tel:${n}">Call</a>`;
+}
+const baseActs = acts;
+acts = (r, extra = '') => {
+  if (['txns','births','students'].includes(tab)) {
+    if (tab !== 'txns') extra += contact(r.phone, tab === 'births' ? `প্রিয় ${r.applicant}, আপনার আবেদনের অবস্থা: ${r.status}` : `প্রিয় ${r.name}, আপনার বাকি ${tk(owed(r))}`);
+    if (tab !== 'txns' || r.type === 'আয়') extra += ` <button data-receipt="${esc(r.id)}">রিসিট</button>`;
+    if (tab === 'students' && r.status === 'কোর্স সম্পন্ন') extra += ` <button data-cert="${esc(r.id)}">সার্টিফিকেট</button>`;
+  }
+  return baseActs(r, extra);
+};
+
+let span = 'দৈনিক';
+function chart() {
+  const now = new Date(), bars = [], iso = d => d.toLocaleDateString('en-CA');
+  const count = {দৈনিক:14, সাপ্তাহিক:8, মাসিক:12}[span];
+  for (let i = count - 1; i >= 0; i--) {
+    let a = new Date(now), b;
+    if (span === 'মাসিক') { a = new Date(now.getFullYear(), now.getMonth() - i, 1); b = new Date(a.getFullYear(), a.getMonth() + 1, 0); }
+    else { const len = span === 'দৈনিক' ? 1 : 7; a.setDate(a.getDate() - i * len - len + 1); b = new Date(a); b.setDate(b.getDate() + len - 1); }
+    const v = sum(D.txns.filter(t => t.type === 'আয়' && t.date >= iso(a) && t.date <= iso(b)), 'amount');
+    bars.push([span === 'মাসিক' ? iso(a).slice(5,7) : iso(a).slice(8) + '/' + iso(a).slice(5,7), v]);
+  }
+  const max = Math.max(1, ...bars.map(x => x[1]));
+  return `<h3 style="margin-top:24px">বিক্রির গতি</h3><div class="tabs">${['দৈনিক','সাপ্তাহিক','মাসিক'].map(s => `<button data-span="${s}" class="${s === span ? 'on' : ''}">${s}</button>`).join('')}</div>
+  <div class="scroll"><div class="cols">${bars.map(([l,v]) => `<div title="${tk(v)}"><small>${v ? tk(v) : ''}</small><i style="height:${Math.max(0, v / max * 140)}px"></i><small>${l}</small></div>`).join('')}</div></div>`;
+}
+
+const baseDraw = draw;
+draw = () => {
+  baseDraw();
+  const v = $('#view');
+  if (tab === 'dash') {
+    const old = D.births.filter(b => !['ডেলিভারি সম্পন্ন','বাতিল'].includes(b.status) && (new Date(day()) - new Date(b.date)) / 864e5 > 7);
+    const dues = [...D.births.filter(b => b.status !== 'বাতিল').map(b => [b.applicant, b.phone, b.fee - b.paid]), ...D.students.map(s => [s.name, s.phone, owed(s)]), ...D.txns.map(t => [t.name, t.phone, t.due])].filter(x => x[2] > 0);
+    const studentDue = D.students.reduce((t, s) => t + owed(s), 0);
+    const last = v.querySelectorAll('.stat b')[3];
+    last.textContent = tk(dues.reduce((t, x) => t + Number(x[2]), 0));
+    v.innerHTML += chart() + `<div class="tools"><input type="month" data-f="month" value="${month}"><button data-report>মাসিক বিক্রির PDF</button></div>
+    <h3>৭ দিনের বেশি আটকে থাকা আবেদন (${old.length})</h3>` + table(['তারিখ','নাম','আবেদন নাম্বার','অবস্থা'], old.map(b => `<tr>${tr([b.date, esc(b.applicant), esc(b.appno), esc(b.status)])}<td class="act">${contact(b.phone, 'আপনার আবেদনটি প্রক্রিয়াধীন আছে')}</td></tr>`).join('')) +
+    `<h3 style="margin-top:20px">বাকির তালিকা</h3>` + table(['নাম','মোবাইল','বাকি'], dues.map(([n,p,d]) => `<tr>${tr([esc(n), esc(p), tk(d)])}<td class="act">${contact(p, `আপনার বাকি ${tk(d)}। অনুগ্রহ করে পরিশোধ করুন`)}</td></tr>`).join(''));
+  } else if (tab === 'students') {
+    const list = D.students.filter(r => Object.values(r).join(' ').toLowerCase().includes(find.toLowerCase()));
+    v.innerHTML = `<h2>${TABS[tab]}</h2>` + form(tab) + `<div class="tools"><input data-f="find" placeholder="নাম বা ব্যাচ (Enter)" value="${esc(find)}"></div>` +
+      table(['ভর্তি','নাম','কোর্স / ব্যাচ','অবস্থা','জমা','বাকি'], list.map(r => `<tr>${tr([r.date, esc(r.name), esc(r.course) + ' / ' + esc(r.batch), esc(r.status), tk(r.paid), tk(owed(r))])}${acts(r)}</tr>`).join(''));
+  } else if (tab === 'cash') {
+    const rowsHtml = [...D.closings].sort((a,b) => b.date.localeCompare(a.date)).map(c => {
+      const t = D.txns.filter(x => x.date === c.date);
+      const net = m => sum(t.filter(x => x.type === 'আয়' && (x.method || METHODS[0]) === m), 'amount') - sum(t.filter(x => x.type === 'ব্যয়' && (x.method || METHODS[0]) === m), 'amount');
+      const expect = Number(c.opening) + net(METHODS[0]);
+      return `<tr>${tr([c.date, tk(expect), tk(c.counted), tk(c.counted - expect), tk(net(METHODS[1])), tk(net(METHODS[2])), esc(c.note)])}${acts(c)}</tr>`;
+    }).join('');
+    v.innerHTML = `<h2>${TABS[tab]}</h2>` + form(tab) + table(['তারিখ','থাকার কথা','পাওয়া গেছে','কম/বেশি','বিকাশ (নিট)','নগদ (নিট)','মন্তব্য'], rowsHtml);
+  } else if (tab === 'set') v.innerHTML += `<p style="margin-top:18px"><button data-backup>এখনই ব্যাকআপ নিন</button></p>`;
+};
+
+// রিসিট, রিপোর্ট ও সার্টিফিকেট: প্রিন্ট থেকে "Save as PDF"
+function printDoc(html) {
+  $('#doc').innerHTML = `<img src="logo.jpg" width="110"><h2>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</h2>` + html;
+  document.body.classList.add('doc');
+  $('#doc img').decode().finally(() => print());
+}
+onafterprint = () => document.body.classList.remove('doc');
+$('#panel').addEventListener('click', async e => {
+  const d = e.target.closest('button')?.dataset; if (!d) return;
+  if (d.span) { span = d.span; draw(); }
+  else if ('backup' in d) await api({action:'backup'});
+  else if (d.receipt) {
+    const r = D[tab].find(x => x.id === d.receipt), st = tab === 'students';
+    const paid = tab === 'txns' ? r.amount : r.paid, due = tab === 'txns' ? r.due : st ? owed(r) : r.fee - r.paid;
+    printDoc(`<h3>মানি রিসিট নং ${esc(r.serial || r.id.slice(0,6))}</h3><p>তারিখ: ${esc(r.date)}<br>নাম: ${esc(r.applicant || r.name)}<br>বিবরণ: ${esc(tab === 'births' ? r.kind + ' আবেদন ' + r.appno : st ? r.course : r.category + ' ' + r.details)}</p><h3>জমা: ${tk(paid)} · বাকি: ${tk(due)}</h3><p style="margin-top:60px">গ্রহীতার স্বাক্ষর ____________</p>`);
+  } else if (d.cert) {
+    const r = D.students.find(x => x.id === d.cert);
+    printDoc(`<h1>প্রশিক্ষণ সনদ</h1><p>এই মর্মে প্রত্যয়ন করা যাচ্ছে যে <b>${esc(r.name)}</b> আমাদের প্রতিষ্ঠান থেকে <b>${esc(r.course)}</b> কোর্স সফলভাবে সম্পন্ন করেছেন।</p><p style="margin-top:80px">পরিচালকের স্বাক্ষর ____________</p>`);
+  } else if ('report' in d) {
+    const t = D.txns.filter(x => x.date.startsWith(month));
+    const part = type => { const g = {}; t.filter(x => x.type === type).forEach(x => g[x.category] = (g[x.category] || 0) + Number(x.amount));
+      return `<h3>${type} — মোট ${tk(Object.values(g).reduce((a,b) => a + b, 0))}</h3><table>${Object.entries(g).map(([k,n]) => `<tr><td>${esc(k)}</td><td>${tk(n)}</td></tr>`).join('')}</table>`; };
+    printDoc(`<p>মাসিক হিসাব: ${month}</p>${part('আয়')}${part('ব্যয়')}`);
+  }
+});
+
+$('#check').onsubmit = async e => {
+  e.preventDefault();
+  const out = $('#result'); out.textContent = 'খোঁজা হচ্ছে…';
+  try {
+    const r = await (await fetch(API + '?' + new URLSearchParams(new FormData(e.target)))).json();
+    out.textContent = r.ok ? `${r.kind} আবেদন (${r.date}) — অবস্থা: ${r.status}` : r.error;
+  } catch { out.textContent = 'সংযোগ হয়নি, আবার চেষ্টা করুন'; }
+};
+setInterval(() => $('#clock').textContent = new Date().toLocaleString('bn-BD', {weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit', second:'2-digit'}), 1000);
 </script>
 </body>
 </html>
