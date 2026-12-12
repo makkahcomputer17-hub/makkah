@@ -220,31 +220,9 @@ $('#view').onsubmit = async e => {
     row.date ||= day(); delete row.file;
     try { if (v.file.size) row.image = await shrink(v.file); } catch (err) { return toast('ছবি পড়া যায়নি, JPG বা PNG দিন'); }
   }
-  if (tab === 'births') { row.date ||= day(); edit = {}; draw(); return quickSave(row); }
+  if (tab === 'births') row.date ||= day();
   if (await api({action:'save', table: tab === 'cash' ? 'closings' : tab, row})) { edit = {}; draw(); }
 };
-
-// দ্রুত সেভ: সাথে সাথে তালিকায় দেখায়, সার্ভারে পেছনে সেভ হয়। ব্যর্থ হলে তথ্য ফর্মে ফিরে আসে
-let saving = 0;
-async function quickSave(row) {
-  const list = D.births, i = list.findIndex(r => r.id === row.id), prev = i < 0 ? null : list[i];
-  i < 0 ? list.push({...row}) : list[i] = {...row};
-  draw(); toast(++saving > 1 ? saving + ' টি সেভ হচ্ছে…' : 'সেভ হচ্ছে…', 60000);
-  try {
-    const r = await (await fetch(API, {method:'POST', body:JSON.stringify({action:'save', table:'births', row, password:pw})})).json();
-    if (!r.ok) throw Error(r.error);
-    if (r.data) D = r.data;
-    (r.changed || []).forEach(([t, o]) => { const a = D[t] || (D[t] = []), j = a.findIndex(x => x.id === o.id); j < 0 ? a.push(o) : a[j] = o; });
-    toast(r.note || 'সেভ হয়েছে', 5000);
-    if (tab !== 'births') draw();
-  } catch (e) {
-    const j = D.births.findIndex(x => x.id === row.id);
-    if (j >= 0) prev ? D.births[j] = prev : D.births.splice(j, 1);
-    if (tab === 'births' && !edit.id) edit = {...row};
-    toast(e.name === 'Error' ? e.message : 'সংযোগ হয়নি, তথ্য ফর্মে ফেরত দেওয়া হলো — আবার সেভ করুন', 8000);
-    draw();
-  } finally { saving--; }
-}
 
 $('#panel').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
