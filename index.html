@@ -581,13 +581,14 @@ let svc = {};
 function services(list) {
   if (list.length) $('#services').innerHTML = list.map(s => `<div class="card">${img(s)}<h3>${esc(s.name)}</h3>${Number(s.price) ? `<div class="price">${tk(s.price)}</div>` : ''}<p>${esc(s.details)}</p></div>`).join('');
 }
+TABS.services = 'সেবা ও ছবি';
 const svcDraw = draw;
 draw = () => {
   svcDraw();
-  if (tab !== 'set') return;
+  if (tab !== 'services') return;
   const list = D.services || [];
-  $('#view').insertAdjacentHTML('beforeend', `<h3 style="margin:26px 0 10px">ওয়েবসাইটের সেবা</h3><form id="svc"><label>সেবার নাম<input name="name" required value="${esc(svc.name)}"></label><label>মূল্য (ঐচ্ছিক)<input name="price" type="number" min="0" step="any" value="${esc(svc.price)}"></label><label>বিবরণ<input name="details" value="${esc(svc.details)}"></label><label>ছবি<input name="file" type="file" accept="image/*"></label><button class="gold">${svc.id ? 'আপডেট করুন' : 'সেবা যোগ করুন'}</button></form>` +
-    table(['ছবি','সেবা','মূল্য','বিবরণ'], list.map(s => `<tr>${tr([img({image:s.image || '', name:s.name}).replace('<img','<img width="48"'), esc(s.name), Number(s.price) ? tk(s.price) : '', esc(s.details)])}<td class="act"><button data-sedit="${esc(s.id)}">এডিট</button> <button data-sdel="${esc(s.id)}" style="background:var(--rose)">মুছুন</button></td></tr>`).join('')));
+  $('#view').innerHTML = `<h2>${TABS.services}</h2><form id="svc"><label>সেবার নাম<input name="name" required value="${esc(svc.name)}"></label><label>মূল্য (ঐচ্ছিক)<input name="price" type="number" min="0" step="any" value="${esc(svc.price)}"></label><label>বিবরণ<input name="details" value="${esc(svc.details)}"></label><label>ছবি<input name="file" type="file" accept="image/*"></label><button class="gold">${svc.id ? 'আপডেট করুন' : 'সেবা যোগ করুন'}</button></form>` +
+    table(['ছবি','সেবা','মূল্য','বিবরণ'], list.map(s => `<tr>${tr([img({image:s.image || '', name:s.name}).replace('<img','<img width="48"'), esc(s.name), Number(s.price) ? tk(s.price) : '', esc(s.details)])}<td class="act"><button data-sedit="${esc(s.id)}">এডিট</button> <button data-sdel="${esc(s.id)}" style="background:var(--rose)">মুছুন</button></td></tr>`).join(''));
 };
 const submitRest = $('#view').onsubmit;
 $('#view').onsubmit = async e => {
