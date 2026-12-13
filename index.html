@@ -58,6 +58,26 @@ footer{background:var(--night);color:#fff;text-align:center;padding:26px}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}@keyframes grow{from{width:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{nav,footer,form,.tools,.tabs,#toast,.act,#admin>h2{display:none!important}.print{display:block}th{background:#eee;color:#000}table{font-size:11px;white-space:normal}th,td{border:1px solid #555;padding:4px}}
+
+/* মোশন গ্রাফিক্স */
+#site .hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(125deg,#061f38,#0d3f66,#0f6b60,#4a1f45,#061f38);background-size:300% 300%;animation:flow 16s ease infinite}
+#site .hero .wrap{position:relative;z-index:1}.hero h1{font-size:clamp(2rem,7vw,3.6rem)}
+#site .hero h1{background:linear-gradient(100deg,#f1d68a 30%,#fff 50%,#f1d68a 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+.halo{position:relative;width:min(520px,94%);margin:0 auto 20px;padding:28px}
+.halo::before{content:"";position:absolute;inset:-6px;border-radius:44px;background:conic-gradient(from var(--a),#f1d68a,#23c7ad,#e0567a,#4aa8ff,#f1d68a);animation:spin 6s linear infinite;filter:blur(18px);opacity:.8}
+.halo::after{content:"";position:absolute;inset:0;border-radius:34px;background:#fffdf6}
+#site .halo img{position:relative;z-index:1;width:100%;margin:0;animation:rise 1s var(--ease),float 5s ease-in-out 1s infinite}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+.spark{position:absolute;bottom:-20px;border-radius:50%;background:#f1d68a;box-shadow:0 0 12px 3px #f1d68a99;animation:fly linear infinite;pointer-events:none}
+.card{animation-fill-mode:backwards;position:relative}
+#site section h2{display:table;position:relative}#site section h2::after{content:"";display:block;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--gold),#23c7ad,var(--rose),var(--gold));background-size:200%;animation:shine 3s linear infinite}
+.reveal{opacity:0;transform:translateY(50px) scale(.97)}section{transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.btn,button.gold{position:relative;overflow:hidden}.btn::after,button.gold::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,#fffb,transparent);transform:skewX(-20deg);animation:sweep 3.2s ease-in-out infinite}
+#site .card:nth-child(odd){background:linear-gradient(160deg,#fff 60%,#fff4d6)}#site .card:nth-child(even){background:linear-gradient(160deg,#fff 60%,#e3f7f3)}
+#site .card img{transition:transform .7s var(--ease)}#site .card:hover img{transform:scale(1.08)}
+.stat{animation:pop .7s var(--ease) backwards}.stat:nth-child(2){animation-delay:.1s}.stat:nth-child(3){animation-delay:.2s}.stat:nth-child(4){animation-delay:.3s}
+@keyframes flow{50%{background-position:100% 50%}}@keyframes shine{to{background-position:-250% 0}}@keyframes spin{to{--a:360deg}}@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes fly{to{transform:translate(40px,-900px);opacity:0}}@keyframes sweep{60%,100%{left:130%}}@keyframes pop{from{opacity:0;transform:scale(.7) rotate(-4deg)}}
 </style>
 </head>
 <body>
@@ -702,6 +722,29 @@ $('#view').onsubmit = e => {
   }
   return submitLast(e);
 };
+
+// মোশন: আলোর কণা, স্ক্রলে ভেসে ওঠা, কার্ডের 3D ঝোঁক
+const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const logoBox = document.createElement('div'); logoBox.className = 'halo';
+$('.hero img').replaceWith(logoBox); logoBox.innerHTML = '<img src="logo.png" alt="মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার">';
+if (!calm) {
+  for (let i = 0; i < 26; i++) {
+    const p = document.createElement('span'), size = 3 + Math.random() * 6;
+    p.className = 'spark';
+    p.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;animation-duration:${6 + Math.random() * 8}s;animation-delay:-${Math.random() * 12}s`;
+    $('.hero').append(p);
+  }
+  if ('IntersectionObserver' in window) {
+    const seen = new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { x.target.classList.remove('reveal'); seen.unobserve(x.target); } }), {threshold:.04});
+    document.querySelectorAll('#site section').forEach(s => { s.classList.add('reveal'); seen.observe(s); });
+  }
+  $('#site').addEventListener('pointermove', e => {
+    const c = e.target.closest('.card'); if (!c || e.pointerType !== 'mouse') return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    c.style.transform = `perspective(700px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg) translateY(-6px)`;
+    c.onpointerleave = () => c.style.transform = '';
+  });
+}
 </script>
 </body>
 </html>
