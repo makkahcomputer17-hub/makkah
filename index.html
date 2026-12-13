@@ -353,8 +353,10 @@ $('#panel').addEventListener('click', async e => {
 
 function slip(r, k, paid, due) {
   const what = k === 'births' ? r.kind + ' আবেদন ' + r.appno : k === 'students' ? r.course : r.category + ' ' + r.details;
-  const line = [['রিসিট নং', r.serial || r.id.slice(0,6)], ['তারিখ', r.date], ['নাম', r.applicant || r.name], ['মোবাইল', r.phone], ['বিবরণ', what], ['পেমেন্ট মাধ্যম', r.method || METHODS[0]], ['জমা', tk(paid)], ['বাকি', tk(due)]];
-  printDoc(`<div class="slip"><h3 style="text-align:center">মানি রিসিট</h3><table>${line.map(([a,b]) => `<tr><td>${a}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</table><p style="margin-top:50px;text-align:right">গ্রহীতার স্বাক্ষর ____________</p><div id="qr"></div><small>স্ক্যান করে অবস্থা দেখুন</small></div>`);
+  const items = k === 'txns' && !r.details.startsWith('বাকি আদায়') ? r.details.split(' | ').map(x => x.match(/^(.*) ৳([\d.]+)$/)).filter(Boolean) : [];
+  const bill = items.length ? `<table style="margin-top:10px"><tr><th>ক্র</th><th>বিবরণ</th><th>টাকা</th></tr>${items.map((m,i) => `<tr><td>${i+1}</td><td>${esc(m[1])}</td><td>${tk(m[2])}</td></tr>`).join('')}<tr><td></td><td><b>মোট</b></td><td><b>${tk(items.reduce((t,m) => t + Number(m[2]), 0))}</b></td></tr></table>` : '';
+  const line = [['রিসিট নং', r.serial || r.id.slice(0,6)], ['তারিখ', r.date], ['নাম', r.applicant || r.name], ['মোবাইল', r.phone], ['বিবরণ', items.length ? r.category : what], ['পেমেন্ট মাধ্যম', r.method || METHODS[0]], ['জমা', tk(paid)], ['বাকি', tk(due)]];
+  printDoc(`<div class="slip"><h3 style="text-align:center">মানি রিসিট</h3><table>${line.map(([a,b]) => `<tr><td>${a}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</table>${bill}<p style="margin-top:50px;text-align:right">গ্রহীতার স্বাক্ষর ____________</p><div id="qr"></div><small>স্ক্যান করে অবস্থা দেখুন</small></div>`);
   if (window.QRCode) new QRCode($('#qr'), {text: location.origin + location.pathname + '?track=' + r.id, width: 110, height: 110});
 }
 
@@ -531,6 +533,45 @@ $('#panel').addEventListener('click', async e => {
   if (D.births.some(b => ids.includes(b.id) && b.status !== status)) toast('স্ট্যাটাস বদলায়নি। নতুন Code.gs দিয়ে New version ডিপ্লয় করুন।', 15000);
   draw();
 });
+
+// রিসিটে একাধিক টাকার লাইন
+const itemLine = () => `<div data-line style="display:grid;grid-template-columns:2fr 1fr auto;gap:8px;margin-bottom:8px"><input data-desc placeholder="বিবরণ" maxlength="80" aria-label="বিবরণ"><input data-amt type="number" min="0" step="any" placeholder="টাকা" aria-label="টাকা"><button type="button" data-rm aria-label="লাইন মুছুন" style="background:var(--rose)">✕</button></div>`;
+const bills = () => [...document.querySelectorAll('[data-line]')].map(l => [l.querySelector('[data-desc]').value.replace(/\|/g, '/').trim(), Number(l.querySelector('[data-amt]').value)]).filter(x => x[1] > 0);
+const round = n => Math.round(n * 100) / 100;
+function total() {
+  const t = round(bills().reduce((a, x) => a + x[1], 0)), due = Number($('#rcpt [name="due"]').value);
+  $('#total').textContent = `মোট ${tk(t)} · জমা ${tk(round(t - due))} · বাকি ${tk(due)}`;
+}
+const itemDraw = draw;
+draw = () => {
+  itemDraw();
+  if (tab !== 'receipt') return;
+  const f = $('#rcpt');
+  f.elements.details.parentElement.remove(); f.elements.amount.parentElement.remove();
+  f.querySelector('button.gold').insertAdjacentHTML('beforebegin', `<div style="grid-column:1/-1"><div id="lines">${itemLine()}${itemLine()}</div><button type="button" data-add>+ আরেকটি লাইন</button> <b id="total" style="margin-left:12px"></b><input type="hidden" name="details"><input type="hidden" name="amount"></div>`);
+  total();
+};
+function addLine() { $('#lines').insertAdjacentHTML('beforeend', itemLine()); $('#lines').lastElementChild.querySelector('input').focus(); }
+$('#view').addEventListener('input', e => { if (e.target.closest('#rcpt')) total(); });
+$('#view').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('[data-line]')) { e.preventDefault(); addLine(); } });
+$('#panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if ('add' in b.dataset) addLine();
+  if ('rm' in b.dataset) { b.parentElement.remove(); total(); }
+});
+const saveReceipt = $('#view').onsubmit;
+$('#view').onsubmit = e => {
+  const f = e.target;
+  if (f.id === 'rcpt') {
+    e.preventDefault();
+    const list = bills(), sumAll = round(list.reduce((a, x) => a + x[1], 0)), due = Number(f.elements.due.value);
+    if (!list.length) return toast('অন্তত একটি টাকার অংক লিখুন');
+    if (due > sumAll) return toast('বাকি মোট টাকার চেয়ে বেশি হতে পারে না');
+    f.elements.details.value = list.map(([d, a]) => `${d || f.elements.category.value} ৳${a}`).join(' | ');
+    f.elements.amount.value = round(sumAll - due);
+  }
+  return saveReceipt(e);
+};
 </script>
 </body>
 </html>
