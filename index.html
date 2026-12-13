@@ -146,12 +146,12 @@ const cats = t => D.cats.filter(c => c.type === t).map(c => c.name);
 // [কী, লেবেল, ধরন বা অপশন, আবশ্যক]
 let fields = () => ({
   txns: [['date','তারিখ','date',1],['type','আয় / ব্যয়',['আয়','ব্যয়'],1],['category','খাত',cats(edit.type || 'আয়'),1],['amount','নগদ টাকা','number',1],['due','বাকি','number'],['name','নাম','text'],['details','বিবরণ','text']],
-  births: [['date','তারিখ','date'],['applicant','আবেদনকারীর নাম','text'],['guardian','পিতা / অভিভাবক','text'],['appno','আবেদন নাম্বার','text'],['phone','মোবাইল / রেফারেন্স','text'],['kind','ধরন',['নতুন','কারেকশন','PDF','মৃত্যু নিবন্ধন']],['certno','জন্মসনদ নাম্বার','text'],['dob','জন্মতারিখ','date'],['status','স্ট্যাটাস',['অপেক্ষমাণ','আবেদন জমা','অনুমোদিত','ডেলিভারি সম্পন্ন','বাতিল']],['fee','মোট ফি','number'],['paid','মোট জমা','number']],
+  births: [['date','তারিখ','date',1],['applicant','আবেদনকারীর নাম','text',1],['guardian','পিতা / অভিভাবক','text'],['appno','আবেদন নাম্বার','text'],['phone','মোবাইল / রেফারেন্স','text'],['kind','ধরন',['নতুন','কারেকশন','PDF','মৃত্যু নিবন্ধন'],1],['certno','জন্মসনদ নাম্বার','text'],['dob','জন্মতারিখ','date'],['status','স্ট্যাটাস',['অপেক্ষমাণ','আবেদন জমা','অনুমোদিত','ডেলিভারি সম্পন্ন','কাস্টমারের হাতে পৌঁছানো হয়েছে','বাতিল'],1],['fee','মোট ফি','number',1],['paid','মোট জমা','number']],
   products: [['name','পণ্যের নাম','text',1],['price','দাম','number',1],['details','বিবরণী','text'],['file','ছবি','file']]
 });
 
 function form(t) {
-  return `<form id="entry" ${t === 'births' ? 'novalidate' : ''}>${fields()[t].map(([k,l,type,req]) => {
+  return `<form id="entry">${fields()[t].map(([k,l,type,req]) => {
     const v = edit[k] ?? (k === 'date' ? day() : ''), a = `name="${k}" ${req ? 'required' : ''}`;
     return `<label>${l}${Array.isArray(type)
       ? `<select ${a}>${type.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
@@ -185,7 +185,7 @@ function draw() {
       : acts(r, r.due > 0 ? `<button data-get="${esc(r.id)}">বাকি আদায়</button>` : '')}</tr>`).join(''));
   } else if (tab === 'births') {
     h = `<div class="print"><h2>জন্ম ও মৃত্যু নিবন্ধন অনলাইন আবেদন সমূহ</h2><p>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার<br>মাস: ${month}</p></div>` + h + form(tab) + tools +
-      table(['ক্র','তারিখ','আবেদনকারী','আবেদন নাম্বার','স্ট্যাটাস','ধরন','ফি','জমা','বাকি','মন্তব্য'], list(tab).reverse().map((r,i) => `<tr>${tr([i+1, r.date, esc(r.applicant) + '<br>' + esc(r.guardian), esc(r.appno) + '<br>' + esc(r.phone), esc(r.status), esc(r.kind) + (r.certno ? `<br>${esc(r.certno)}<br>${esc(r.dob)}` : ''), tk(r.fee), tk(r.paid), tk(r.fee - r.paid), esc(r.note)])}${acts(r)}</tr>`).join(''));
+      table(['ক্র','তারিখ','আবেদনকারী','আবেদন নাম্বার','স্ট্যাটাস','ধরন','ফি','জমা','বাকি'], list(tab).reverse().map((r,i) => `<tr>${tr([i+1, r.date, esc(r.applicant) + '<br>' + esc(r.guardian), esc(r.appno) + '<br>' + esc(r.phone), esc(r.status), esc(r.kind) + (r.certno ? `<br>${esc(r.certno)}<br>${esc(r.dob)}` : ''), tk(r.fee), tk(r.paid), tk(r.fee - r.paid)])}${acts(r)}</tr>`).join(''));
   } else if (tab === 'products') {
     h += form(tab) + table(['ছবি','নাম','দাম','বিবরণী'], D.products.map(r => `<tr>${tr([img(r).replace('<img','<img width="48"'), esc(r.name), tk(r.price), esc(r.details)])}${acts(r)}</tr>`).join(''));
   } else {
@@ -220,7 +220,7 @@ $('#view').onsubmit = async e => {
     row.date ||= day(); delete row.file;
     try { if (v.file.size) row.image = await shrink(v.file); } catch (err) { return toast('ছবি পড়া যায়নি, JPG বা PNG দিন'); }
   }
-  if (tab === 'births') row.date ||= day();
+  if (tab === 'births' && Number(row.paid) > Number(row.fee)) return toast('জমা টাকা ফি-এর বেশি হতে পারে না');
   if (await api({action:'save', table: tab === 'cash' ? 'closings' : tab, row})) { edit = {}; draw(); }
 };
 
@@ -252,7 +252,7 @@ const METHODS = ['ক্যাশ','বিকাশ','নগদ (Nagad)'];
 const baseFields = fields;
 fields = () => {
   const f = baseFields(), m = ['method','পেমেন্ট মাধ্যম',METHODS,1], mail = ['email','ইমেইল','email'];
-  f.txns.push(m, ['phone','মোবাইল','tel']); f.births.push(mail, m, ['note','মন্তব্য','text']);
+  f.txns.push(m, ['phone','মোবাইল','tel']); f.births.push(mail, m);
   f.students = [['date','ভর্তির তারিখ','date',1],['name','নাম','text',1],['phone','মোবাইল','tel',1],['course','কোর্স','text',1],['batch','ব্যাচ','text'],['fee','ভর্তি ফি','number',1],['monthly','মাসিক ফি','number'],['months','কোর্স (মাস)','number'],['paid','মোট জমা','number'],['status','অবস্থা',['চলমান','কোর্স সম্পন্ন','বাতিল'],1],mail,m];
   f.cash = [['date','তারিখ','date',1],['opening','শুরুর ক্যাশ','number',1],['counted','গুনে পাওয়া ক্যাশ','number',1],['note','মন্তব্য','text']];
   return f;
@@ -303,7 +303,7 @@ draw = () => {
   baseDraw();
   const v = $('#view');
   if (tab === 'dash') {
-    const old = D.births.filter(b => !['ডেলিভারি সম্পন্ন','বাতিল'].includes(b.status) && (new Date(day()) - new Date(b.date)) / 864e5 > 7);
+    const old = D.births.filter(b => !['ডেলিভারি সম্পন্ন','কাস্টমারের হাতে পৌঁছানো হয়েছে','বাতিল'].includes(b.status) && (new Date(day()) - new Date(b.date)) / 864e5 > 7);
     const dues = [...D.births.filter(b => b.status !== 'বাতিল').map(b => [b.applicant, b.phone, b.fee - b.paid]), ...D.students.map(s => [s.name, s.phone, owed(s)]), ...D.txns.map(t => [t.name, t.phone, t.due])].filter(x => x[2] > 0);
     const studentDue = D.students.reduce((t, s) => t + owed(s), 0);
     const last = v.querySelectorAll('.stat b')[3];
