@@ -97,6 +97,8 @@ footer{background:var(--night);color:#fff;text-align:center;padding:26px}
 @keyframes ring{0%{box-shadow:0 0 0 0 #1f9d5599}70%,100%{box-shadow:0 0 0 16px #1f9d5500}}
 @media(prefers-reduced-motion:reduce){#intro{display:none}}
 @media print{#intro,#progress,#wa,.marquee{display:none!important}}
+#services .card{cursor:pointer}#services .card::after{content:'কী কী লাগবে দেখুন ›';display:block;margin-top:8px;color:var(--teal);font-weight:700}
+dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(--gold);border-radius:18px;padding:22px;margin:auto}dialog[open]{animation:pop .4s var(--ease)}dialog::backdrop{background:#072640b3;backdrop-filter:blur(4px)}dialog h3{margin:16px 0 6px;color:var(--navy)}dialog ul{padding-left:20px}
 </style>
 </head>
 <body>
@@ -484,7 +486,7 @@ $('footer').innerHTML += `<p>${SHOP.address}<br>${SHOP.phones.map(p => p.join(':
 
 function rates(list) {
   $('#rates').innerHTML = list.length ? table(['সেবা','মূল্য','বিবরণ'], list.map(r => `<tr>${tr([esc(r.name), tk(r.price), esc(r.note)])}<td></td></tr>`).join('')) : '<p>রেট জানতে ফোন করুন।</p>';
-  $('#request select').innerHTML = [...list.map(r => r.name), 'অন্যান্য'].map(n => `<option>${esc(n)}</option>`).join('');
+  fillRequest(list);
 }
 $('#request').onsubmit = async e => {
   e.preventDefault();
@@ -651,9 +653,9 @@ function posts(list) {
   $('#notices').innerHTML = [...notices].reverse().map(p => `<div class="card"><small>${esc(p.date)}</small><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div>`).join('');
   $('#gallery').innerHTML = [...photos].reverse().map(p => `<div class="card">${img(p)}<h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div>`).join('');
 }
-function docs(list) {
+let docs = function (list) {
   if (list.length) $('#doclist').innerHTML = list.map(d => `<details class="card"><summary><b>${esc(d.name)}</b></summary><p style="white-space:pre-line">${esc(d.details || 'বিস্তারিত জানতে ফোন করুন।')}</p></details>`).join('');
-}
+};
 const moreFields = fields;
 fields = () => {
   const f = moreFields(), list = cats('আবেদন');
@@ -923,6 +925,47 @@ draw = () => {
     requestAnimationFrame(step);
   });
 };
+
+// ---- কাজের তালিকা ও প্রয়োজনীয় কাগজ (১৪/১২/২০২৬ এ অনলাইন থেকে সংগৃহীত) ----
+const DOCS = [
+ ['জন্ম নিবন্ধন (নতুন)', /জন্ম/, ['০–৪৫ দিন: টিকা (EPI) কার্ড বা হাসপাতালের ছাড়পত্র','৪৬ দিন–৫ বছর: টিকা কার্ড বা স্বাস্থ্যকর্মীর প্রত্যয়ন','৫ বছরের বেশি: শিক্ষা সনদ (PSC/JSC/SSC) বা চিকিৎসকের বয়স প্রত্যয়ন','পিতা-মাতার অনলাইন জন্ম সনদ ও NID','ঠিকানার প্রমাণ (হোল্ডিং ট্যাক্স রসিদ)','সচল মোবাইল নাম্বার']],
+ ['জন্ম নিবন্ধন সংশোধন', /জন্ম/, ['১৭ ডিজিটের জন্ম নিবন্ধন নাম্বার ও জন্মতারিখ','জন্মতারিখ সংশোধনে: শিক্ষা সনদ বা NID','পিতা-মাতার নাম সংশোধনে: তাঁদের জন্ম নিবন্ধন বা NID','আবেদনের প্রিন্ট কপি ও মূল কাগজ নিয়ে নিবন্ধন কার্যালয়ে যেতে হবে']],
+ ['মৃত্যু নিবন্ধন', /মৃত্যু/, ['মৃত ব্যক্তির জন্ম নিবন্ধন সনদ ও ঠিকানার প্রমাণ','মৃত্যুর তারিখ, স্থান ও কারণের প্রমাণ (হাসপাতালের ছাড়পত্র বা মৃত্যুসনদ)','দাফন/সৎকারের রসিদ','দুর্ঘটনা বা অপঘাতে: জিডি ও ময়নাতদন্ত প্রতিবেদন','আবেদনকারী (পরিবারের সদস্য) এর NID বা জন্ম নিবন্ধন']],
+ ['নতুন ভোটার / NID', /NID|এনআইডি|ভোটার|পরিচয়/, ['বয়স ১৬ বছর বা তার বেশি','জন্ম নিবন্ধন সনদ','SSC ও সর্বোচ্চ শিক্ষাগত সনদ (থাকলে)','পিতা-মাতার NID কপি','বিদ্যুৎ বিল বা হোল্ডিং ট্যাক্সের কাগজ','বিবাহিত নারী: স্বামীর NID ও বিবাহ সনদ লাগতে পারে']],
+ ['NID সংশোধন / হারানো', /NID|এনআইডি|ভোটার|পরিচয়/, ['বর্তমান NID কপি বা নাম্বার','ভুলের ধরন অনুযায়ী প্রমাণ: শিক্ষা সনদ, জন্ম নিবন্ধন ইত্যাদি','ভোটার এলাকা বদলে: ফরম-১৩ ও নতুন ঠিকানার প্রমাণ','হারালে: পুরোনো NID নাম্বার']],
+ ['ই-পাসপোর্ট', /পাসপোর্ট/, ['অনলাইন আবেদন ও সামারির প্রিন্ট','NID কপি (১৮ বছরের নিচে: জন্ম সনদ ও পিতা-মাতার NID)','ফি জমার রসিদ','আগের পাসপোর্ট (থাকলে)','প্রযোজ্য ক্ষেত্রে: ঠিকানার প্রমাণ, NOC, অফিস আইডি বা শিক্ষা সনদ','ছবি ও আঙুলের ছাপের দিন মূল NID ও পুরোনো পাসপোর্ট সাথে নিন']],
+ ['পুলিশ ক্লিয়ারেন্স', /পুলিশ/, ['কমপক্ষে ৩ মাস মেয়াদি পাসপোর্ট','পাসপোর্টের তথ্য পাতার সত্যায়িত (১ম শ্রেণির গেজেটেড কর্মকর্তা) স্ক্যান','ফি এর চালান বা অনলাইন রসিদ','পাসপোর্টে ঠিকানা না থাকলে: NID, জন্ম সনদ বা কাউন্সিলর সনদ (সত্যায়িত)','বিদেশে থাকলে: দূতাবাস সত্যায়িত কপি','অন্যে সংগ্রহ করলে: অথরাইজেশন লেটার']],
+ ['বিএমইটি (BMET) নিবন্ধন', /বিএমইটি|BMET/i, ['নিজের NID','সচল মোবাইল নাম্বার','পাসপোর্ট সাইজ ছবি','পাসপোর্ট (থাকলে)','নিবন্ধন ফি ২০০ টাকা','বহির্গমন ছাড়পত্রের জন্য পাসপোর্টের মেয়াদ ৬ মাসের বেশি লাগবে']]
+];
+const NOTE = '<p style="margin-top:14px"><small>নিয়ম বদলাতে পারে এবং অফিস বাড়তি কাগজ চাইতে পারে। আসার আগে ফোন করুন: 01623832754</small></p>';
+const bullets = lines => `<ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+let saved = [];
+// শিটে লেখা তালিকা থাকলে সেটি আগে দেখাবে
+const allDocs = () => [...DOCS.map(([n, key, lines]) => { const own = saved.find(d => d.details && d.name === n); return [n, key, own ? own.details.split('\n') : lines]; }),
+  ...saved.filter(d => d.details && !DOCS.some(x => x[0] === d.name)).map(d => [d.name, null, d.details.split('\n')])];
+docs = list => {
+  saved = list;
+  $('#doclist').innerHTML = allDocs().map(([n, , lines]) => `<details class="card"><summary><b>${esc(n)}</b></summary>${bullets(lines)}</details>`).join('') + NOTE;
+};
+docs([]);
+document.body.insertAdjacentHTML('beforeend', '<dialog id="more" aria-label="বিস্তারিত"></dialog>');
+function detail(card) {
+  const name = card.querySelector('h3').textContent, about = card.querySelector('p')?.textContent || '';
+  let found = allDocs().filter(([n, key]) => key ? key.test(name) : name.includes(n));
+  if (!found.length && name.includes('অনলাইন')) found = allDocs();
+  $('#more').innerHTML = `<h2>${esc(name)}</h2><p>${esc(about)}</p>${found.map(([n, , lines]) => `<h3>${esc(n)}</h3>${bullets(lines)}`).join('')}${NOTE}<p style="margin-top:14px"><button data-close>বন্ধ করুন</button></p>`;
+  $('#more').showModal();
+}
+$('#services').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) detail(c); });
+$('#services').addEventListener('keydown', e => { if (e.key === 'Enter') { const c = e.target.closest('.card'); if (c) detail(c); } });
+$('#more').onclick = e => { if (e.target === $('#more') || e.target.closest('[data-close]')) $('#more').close(); };
+const focusable = () => document.querySelectorAll('#services .card').forEach(c => c.tabIndex = 0);
+new MutationObserver(focusable).observe($('#services'), {childList:true}); focusable();
+function fillRequest(list) {
+  const names = [...new Set([...DOCS.map(d => d[0]), 'কম্পিউটার প্রশিক্ষণ','কম্পোজ ও প্রিন্ট','ফটোকপি','ছবি ও ডিজাইন', ...list.map(r => r.name), 'অন্যান্য অনলাইন কাজ'])];
+  $('#request select').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
+}
+fillRequest([]);
 </script>
 </body>
 </html>
