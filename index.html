@@ -78,9 +78,29 @@ footer{background:var(--night);color:#fff;text-align:center;padding:26px}
 .stat{animation:pop .7s var(--ease) backwards}.stat:nth-child(2){animation-delay:.1s}.stat:nth-child(3){animation-delay:.2s}.stat:nth-child(4){animation-delay:.3s}
 @keyframes flow{50%{background-position:100% 50%}}@keyframes shine{to{background-position:-250% 0}}@keyframes spin{to{--a:360deg}}@keyframes float{50%{transform:translateY(-12px)}}
 @keyframes fly{to{transform:translate(40px,-900px);opacity:0}}@keyframes sweep{60%,100%{left:130%}}@keyframes pop{from{opacity:0;transform:scale(.7) rotate(-4deg)}}
+
+/* পরিশীলিত মোশন */
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#faf8f2;pointer-events:none;animation:leave .7s var(--ease) 1.3s forwards}
+#intro img{width:min(280px,70vw);animation:zoom 1.3s var(--ease)}
+#progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--gold),#23c7ad,var(--rose));z-index:11}
+.blob{position:absolute;width:42vmax;height:42vmax;border-radius:50%;filter:blur(70px);opacity:.3;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+.marquee{overflow:hidden;background:var(--night);color:var(--sun);white-space:nowrap;padding:10px 0;border-bottom:3px solid var(--gold)}
+.marquee div{display:inline-block;animation:slide 28s linear infinite}.marquee span{margin:0 22px}
+#wa{position:fixed;right:16px;bottom:18px;z-index:8;border-radius:40px;padding:11px 18px;background:#1f9d55;color:#fff;text-decoration:none;font-weight:700;animation:ring 2.4s infinite}
+#site .cards>*:nth-child(2){animation-delay:.1s}#site .cards>*:nth-child(3){animation-delay:.2s}#site .cards>*:nth-child(4){animation-delay:.3s}
+#login{display:block;text-align:center;border-top:5px solid var(--gold);animation:pop .6s var(--ease)}#login img{width:170px}#login input,#login button{margin-top:10px}#login button{width:100%}#login input[type=checkbox]{width:auto;margin-right:6px}
+#loginmsg{min-height:1.6em;margin-top:8px;color:var(--rose);font-weight:500}
+.tabs button.on{box-shadow:0 8px 18px #07264040;transform:translateY(-2px)}
+#view tr{animation:rise .45s var(--ease) backwards}#view tr:hover td{background:#fdf6e0}
+@keyframes leave{to{opacity:0;visibility:hidden}}@keyframes zoom{from{opacity:0;transform:scale(.6);filter:blur(10px)}}
+@keyframes drift{to{transform:translate(25vw,12vh) scale(1.3)}}@keyframes slide{to{transform:translateX(-50%)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 #1f9d5599}70%,100%{box-shadow:0 0 0 16px #1f9d5500}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}}
+@media print{#intro,#progress,#wa,.marquee{display:none!important}}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><img src="logo.png" alt=""></div>
 <nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><button id="go">এডমিন</button></div></nav>
 
 <main id="site">
@@ -126,7 +146,7 @@ function sync(t) {
 }
 const uid = () => crypto.randomUUID();
 const sum = (a, k) => a.reduce((t, r) => t + Number(r[k] || 0), 0);
-let pw = '', D, tab = 'dash', period = day(), month = day().slice(0,7), find = '', edit = {}, busy = false;
+let lastError = '', pw = '', D, tab = 'dash', period = day(), month = day().slice(0,7), find = '', edit = {}, busy = false;
 
 $('#services').innerHTML = [['জন্ম ও মৃত্যু নিবন্ধন','নতুন আবেদন, সংশোধন ও PDF'],['কম্পিউটার প্রশিক্ষণ','হাতে-কলমে শেখার ব্যবস্থা'],['অনলাইন আবেদন','বিভিন্ন ফরম পূরণ ও জমা'],['কম্পোজ, প্রিন্ট ও ফটোকপি','দ্রুত ও পরিষ্কার কাজ']]
   .map(([a,b]) => `<div class="card"><h3>${a}</h3><p>${b}</p></div>`).join('');
@@ -143,14 +163,17 @@ async function api(body) {
   if (busy) return false;
   busy = true; toast('অপেক্ষা করুন…', 60000);
   try {
-    const r = await (await fetch(API, {method:'POST', body:JSON.stringify({...body, password:pw})})).json();
+    const r = await (await fetch(API, {method:'POST', body:JSON.stringify({...body, password:pw}), signal:AbortSignal.timeout?.(60000)})).json();
     if (!r.ok) throw Error(r.error);
     D = r.data;
     // পুরোনো ডিপ্লয়মেন্টে কিছু টেবিল না থাকলেও প্যানেল যেন ফাঁকা না হয়
     const missing = ['txns','births','products','cats','students','closings','rates','requests','admissions','services','posts','docs'].filter(k => !D[k]);
     missing.forEach(k => D[k] = []);
     toast(missing.length ? 'Apps Script এ পুরোনো কোড চলছে। নতুন Code.gs দিয়ে setup Run করে New version ডিপ্লয় করুন।' : r.note || 'সম্পন্ন হয়েছে', missing.length ? 30000 : 6000); return true;
-  } catch (e) { toast(e.name === 'Error' ? e.message : 'সংযোগ হয়নি, আবার চেষ্টা করুন'); return false; }
+  } catch (e) {
+    lastError = e.name === 'Error' ? e.message : e.name === 'TimeoutError' ? 'সার্ভার সাড়া দিচ্ছে না, আবার চেষ্টা করুন' : e.name === 'SyntaxError' ? 'Apps Script ভুল উত্তর দিচ্ছে। Deploy এ Who has access: Anyone আছে কিনা দেখুন' : 'সংযোগ হয়নি। ইন্টারনেট ও Apps Script লিংক দেখুন';
+    toast(lastError); return false;
+  }
   finally { busy = false; }
 }
 
@@ -755,7 +778,7 @@ function fixDates(root) {
     const t = dmy(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t;
   }
 }
-new MutationObserver(() => fixDates(document.body)).observe(document.body, {subtree:true, childList:true, characterData:true});
+new MutationObserver(list => list.forEach(m => fixDates(m.target.nodeType === 3 ? m.target.parentNode : m.target))).observe(document.body, {subtree:true, childList:true, characterData:true});
 const DATE = 'type="text" inputmode="numeric" placeholder="দিন/মাস/বছর"';
 const dateForm = form;
 form = t => dateForm(t).replace(/type="date" value="([^"]*)"/g, (m, v) => `data-date ${DATE} value="${dmy(v)}"`);
@@ -848,6 +871,58 @@ async function watch(query, quiet) {
 $('#check').onsubmit = e => { e.preventDefault(); watch(String(new URLSearchParams(new FormData(e.target)))); };
 setInterval(() => { if (watching && !document.hidden && !$('#site').hidden) watch(watching, true); }, 60000);
 if (track) { $('#result').scrollIntoView(); watch(String(new URLSearchParams({track}))); }
+
+// ---- সহজ ও পরিষ্কার লগইন ----
+$('#login').innerHTML = `<img src="logo.png" alt=""><h2>এডমিন প্রবেশ</h2><input type="password" id="pass" placeholder="পাসওয়ার্ড" aria-label="পাসওয়ার্ড" autocomplete="current-password" autocapitalize="off" required><label><input type="checkbox" id="peek">পাসওয়ার্ড দেখুন</label><button>প্রবেশ করুন</button><p id="loginmsg" role="alert"></p>`;
+$('#peek').onchange = e => $('#pass').type = e.target.checked ? 'text' : 'password';
+async function enter(password) {
+  const msg = $('#loginmsg'), button = $('#login button');
+  if (busy) return;
+  pw = password; button.disabled = true; msg.textContent = 'যাচাই হচ্ছে… কয়েক সেকেন্ড অপেক্ষা করুন';
+  const ok = await api({action:'list'});
+  button.disabled = false;
+  if (!ok) return msg.textContent = lastError;
+  msg.textContent = '';
+  try { sessionStorage.setItem('mk', pw); } catch {}
+  $('#login').hidden = true; $('#panel').hidden = false; $('#pass').value = '';
+  try { draw(); } catch (err) { $('#view').textContent = 'প্যানেল দেখাতে সমস্যা: ' + err.message; }
+}
+$('#login').onsubmit = e => { e.preventDefault(); enter($('#pass').value); };
+// রিফ্রেশ করলে আবার পাসওয়ার্ড লাগবে না
+function resume() { let saved; try { saved = sessionStorage.getItem('mk'); } catch {} if (saved && !$('#admin').hidden && $('#panel').hidden) enter(saved); }
+$('#go').addEventListener('click', resume);
+resume();
+const logout = document.createElement('button');
+logout.textContent = 'লগআউট'; logout.style.background = 'var(--rose)';
+logout.onclick = () => { try { sessionStorage.removeItem('mk'); } catch {} location.hash = ''; location.reload(); };
+$('#panel').prepend(logout);
+
+// ---- মোশন ----
+document.body.insertAdjacentHTML('beforeend', '<div id="progress"></div>');
+addEventListener('scroll', () => $('#progress').style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`, {passive:true});
+$('#site').insertAdjacentHTML('beforeend', `<a id="wa" href="https://wa.me/88${SHOP.phones[0][1]}" target="_blank" rel="noopener">WhatsApp করুন</a>`);
+const words = APPS.slice(0, 6).concat('কম্পিউটার প্রশিক্ষণ').map(w => `<span>✦ ${w}</span>`).join('');
+$('.hero').insertAdjacentHTML('afterend', `<div class="marquee" aria-hidden="true"><div>${words}${words}</div></div>`);
+['#d8a93a','#17b39a','#c9466b'].forEach((color, i) => {
+  const b = document.createElement('span'); b.className = 'blob';
+  b.style.cssText = `background:${color};left:${i * 32 - 10}%;top:${i % 2 ? 40 : -20}%;animation-delay:-${i * 6}s`;
+  $('.hero').prepend(b);
+});
+// ড্যাশবোর্ডের অংক ০ থেকে গুনে ওঠে
+let counted = '';
+const countDraw = draw;
+draw = () => {
+  countDraw();
+  if (tab !== 'dash' || calm) return;
+  const boxes = [...document.querySelectorAll('.stat b')], key = boxes.map(b => b.textContent).join();
+  if (key === counted) return;
+  counted = key;
+  boxes.forEach(b => {
+    const final = b.textContent, value = Number(plain(final).replace(/[৳,]/g, '')), start = performance.now();
+    const step = t => { const p = Math.min(1, (t - start) / 900); b.textContent = p < 1 ? tk(Math.round(value * (1 - (1 - p) ** 3))) : final; if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+};
 </script>
 </body>
 </html>
