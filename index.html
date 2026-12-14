@@ -93,7 +93,7 @@ footer{background:var(--night);color:#fff;text-align:center;padding:26px}
   <section class="wrap"><h2>আমাদের সেবা</h2><div class="cards" id="services"></div></section>
   <section class="wrap"><h2>প্রয়োজনীয় কাগজের তালিকা</h2><div class="cards" id="doclist">বিস্তারিত জানতে ফোন করুন।</div></section>
   <section class="wrap" id="gallerybox" hidden><h2>গ্যালারি</h2><div class="cards" id="gallery"></div></section>
-  <section class="wrap"><h2>আবেদনের অবস্থা যাচাই</h2><form id="check"><input name="appno" placeholder="আবেদন নাম্বার" required><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><button>যাচাই করুন</button></form><p id="result" role="status"></p></section>
+  <section class="wrap"><h2>আবেদনের অবস্থা যাচাই</h2><form id="check"><input name="appno" placeholder="ক্রম নাম্বার (যেমন MC001)" required><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><button>যাচাই করুন</button></form><div id="result" role="status"></div></section>
   <section class="wrap"><h2>সেবার রেট কার্ড</h2><div id="rates">লোড হচ্ছে…</div></section>
   <section class="wrap"><h2>অনলাইনে কাজের অনুরোধ</h2><form id="request"><input name="name" placeholder="আপনার নাম" required maxlength="80"><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><select name="service"><option>অন্যান্য</option></select><input name="details" placeholder="কাজের বিবরণ" maxlength="500"><button>অনুরোধ পাঠান</button></form></section>
   <section class="wrap"><h2>অনলাইন ভর্তি ফরম</h2><form id="admission"><input name="name" placeholder="শিক্ষার্থীর নাম" required maxlength="80"><input name="guardian" placeholder="পিতা / অভিভাবক" maxlength="80"><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><select name="course" aria-label="কোর্স"><option>বেসিক কম্পিউটার</option></select><input name="address" placeholder="ঠিকানা" maxlength="200"><button>আবেদন করুন</button></form></section>
@@ -196,7 +196,7 @@ function draw() {
     const r = D.txns.filter(x => x.date.startsWith(period));
     const inc = r.filter(x => x.type === 'আয়'), exp = r.filter(x => x.type === 'ব্যয়');
     const due = sum(D.txns, 'due') + D.births.filter(b => b.status !== 'বাতিল').reduce((t,b) => t + Math.max(0, b.fee - b.paid), 0);
-    h += `<div class="tools"><input type="date" data-f="period" value="${period.length === 10 ? period : ''}"><button data-p="${day()}">আজ</button><button data-p="${day().slice(0,7)}">এই মাস</button><b>${period}</b></div>
+    h += `<div class="tools"><input type="text" inputmode="numeric" placeholder="দিন/মাস/বছর" data-f="period" value="${period.length === 10 ? period : ''}"><button data-p="${day()}">আজ</button><button data-p="${day().slice(0,7)}">এই মাস</button><b>${period}</b></div>
     <div class="stats">${[['আয়',sum(inc,'amount')],['ব্যয়',sum(exp,'amount')],['অবশিষ্ট',sum(inc,'amount') - sum(exp,'amount')],['সর্বমোট বাকি',due]].map(([a,b]) => `<div class="stat">${a}<b>${tk(b)}</b></div>`).join('')}</div>`;
     for (const [title, rs, c] of [['কোন খাতে আয়',inc,'var(--teal)'],['কোন খাতে ব্যয়',exp,'var(--rose)']]) {
       const g = {}; rs.forEach(x => g[x.category] = (g[x.category] || 0) + Number(x.amount));
@@ -208,8 +208,8 @@ function draw() {
       ? `<td class="act">${D.births.concat(D.students).some(b => b.id === r.ref) ? 'নিবন্ধন থেকে' : `<button data-del="${esc(r.id)}">মুছুন</button>`}</td>`
       : acts(r, r.due > 0 ? `<button data-get="${esc(r.id)}">বাকি আদায়</button>` : '')}</tr>`).join(''));
   } else if (tab === 'births') {
-    h = `<div class="print"><h2>জন্ম ও মৃত্যু নিবন্ধন অনলাইন আবেদন সমূহ</h2><p>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার<br>মাস: ${month}</p></div>` + h + form(tab) + tools +
-      table(['ক্র','তারিখ','আবেদনকারী','আবেদন নাম্বার','স্ট্যাটাস','ধরন','ফি','জমা','বাকি'], list(tab).reverse().map((r,i) => `<tr>${tr([i+1, r.date, esc(r.applicant) + '<br>' + esc(r.guardian), esc(r.appno) + '<br>' + esc(r.phone), esc(r.status), esc(r.service || 'জন্ম নিবন্ধন') + '<br>' + esc(r.kind) + (r.certno ? `<br>${esc(r.certno)}<br>${esc(r.dob)}` : ''), tk(r.fee), tk(r.paid), tk(r.fee - r.paid)])}${acts(r)}</tr>`).join(''));
+    h = `<div class="print"><h2>জন্ম ও মৃত্যু নিবন্ধন অনলাইন আবেদন সমূহ</h2><p>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার<br>মাস: ${month.split('-').reverse().join('/')}</p></div>` + h + form(tab) + tools +
+      table(['ক্রম','তারিখ','আবেদনকারী','আবেদন নাম্বার','স্ট্যাটাস','ধরন','ফি','জমা','বাকি'], list(tab).sort(newest).map((r,i) => `<tr>${tr([esc(r.code), r.date, esc(r.applicant) + '<br>' + esc(r.guardian), esc(r.appno) + '<br>' + esc(r.phone), esc(r.status), esc(r.service || 'জন্ম নিবন্ধন') + '<br>' + esc(r.kind) + (r.certno ? `<br>${esc(r.certno)}<br>${esc(r.dob)}` : ''), tk(r.fee), tk(r.paid), tk(r.fee - r.paid)])}${acts(r)}</tr>`).join(''));
   } else if (tab === 'products') {
     h += form(tab) + table(['ছবি','নাম','দাম','বিবরণী'], D.products.map(r => `<tr>${tr([img(r).replace('<img','<img width="48"'), esc(r.name), tk(r.price), esc(r.details)])}${acts(r)}</tr>`).join(''));
   } else {
@@ -265,7 +265,7 @@ $('#panel').onclick = async e => {
 $('#view').onchange = e => {
   const {f} = e.target.dataset;
   if (f === 'month') month = e.target.value;
-  else if (f === 'period') period = e.target.value || day();
+  else if (f === 'period') period = iso(e.target.value) || day();
   else if (e.target.name === 'type' && e.target.form.id === 'entry') edit = {...edit, ...Object.fromEntries(new FormData(e.target.form))};
   else return;
   draw();
@@ -298,7 +298,7 @@ function contact(phone, msg) {
 const baseActs = acts;
 acts = (r, extra = '') => {
   if (['txns','births','students'].includes(tab)) {
-    if (tab !== 'txns') extra += contact(r.phone, tab === 'births' ? `প্রিয় ${r.applicant}, আপনার আবেদনের অবস্থা: ${r.status}` : `প্রিয় ${r.name}, আপনার বাকি ${tk(owed(r))}`);
+    if (tab !== 'txns') extra += contact(r.phone, tab === 'births' ? `প্রিয় ${r.applicant}, আপনার ক্রম নাম্বার ${r.code}। বর্তমান অবস্থা: ${r.status}। লাইভ দেখুন: ${link(r)}` : `প্রিয় ${r.name}, আপনার বাকি ${tk(owed(r))}`);
     if (tab !== 'txns' || r.type === 'আয়') extra += ` <button data-receipt="${esc(r.id)}">রিসিট</button>`;
     if (tab === 'students' && r.status === 'কোর্স সম্পন্ন') extra += ` <button data-cert="${esc(r.id)}">সার্টিফিকেট</button>`;
   }
@@ -371,7 +371,7 @@ $('#panel').addEventListener('click', async e => {
     const t = D.txns.filter(x => x.date.startsWith(month));
     const part = type => { const g = {}; t.filter(x => x.type === type).forEach(x => g[x.category] = (g[x.category] || 0) + Number(x.amount));
       return `<h3>${type} — মোট ${tk(Object.values(g).reduce((a,b) => a + b, 0))}</h3><table>${Object.entries(g).map(([k,n]) => `<tr><td>${esc(k)}</td><td>${tk(n)}</td></tr>`).join('')}</table>`; };
-    printDoc(`<p>মাসিক হিসাব: ${month}</p>${part('আয়')}${part('ব্যয়')}`);
+    printDoc(`<p>মাসিক হিসাব: ${month.split('-').reverse().join('/')}</p>${part('আয়')}${part('ব্যয়')}`);
   }
 });
 
@@ -489,12 +489,6 @@ draw = () => {
 };
 
 const track = new URLSearchParams(location.search).get('track');
-if (track) {
-  $('#result').textContent = 'খোঁজা হচ্ছে…'; $('#result').scrollIntoView();
-  fetch(API + '?' + new URLSearchParams({track})).then(r => r.json())
-    .then(r => $('#result').textContent = r.ok ? `${r.kind} (${r.date}) — অবস্থা: ${r.status}` : r.error)
-    .catch(() => $('#result').textContent = 'সংযোগ হয়নি');
-}
 if (location.hash === '#admin') $('#go').click();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -704,7 +698,7 @@ $('#panel').addEventListener('click', e => {
   }
   if ('allExcel' in b.dataset) download(Object.entries(D).filter(([, l]) => l.length).map(([n, l]) => {
     const keys = Object.keys(l[0]).filter(k => k !== 'image');
-    return [n, [keys, ...l.map(r => keys.map(k => r[k]))]];
+    return [n, [keys, ...l.map(r => keys.map(k => dmy(r[k])))]];
   }), 'all');
 });
 $('#view').addEventListener('change', e => {
@@ -745,6 +739,115 @@ if (!calm) {
     c.onpointerleave = () => c.style.transform = '';
   });
 }
+
+// ---- তারিখ দিন/মাস/বছর ----
+function dmy(v) { return String(v ?? '').replace(/(\d{4})-(\d\d)-(\d\d)/g, '$3/$2/$1'); }
+function iso(v) {
+  const t = plain(v); if (/^\d{4}-\d\d-\d\d$/.test(t)) return t;
+  const m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/); if (!m) return '';
+  const out = `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`, d = new Date(out);
+  return !isNaN(d) && d.toISOString().startsWith(out) ? out : '';
+}
+function fixDates(root) {
+  const walk = document.createTreeWalker(root, 4);
+  for (let n; (n = walk.nextNode());) {
+    if (['SCRIPT','STYLE','TEXTAREA'].includes(n.parentNode.nodeName)) continue;
+    const t = dmy(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t;
+  }
+}
+new MutationObserver(() => fixDates(document.body)).observe(document.body, {subtree:true, childList:true, characterData:true});
+const DATE = 'type="text" inputmode="numeric" placeholder="দিন/মাস/বছর"';
+const dateForm = form;
+form = t => dateForm(t).replace(/type="date" value="([^"]*)"/g, (m, v) => `data-date ${DATE} value="${dmy(v)}"`);
+$('#view').addEventListener('submit', e => {
+  const boxes = [...e.target.querySelectorAll('[data-date]')], old = boxes.map(b => b.value);
+  if (boxes.some(b => b.value && !iso(b.value))) { e.preventDefault(); e.stopPropagation(); return toast('তারিখ দিন/মাস/বছর আকারে দিন, যেমন 05/12/2026'); }
+  boxes.forEach(b => b.value = iso(b.value));
+  setTimeout(() => boxes.forEach((b, i) => b.value = old[i]));
+}, true);
+
+// ---- কাগজের চেকলিস্ট ও মূল কাগজ ----
+const PAPERS = ['জন্মসনদ কপি','NID কপি','পিতা-মাতার NID','ছবি','ঠিকানার প্রমাণ','শিক্ষাগত সনদ'];
+const paperFields = fields;
+fields = () => {
+  const f = paperFields();
+  f.births.push(['original','দোকানে রাখা মূল কাগজ','text'], ['returned','মূল কাগজ ফেরত',['না','হ্যাঁ']]);
+  return f;
+};
+const split = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+function checklist() {
+  const f = $('#entry'), given = split(edit.papers), missing = split(edit.missing);
+  const own = D.docs.find(d => d.name === f.elements.service.value);
+  const items = [...new Set([...(own?.details ? own.details.split('\n').map(x => x.replace(/,/g,' ').trim()).filter(Boolean) : PAPERS), ...given, ...missing])];
+  $('#papers')?.remove();
+  f.querySelector('button.gold').insertAdjacentHTML('beforebegin', `<fieldset id="papers" style="grid-column:1/-1;border:1px dashed #cdd8e3;border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px"><legend>জমা কাগজের চেকলিস্ট</legend>${items.map(n => `<label>${esc(n)}<select data-paper="${esc(n)}"><option value="">—</option><option value="given" ${given.includes(n) ? 'selected' : ''}>দিয়েছে</option><option value="missing" ${missing.includes(n) ? 'selected' : ''}>বাকি</option></select></label>`).join('')}</fieldset>`);
+}
+
+// ---- ক্রম, স্লিপ, লিংক ----
+const link = r => location.origin + location.pathname + '?track=' + r.id;
+const num = r => Number(String(r.code || '').slice(2)) || 0;
+const newest = (a, b) => b.date.localeCompare(a.date) || String(b.created).localeCompare(String(a.created)) || num(b) - num(a);
+function intake(r) {
+  const info = [['তারিখ', r.date], ['নাম', r.applicant], ['মোবাইল', r.phone], ['সেবা', (r.service || '') + ' ' + r.kind], ['আবেদন নাম্বার', r.appno], ['দিয়েছেন', r.papers], ['বাকি কাগজ', r.missing], ['রাখা মূল কাগজ', r.original], ['ফি', tk(r.fee)], ['জমা', tk(r.paid)], ['বাকি', tk(r.fee - r.paid)]].filter(x => x[1]);
+  printDoc(`<div class="slip"><h3 style="text-align:center">জমার স্লিপ</h3><h1 style="text-align:center">${esc(r.code)}</h1><table>${info.map(([a,b]) => `<tr><td>${a}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</table><div id="qr"></div><small>QR স্ক্যান করুন, অথবা সাইটে ক্রম ও মোবাইল নাম্বার দিয়ে অবস্থা দেখুন</small></div>`);
+  if (window.QRCode) new QRCode($('#qr'), {text: link(r), width: 120, height: 120});
+}
+const codeDraw = draw;
+draw = () => {
+  codeDraw();
+  const v = $('#view');
+  v.querySelectorAll('[data-f="period"]').forEach(b => b.value = dmy(period.length === 10 ? period : ''));
+  if (tab === 'births') {
+    checklist();
+    v.querySelectorAll('[data-edit]').forEach(b => {
+      const r = D.births.find(x => x.id === b.dataset.edit);
+      b.insertAdjacentHTML('beforebegin', `<button data-slip="${esc(r.id)}" class="gold">স্লিপ</button> `);
+    });
+  }
+  if (tab === 'dash') {
+    const held = D.births.filter(b => b.original && b.returned !== 'হ্যাঁ');
+    v.insertAdjacentHTML('beforeend', `<h3 style="margin-top:20px">দোকানে থাকা মূল কাগজ (${held.length})</h3>` + table(['ক্রম','নাম','কাগজ'], held.map(b => `<tr>${tr([esc(b.code), esc(b.applicant), esc(b.original)])}<td class="act">${contact(b.phone, `ক্রম ${b.code}: আপনার মূল কাগজ (${b.original}) নিয়ে যাবেন`)} <button data-back="${esc(b.id)}">ফেরত দেওয়া হলো</button></td></tr>`).join('')));
+  }
+};
+$('#view').addEventListener('change', e => { if (e.target.name === 'service' && tab === 'births') checklist(); });
+$('#view').addEventListener('submit', e => {
+  if (tab !== 'births' || e.target.id !== 'entry') return;
+  const pick = v => [...document.querySelectorAll('[data-paper]')].filter(s => s.value === v).map(s => s.dataset.paper).join(', ');
+  edit.papers = pick('given'); edit.missing = pick('missing');
+}, true);
+$('#panel').addEventListener('click', async e => {
+  const d = e.target.closest('button')?.dataset; if (!d) return;
+  if (d.slip) intake(D.births.find(b => b.id === d.slip));
+  if (d.back && confirm('মূল কাগজ ফেরত দেওয়া হয়েছে?') && await api({action:'save', table:'births', row:{...D.births.find(b => b.id === d.back), returned:'হ্যাঁ'}})) draw();
+});
+const beforeSlip = $('#view').onsubmit;
+$('#view').onsubmit = async e => {
+  const fresh = tab === 'births' && e.target.id === 'entry' && !D.births.some(b => b.id === edit.id);
+  const had = new Set(D.births.map(b => b.id));
+  await beforeSlip(e);
+  const r = fresh && D.births.find(b => !had.has(b.id));
+  if (r?.code && confirm(`সেভ হয়েছে, ক্রম ${r.code}। স্লিপ প্রিন্ট করবেন?`)) intake(r);
+};
+
+// ---- কাস্টমারের লাইভ স্ট্যাটাস ----
+const STEPS = ['অপেক্ষমাণ','আবেদন জমা','অনুমোদিত','ডেলিভারি সম্পন্ন','কাস্টমারের হাতে পৌঁছানো হয়েছে'];
+function show(r) {
+  const box = $('#result');
+  if (!r.ok) return box.textContent = r.error;
+  let h = {}; try { h = JSON.parse(r.history || '{}'); } catch {}
+  const at = STEPS.indexOf(r.status);
+  box.innerHTML = `<div class="card"><h3>${esc(r.code || '')} ${esc(r.kind)}</h3><p>বর্তমান অবস্থা: <b>${esc(r.status)}</b></p>${at < 0 ? '' : STEPS.map((s, i) => `<p style="border-left:4px solid ${i <= at ? 'var(--teal)' : '#cdd8e3'};padding:4px 12px;opacity:${i <= at ? 1 : .5}">${i <= at ? '✔' : '○'} ${i ? s : 'দোকানে জমা হয়েছে'} <small>${esc(String(h[s] || (i ? '' : r.date)).slice(0,16))}</small></p>`).join('')}${r.missing ? `<p style="color:var(--rose)">বাকি কাগজ: ${esc(r.missing)}</p>` : ''}</div>`;
+}
+let watching = '';
+async function watch(query, quiet) {
+  watching = query;
+  if (!quiet) $('#result').textContent = 'খোঁজা হচ্ছে…';
+  try { const r = await (await fetch(API + '?' + query)).json(); if (watching === query && (r.ok || !quiet)) show(r); }
+  catch { if (!quiet) $('#result').textContent = 'সংযোগ হয়নি, আবার চেষ্টা করুন'; }
+}
+$('#check').onsubmit = e => { e.preventDefault(); watch(String(new URLSearchParams(new FormData(e.target)))); };
+setInterval(() => { if (watching && !document.hidden && !$('#site').hidden) watch(watching, true); }, 60000);
+if (track) { $('#result').scrollIntoView(); watch(String(new URLSearchParams({track}))); }
 </script>
 </body>
 </html>
