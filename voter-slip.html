@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>নির্বাচন ভোটার স্লিপ মেকার</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>self.tailwind=self.tailwind||{};tailwind.config={theme:{extend:{colors:{indigo:{50:'#e8f0f8',100:'#d3e2f0',200:'#a9c4de',400:'#b98f2f',500:'#0d3f66',600:'#0d3f66',700:'#0a3252',800:'#072640'},violet:{600:'#0f7c6b'}}}}}</script>
+<link rel="icon" href="logo.png"><link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  body{font-family:'Hind Siliguri','Noto Sans Bengali',sans-serif;background:#faf8f2;color:#072640}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .lbl{font-size:13px;font-weight:600;color:#334155;margin-bottom:4px;display:block}
+  .inp{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;font-size:14px;background:#fff}
+  .inp:focus{outline:2px solid #b98f2f;outline-offset:0;border-color:#b98f2f}
+  .btn{padding:7px 14px;border-radius:9px;font-size:14px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:.15s}
+  .btn-p{background:#0d3f66;color:#fff}.btn-p:hover{background:#072640}
+  .btn-g{background:#059669;color:#fff}.btn-g:hover{background:#047857}
+  .btn-o{background:#fff;border-color:#cbd5e1;color:#334155}.btn-o:hover{background:#f1f5f9}
+  .btn-r{background:#fff;border-color:#fecaca;color:#b91c1c}.btn-r:hover{background:#fef2f2}
+  .seg button{padding:6px 12px;font-size:13px;font-weight:600;border:1px solid #cbd5e1;background:#fff;margin-left:-1px}
+  .seg button:first-child{border-radius:8px 0 0 8px;margin-left:0}.seg button:last-child{border-radius:0 8px 8px 0}
+  .seg button.on{background:#0d3f66;color:#fff;border-color:#0d3f66}
+  .stp{display:inline-flex;align-items:center;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;flex:none}
+  .stp button{width:26px;height:30px;background:#f1f5f9;font-weight:700}.stp button:hover{background:#e2e8f0}
+  .stp span{min-width:48px;text-align:center;font-size:12px;font-weight:600}
+  .secnum{width:30px;height:30px;border-radius:9px;background:#0d3f66;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+  td[contenteditable]{outline:none}td[contenteditable]:focus{background:#e8f0f8;box-shadow:inset 0 0 0 2px #b98f2f}
+  #dz.drag{background:#e8f0f8;border-color:#0d3f66}
+
+  
+  /* ===== মক্কা কম্পিউটার থিম ===== */
+  :root{--navy:#0d3f66;--night:#072640;--gold:#b98f2f;--sun:#f1d68a;--teal:#0f7c6b;--ease:cubic-bezier(.2,.8,.2,1)}
+  h1,h2{font-family:'Tiro Bangla',serif;font-weight:400}
+  .ic{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+  .hero{background:linear-gradient(125deg,#061f38,#0d3f66,#0f6b60,#4a1f45,#061f38);background-size:300% 300%;animation:flow 16s ease infinite;color:#fff;border-bottom:5px solid var(--gold)}
+  .hero h1{background:linear-gradient(100deg,#f1d68a 30%,#fff 50%,#f1d68a 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+  .hero h1 .ic{stroke:var(--sun)}
+  .back,.pill{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:30px;padding:6px 14px;background:#ffffff14;backdrop-filter:blur(6px)}.back:hover{background:#ffffff2e}
+  .halo{position:relative;width:200px;padding:16px;flex:none}
+  .halo::before{content:"";position:absolute;inset:-4px;border-radius:30px;background:conic-gradient(from var(--a),#f1d68a,#23c7ad,#e0567a,#4aa8ff,#f1d68a);animation:spin 6s linear infinite;filter:blur(14px);opacity:.8}
+  .halo::after{content:"";position:absolute;inset:0;border-radius:24px;background:#fffdf6}
+  .halo img{position:relative;z-index:1;width:100%;display:block;animation:float 5s ease-in-out infinite}
+  @property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+  .card{border:0;border-bottom:4px solid var(--gold);border-radius:18px;box-shadow:0 8px 28px #07264016;animation:rise .6s var(--ease) backwards}
+  .secnum{background:linear-gradient(135deg,var(--sun),var(--gold));color:var(--night)}
+  .btn{border-radius:30px;position:relative;overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .2s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px #07264033}
+  .btn-p::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,#fff6,transparent);transform:skewX(-20deg);animation:sweep 3.4s ease-in-out infinite}
+  .btn-g{background:var(--teal)}.btn-g:hover{background:#0b6254}
+  .inp{border-radius:12px}.inp:focus{box-shadow:0 0 0 4px #f1d68a80}
+  .foot{background:var(--night);color:#fff;text-align:center;padding:24px 12px;margin-top:24px}
+  .plan{border:1px solid #d5deec;border-radius:16px;padding:16px;background:linear-gradient(160deg,#fff 60%,#fff4d6);transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+  .plan:hover{transform:translateY(-5px);box-shadow:0 16px 30px #07264026}.plan b{font-size:1.1rem;color:var(--navy)}.plan .pr{font-size:1.5rem;font-weight:700;color:var(--teal)}
+  @keyframes flow{50%{background-position:100% 50%}}@keyframes shine{to{background-position:-250% 0}}@keyframes spin{to{--a:360deg}}@keyframes float{50%{transform:translateY(-8px)}}@keyframes sweep{60%,100%{left:130%}}@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ================= A4 SLIP SHEET (preview + print share these rules) ================= */
+  .sheet{--ff:'Hind Siliguri';width:210mm;height:297mm;box-sizing:border-box;background:#fff;display:grid;grid-template-columns:1fr 1fr;
+    font-family:var(--ff),'Noto Sans Bengali',sans-serif;color:#111;overflow:hidden;position:relative}
+  .pp4{--base:11.5pt;--img:24mm;grid-template-rows:repeat(2,1fr)}
+  .pp6{--base:9.5pt;--img:18mm;grid-template-rows:repeat(3,1fr)}
+  .pp8{--base:8pt;--img:14mm;grid-template-rows:repeat(4,1fr)}
+  .slip{box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;min-width:0;min-height:0;line-height:1.28;padding:1.2mm}
+  .slip.cut{border-right:.3mm dashed #666;border-bottom:.3mm dashed #666}
+  .slip.cut:nth-child(odd){border-left:.3mm dashed #666}
+  .slip.cut:nth-child(-n+2){border-top:.3mm dashed #666}
+  .poster{width:100%;flex:none;overflow:hidden;background:#e5e7eb;display:flex;align-items:center;justify-content:center;border-radius:1mm}
+  .poster img{width:100%;height:100%;display:block}
+  .poster .ph-empty{font-size:1.2em}
+  .ph,.sy{width:var(--img);height:var(--img);flex:none;object-fit:cover}
+  .ph{border-radius:50%;border:.4mm solid #fff;background:#e5e7eb}
+  .sy{object-fit:contain;background:#fff;border-radius:1.5mm;padding:.5mm}
+  .ph-empty{display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:.8em;text-align:center}
+  .cn{font-weight:700;line-height:1.15}.cp{font-weight:600}
+  .symline{color:var(--ac);font-weight:700;text-align:center;margin:.8mm 0;padding:.4mm 0;border-top:.35mm solid var(--ac);border-bottom:.35mm solid var(--ac)}
+  .tx{text-align:center}
+  /* template 1: classic */
+  .h1{background:var(--pc);color:#fff;display:flex;align-items:center;gap:1.5mm;padding:1.3mm;border-radius:1.5mm}
+  .h1 .mid{flex:1;text-align:center;min-width:0}
+  /* template 2: sidebar */
+  .t2{flex-direction:row;gap:1.5mm}
+  .t2 .side{width:30%;background:var(--pc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:1.2mm;border-radius:1.5mm;gap:1mm}
+  .t2 .side .ph,.t2 .side .sy{width:100%;height:auto;aspect-ratio:1/1;max-width:var(--img)}
+  .t2 .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .t2.poster-mode .main{border-left:.8mm solid var(--pc);padding-left:1mm}
+  /* template 3: symbol focus */
+  .h3{display:flex;flex-direction:column;align-items:center;gap:.6mm;border-bottom:.5mm solid var(--pc);padding-bottom:.8mm}
+  .h3 .bigsy{width:calc(var(--img)*1.7);height:calc(var(--img)*1.7);object-fit:contain}
+  .h3 .row{display:flex;align-items:center;gap:1.5mm;justify-content:center}
+  .h3 .ph{width:calc(var(--img)*.6);height:calc(var(--img)*.6);border-color:var(--pc)}
+  /* template 4: minimal ink saver */
+  .h4{display:flex;align-items:center;gap:1.5mm;border-bottom:.35mm solid #333;padding-bottom:.8mm}
+  .h4 .mid{flex:1;text-align:center;min-width:0}
+  .h4 .ph,.h4 .sy{width:calc(var(--img)*.7);height:calc(var(--img)*.7);border:.25mm solid #999}
+  .t4 .symline{border-color:#333;color:#111}
+  .vb{flex:1;min-height:0;padding:1mm 1.2mm;font-size:calc(var(--base)*.95*var(--vs,1));overflow:hidden}
+  .t1 .vb,.t3 .vb{border:.3mm solid var(--pc);border-radius:1.5mm;margin-top:1mm}
+  .t4 .vb{border:none;border-top:none}
+  .vb .top{display:flex;justify-content:space-between;gap:1mm;font-weight:700;margin-bottom:.5mm}
+  .vb .badge{background:var(--pc);color:#fff;border-radius:1mm;padding:0 1.5mm;font-size:.9em}
+  .t4 .vb .badge{background:none;color:#111;border:.25mm solid #333}
+  .vb .nm{font-weight:700;font-size:1.25em;line-height:1.2;margin-bottom:.4mm}
+  .vb .ln{display:flex;gap:1mm}.vb .lb{color:#444;white-space:nowrap}.vb .vl{flex:1;min-width:0}
+  .ft{text-align:center;border-top:.25mm solid #bbb;padding-top:.6mm;margin-top:.4mm}
+  .ft .pr{color:#555}
+  /* ================= PRINT ================= */
+  #printRoot{display:none}
+  @page{size:A4;margin:0}
+  @media print{
+    html,body{background:#fff!important}
+    body>*:not(#printRoot){display:none!important}
+    #printRoot{display:block!important}
+    #printRoot .sheet{page-break-after:always;break-after:page;margin:0;box-shadow:none}
+    #printRoot .sheet:last-child{page-break-after:auto;break-after:auto}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-ballot" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M8 13l-1-6 10-2 1 8"/><path d="M10.5 9.2l1.6 1.6 3-3.2"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17.5l9 5 9-5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2"/><rect x="7" y="14" width="10" height="7"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+<symbol id="i-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></symbol>
+</defs></svg>
+
+<header class="hero">
+  <nav class="max-w-7xl mx-auto px-4 pt-4 flex flex-wrap items-center gap-3 text-sm">
+    <a href="index.html" class="back"><svg class="ic"><use href="#i-home"/></svg> মূল সাইট</a>
+    <span id="licBadge" class="pill ml-auto"></span>
+    <a href="#sec5" class="back"><svg class="ic"><use href="#i-key"/></svg> এপিআই কী অর্ডার</a>
+    <button id="btnLic" class="btn btn-o !py-1.5"><svg class="ic"><use href="#i-key"/></svg> কী সক্রিয় করুন</button>
+  </nav>
+  <div class="max-w-7xl mx-auto px-4 pb-8 pt-4 flex flex-wrap items-center gap-6">
+    <div class="halo"><img src="logo.png" alt="মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার"></div>
+    <div class="flex-1 min-w-[260px]">
+      <h1 class="text-3xl md:text-4xl font-bold"><svg class="ic"><use href="#i-ballot"/></svg> নির্বাচন ভোটার স্লিপ মেকার</h1>
+      <p class="mt-2 text-lg">ভোটার তালিকা PDF থেকে সরাসরি ব্রাউজারে স্লিপ তৈরি। কোনো ফাইল সার্ভারে যায় না।</p>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-3 md:px-4 py-5 space-y-5">
+
+<!-- ========================= SECTION 1 ========================= -->
+<section class="card p-4 md:p-5" id="sec1">
+  <h2 class="text-lg font-bold flex items-center gap-2 mb-3"><span class="secnum">১</span> ভোটার তালিকা PDF আপলোড</h2>
+  <div id="dz" class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center cursor-pointer hover:border-indigo-400 transition">
+    <div class="text-4xl mb-1 text-slate-500"><svg class="ic"><use href="#i-file"/></svg></div>
+    <p class="font-semibold">PDF ফাইল এখানে ড্রাগ করে ছাড়ুন, অথবা ক্লিক করে বেছে নিন</p>
+    <p class="text-sm text-slate-500">একাধিক ফাইল একসাথে দেওয়া যাবে (বাংলাদেশ নির্বাচন কমিশনের চূড়ান্ত ভোটার তালিকা)</p>
+    <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple class="hidden">
+  </div>
+  <div id="progWrap" class="hidden mt-3">
+    <div class="flex justify-between text-sm mb-1"><span id="progText">প্রস্তুত হচ্ছে…</span><span id="progPct">0%</span></div>
+    <div class="h-3 bg-slate-200 rounded-full overflow-hidden"><div id="progBar" class="h-full bg-indigo-600 transition-all" style="width:0"></div></div>
+  </div>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <div class="bg-indigo-50 text-indigo-800 rounded-lg px-4 py-2 font-bold">মোট লোড হওয়া ভোটার: <span id="totalCount">০</span> জন</div>
+    <button id="btnClear" class="btn btn-r"><svg class="ic"><use href="#i-trash"/></svg> সব মুছুন</button>
+  </div>
+  <ul id="fileList" class="mt-3 space-y-1 text-sm"></ul>
+  <div id="glyphBox" class="hidden mt-3 border border-amber-300 bg-amber-50 rounded-xl p-3">
+    <p class="font-semibold text-amber-900"><svg class="ic"><use href="#i-alert"/></svg> কিছু অচেনা বিশেষ অক্ষর পাওয়া গেছে</p>
+    <p class="text-sm text-amber-800 mb-2">এই PDF-এ পুরনো ফন্ট এনকোডিং আছে। নিচের অক্ষরগুলোর সঠিক বাংলা রূপ লিখে "প্রয়োগ করুন" চাপুন — ফাইল নতুন করে বিশ্লেষণ হবে। (যেমন: <code>ý</code> → <code>ঞ্জ</code>)</p>
+    <div id="glyphRows" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+    <button id="btnGlyph" class="btn btn-p mt-2">প্রয়োগ করুন</button>
+  </div>
+
+  <div class="mt-3 border border-slate-200 rounded-xl p-3 bg-slate-50">
+    <div class="flex flex-wrap items-center gap-2">
+      <b class="text-sm"><svg class="ic"><use href="#i-layers"/></svg> এনকোডিং ম্যাপিং CSV</b>
+      <button id="btnCsv" class="btn btn-o !py-1">CSV ইমপোর্ট করুন</button>
+      <button id="btnCsvClear" class="btn btn-r !py-1">CSV স্তর মুছুন</button>
+      <input id="csvFile" type="file" accept=".csv,text/csv" class="hidden">
+    </div>
+    <p class="text-xs text-slate-600 mt-1">কলাম: <code>Broken_Char, Unicode_Hex, Correct_Bangla</code>। আসল PDF থেকে <b>যাচাইকৃত</b> ম্যাপিং সবসময় অগ্রাধিকার পায়; CSV-র নতুন এন্ট্রি <b>অযাচাইকৃত</b> স্তরে যায় এবং ব্যবহার হলে নিচে রিভিউয়ের জন্য দেখানো হয়।</p>
+    <p id="csvInfo" class="text-sm mt-1"></p>
+    <div id="csvReview" class="hidden mt-2 border border-amber-300 bg-amber-50 rounded-lg p-2">
+      <p class="text-sm font-semibold text-amber-900"><svg class="ic"><use href="#i-search"/></svg> এই PDF-এ CSV-র অযাচাইকৃত ম্যাপিং ব্যবহৃত হয়েছে — নামগুলো মিলিয়ে দেখুন</p>
+      <div id="csvRows" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-2"></div>
+      <button id="btnCsvFix" class="btn btn-p mt-2 !py-1">সংশোধনগুলো সংরক্ষণ করুন</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= SECTION 2 ========================= -->
+<section class="card p-4 md:p-5" id="sec2">
+  <h2 class="text-lg font-bold flex items-center gap-2 mb-3"><span class="secnum">২</span> প্রার্থী ও স্লিপের তথ্য এবং ডিজাইন</h2>
+  <div class="seg inline-flex mb-4" id="segMode">
+    <button data-set="mode" data-val="poster"><svg class="ic"><use href="#i-image"/></svg> কাস্টম পোস্টার দিয়ে স্লিপ</button>
+    <button data-set="mode" data-val="details"><svg class="ic"><use href="#i-user"/></svg> প্রার্থীর তথ্য দিয়ে (পোস্টার ছাড়া)</button>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-5">
+    <!-- LEFT: header content -->
+    <div class="lg:col-span-2 space-y-4">
+      <div id="posterPanel" class="hidden space-y-3 border border-slate-200 rounded-xl p-3">
+        <div><label class="lbl">পোস্টার/ব্যানার ছবি (JPG/PNG)</label><input type="file" id="posterFile" accept="image/png,image/jpeg" class="inp"></div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div><label class="lbl">পোস্টারের উচ্চতা: <span id="posterHv">50</span>%</label>
+            <input type="range" min="30" max="70" step="1" data-s="posterH" class="w-full"></div>
+          <div><label class="lbl">ছবি ফিট মোড</label>
+            <select data-s="posterFit" class="inp">
+              <option value="fill">বক্স ভরাট (Fill — টেনে)</option>
+              <option value="crop">ক্রপ ফিট (Crop)</option>
+              <option value="contain">পুরো ছবি, ক্রপ ছাড়া (Full)</option>
+            </select></div>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-lg p-3 text-sm">
+          <p class="font-semibold text-sky-900 mb-1"><svg class="ic"><use href="#i-ruler"/></svg> প্রস্তাবিত পোস্টার সাইজ (বর্তমান মার্জিন ও উচ্চতা অনুযায়ী, ৩০০ DPI)</p>
+          <div id="posterGuide" class="overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <div id="detailsPanel" class="space-y-3 border border-slate-200 rounded-xl p-3">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div><label class="lbl">প্রার্থীর ছবি</label><input type="file" id="photoFile" accept="image/*" class="inp"></div>
+          <div><label class="lbl">দলীয় প্রতীক / মার্কার ছবি</label><input type="file" id="symbolFile" accept="image/*" class="inp"></div>
+        </div>
+        <div id="detailsFields" class="space-y-2"></div>
+      </div>
+      <div id="commonFields" class="space-y-2 border border-slate-200 rounded-xl p-3">
+        <p class="text-sm font-semibold text-slate-600">উভয় মোডে প্রযোজ্য</p>
+      </div>
+    </div>
+
+    <!-- RIGHT: design & page setup -->
+    <div class="space-y-4">
+      <div class="border border-slate-200 rounded-xl p-3 space-y-3">
+        <div><label class="lbl">স্লিপ টেমপ্লেট</label>
+          <div class="grid grid-cols-2 gap-2" id="tplBtns">
+            <button class="btn btn-o" data-set="template" data-val="1">১. ক্লাসিক</button>
+            <button class="btn btn-o" data-set="template" data-val="2">২. সাইডবার</button>
+            <button class="btn btn-o" data-set="template" data-val="3">৩. প্রতীক-ফোকাস</button>
+            <button class="btn btn-o" data-set="template" data-val="4">৪. মিনিমাল কালি-সাশ্রয়ী</button>
+          </div></div>
+        <div><label class="lbl">প্রতি A4 পৃষ্ঠায় স্লিপ</label>
+          <div class="seg flex" id="ppBtns">
+            <button class="flex-1" data-set="perPage" data-val="4">৪টি (বড়)</button>
+            <button class="flex-1" data-set="perPage" data-val="6">৬টি (মাঝারি)</button>
+            <button class="flex-1" data-set="perPage" data-val="8">৮টি (স্ট্যান্ডার্ড)</button>
+          </div></div>
+        <div><label class="lbl">বাংলা ফন্ট</label>
+          <select data-s="font" class="inp">
+            <option value="Hind Siliguri">হিন্দ শিলিগুড়ি (Hind Siliguri)</option>
+            <option value="Noto Sans Bengali">নোটো সানস বেঙ্গলি (Noto Sans Bengali)</option>
+            <option value="Galada">গালাদা (Galada)</option>
+          </select></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="lbl">প্রধান থিম রং</label><input type="color" data-s="color" class="inp !p-1 h-10"></div>
+          <div><label class="lbl">প্রতীক-লাইন রং</label><input type="color" data-s="accent" class="inp !p-1 h-10"></div>
+        </div>
+        <div><label class="lbl">A4 পৃষ্ঠার মার্জিন: <span id="marginV">8</span> মিমি</label>
+          <input type="range" min="0" max="20" step="1" data-s="margin" class="w-full"></div>
+      </div>
+
+      <div class="border border-slate-200 rounded-xl p-3 space-y-2">
+        <p class="lbl">ভোটারের কোন তথ্য দেখাবেন</p>
+        <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-sm" id="chkGrid"></div>
+        <div class="flex items-center justify-between pt-2">
+          <span class="text-sm font-semibold">ভোটার লেখার সাইজ</span>
+          <div class="stp" data-fs="voterFs"><button>−</button><span>100%</span><button>+</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= SECTION 3 ========================= -->
+<section class="card p-4 md:p-5" id="sec3">
+  <h2 class="text-lg font-bold flex items-center gap-2 mb-3"><span class="secnum">৩</span> লাইভ A4 প্রিভিউ, প্রিন্ট ও PDF</h2>
+  <div class="flex flex-wrap items-center gap-2 mb-3">
+    <button id="btnPrev" class="btn btn-o"><svg class="ic"><use href="#i-left"/></svg> আগের</button>
+    <span class="font-semibold text-sm" id="pageInfo">পৃষ্ঠা ১ / ১</span>
+    <button id="btnNext" class="btn btn-o">পরের <svg class="ic"><use href="#i-right"/></svg></button>
+    <span class="text-sm text-slate-500" id="selInfo"></span>
+    <div class="ml-auto flex flex-wrap items-center gap-2">
+      <select id="printScope" class="inp !w-auto"><option value="all">সব পৃষ্ঠা</option><option value="current">শুধু বর্তমান পৃষ্ঠা</option></select>
+      <button id="btnPrint" class="btn btn-g"><svg class="ic"><use href="#i-printer"/></svg> দ্রুত প্রিন্ট করুন</button>
+      <button id="btnPdf" class="btn btn-p"><svg class="ic"><use href="#i-download"/></svg> PDF ডাউনলোড করুন</button>
+    </div>
+  </div>
+  <p class="text-xs text-slate-500 mb-2">প্রিন্ট ডায়ালগে "Margins: None" এবং "Background graphics" চালু রাখুন। বড় তালিকার (২০+ পৃষ্ঠা) জন্য ব্রাউজারের প্রিন্ট → "Save as PDF" দ্রুত ও ভালো মানের।</p>
+  <div id="previewBox" class="bg-slate-200 rounded-xl p-3 overflow-auto flex justify-center">
+    <div id="sheetWrap"><div id="sheetScale" style="transform-origin:top left"></div></div>
+  </div>
+</section>
+
+<!-- ========================= SECTION 4 ========================= -->
+<section class="card p-4 md:p-5" id="sec4">
+  <h2 class="text-lg font-bold flex items-center gap-2 mb-3"><span class="secnum">৪</span> ভোটার তালিকা সার্চ ও এডিট</h2>
+  <div class="flex flex-wrap items-end gap-3 mb-3">
+    <div class="flex-1 min-w-[200px]"><label class="lbl"><svg class="ic"><use href="#i-search"/></svg> সার্চ (নাম, ভোটার নং, ঠিকানা…)</label><input id="q" class="inp" placeholder="যেমন: জয়নাল বা ৭৫০২৯৮…"></div>
+    <button id="btnAll" class="btn btn-o"><svg class="ic"><use href="#i-check"/></svg> সব নির্বাচন</button>
+    <button id="btnNone" class="btn btn-o"><svg class="ic"><use href="#i-square"/></svg> সব বাদ</button>
+    <select id="pageSize" class="inp !w-auto"><option>25</option><option selected>50</option><option>100</option></select>
+  </div>
+  <div class="flex flex-wrap items-end gap-2 mb-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+    <div><label class="lbl">ক্রম থেকে</label><input id="rFrom" class="inp !w-24" placeholder="১"></div>
+    <div><label class="lbl">ক্রম পর্যন্ত</label><input id="rTo" class="inp !w-24" placeholder="১০০"></div>
+    <label class="text-sm flex items-center gap-1 pb-2"><input type="checkbox" id="rAdd"> আগের নির্বাচনের সাথে যোগ করুন</label>
+    <button id="btnRange" class="btn btn-p">নির্দিষ্ট পরিসর নির্বাচন করুন</button>
+    <span class="text-xs text-slate-500 pb-2">"সব নির্বাচন/সব বাদ" বর্তমান সার্চ-ফলাফলের উপর কাজ করে। ঘরে ক্লিক করে সরাসরি এডিট করুন।</span>
+  </div>
+  <div class="overflow-x-auto border border-slate-200 rounded-xl">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-100 text-slate-700"><tr>
+        <th class="p-2 w-8"><input type="checkbox" id="chkPage"></th><th class="p-2 text-left">ক্রম</th><th class="p-2 text-left">নাম</th><th class="p-2 text-left">ভোটার নং</th>
+        <th class="p-2 text-left">পিতা/স্বামী</th><th class="p-2 text-left">মাতা</th><th class="p-2 text-left">পেশা</th><th class="p-2 text-left">জন্ম তারিখ</th><th class="p-2 text-left">ঠিকানা</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="flex items-center justify-between mt-3 text-sm">
+    <span id="tblInfo"></span>
+    <div class="flex gap-2"><button id="tPrev" class="btn btn-o"><svg class="ic"><use href="#i-left"/></svg></button><span id="tPage" class="self-center font-semibold"></span><button id="tNext" class="btn btn-o"><svg class="ic"><use href="#i-right"/></svg></button></div>
+  </div>
+</section>
+
+<!-- ========================= SECTION 5 ========================= -->
+<section class="card p-4 md:p-5" id="sec5">
+  <h2 class="text-lg font-bold flex items-center gap-2 mb-3"><span class="secnum">৫</span> এপিআই কী অর্ডার করুন</h2>
+  <p class="text-sm text-slate-600 mb-3">পছন্দের প্ল্যান বেছে নাম ও মোবাইল নাম্বার দিন। অর্ডার আমাদের কাছে পৌঁছাবে এবং আমরা যোগাযোগ করে কী পাঠিয়ে দেব।</p>
+  <div id="plans" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4"><p class="text-sm text-slate-500">প্ল্যান লোড হচ্ছে</p></div>
+  <form id="orderForm" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+    <div><label class="lbl">আপনার নাম</label><input name="name" class="inp" required maxlength="80"></div>
+    <div><label class="lbl">মোবাইল নাম্বার</label><input name="phone" type="tel" class="inp" required placeholder="01XXXXXXXXX"></div>
+    <div><label class="lbl">প্ল্যান</label><select name="plan" id="planSel" class="inp" required></select></div>
+    <div><label class="lbl">মন্তব্য (ঐচ্ছিক)</label><input name="note" class="inp" maxlength="200"></div>
+    <button class="btn btn-p sm:col-span-2 lg:col-span-4">অর্ডার পাঠান</button>
+  </form>
+  <p id="orderMsg" class="text-sm mt-2 min-h-[1.25rem]" role="status"></p>
+</section>
+
+</main>
+
+<footer class="foot">মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার · রাজগঞ্জ বাজার, বোর্ড অফিস সংলগ্ন, বেগমগঞ্জ, নোয়াখালী · 01623832754</footer>
+
+<!-- Print/PDF render target -->
+<div id="printRoot"></div>
+
+<!-- License modal -->
+<div id="licModal" class="hidden fixed inset-0 bg-black/50 z-50 items-center justify-center p-4">
+  <div class="card p-5 w-full max-w-md">
+    <h3 class="text-lg font-bold mb-1"><svg class="ic"><use href="#i-key"/></svg> এপিআই কী সক্রিয়করণ</h3>
+    <p class="text-sm text-slate-600 mb-3">প্রিন্ট ও PDF এর জন্য আপনার এপিআই কী লিখুন। কী না থাকলে নিচের অর্ডার ফরম ব্যবহার করুন।</p>
+    <input id="licKey" class="inp mb-2" placeholder="MK-XXXX-XXXX-XXXX" autocomplete="off">
+    <p id="licMsg" class="text-sm mb-3 min-h-[1.25rem]"></p>
+    <div class="flex justify-end gap-2"><a href="#sec5" id="licOrder" class="btn btn-o">কী অর্ডার করুন</a><button id="licCancel" class="btn btn-o">বন্ধ করুন</button><button id="licOk" class="btn btn-p">সক্রিয় করুন</button></div>
+  </div>
+</div>
+<div id="busy" class="hidden fixed inset-0 bg-black/50 z-50 items-center justify-center"><div class="card px-6 py-4 font-semibold" id="busyText">অপেক্ষা করুন…</div></div>
+<div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm rounded-lg px-4 py-2 hidden z-50"></div>
+
+<script>
+/* =====================================================================
+   0. CONFIG — এখানে সহজে কাস্টমাইজ করুন (লাইসেন্স/মনিটাইজেশন)
+   ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxubi3autXbwKM3boEavKFf7mwr564OtUTw3bPju8zDugKIW-rVjrYKJgMn6JhCPZ7-/exec';
+const CONFIG = {
+  LICENSE_REQUIRED: true,      // true করলে প্রিন্ট/PDF এর আগে লাইসেন্স লাগবে
+  VALID_KEYS: ['DEMO-1234'],    // অফলাইন কী-তালিকা (বাস্তবে সার্ভার যাচাই ব্যবহার করুন)
+  VERIFY_URL: 'https://script.google.com/macros/s/AKfycbxubi3autXbwKM3boEavKFf7mwr564OtUTw3bPju8zDugKIW-rVjrYKJgMn6JhCPZ7-/exec',               // ঐচ্ছিক: POST {key} → {valid:true|false}
+  STORAGE_KEY: 'vsm_license',
+  SETTINGS_KEY: 'vsm_settings_v1',
+  GLYPH_KEY: 'vsm_glyph_v1',
+  CSV_KEY: 'vsm_csvmap_v1',   // ইমপোর্ট করা (অযাচাইকৃত) এনকোডিং CSV স্তর
+  TABLE_ROWS_DEFAULT: 50
+};
+
+/*TEST-START*/
+/* =====================================================================
+   1. UTILITIES
+   ===================================================================== */
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+const toEn = s => String(s ?? '').replace(/[০-৯]/g, d => BN_DIGITS.indexOf(d));
+const toBn = n => String(n).replace(/\d/g, d => BN_DIGITS[d]);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* =====================================================================
+   2. LEGACY-FONT NORMALIZER
+   এই PDF-গুলোর টেক্সট লেয়ার পুরনো (non-Unicode) ফন্ট এনকোডিংয়ে থাকে:
+     • ি ে ৈ ব্যঞ্জনের আগে বসে (visual order)   → ব্যঞ্জনের পরে সরাতে হবে
+     • Ï = ে (পরে া থাকলে ো, ৗ থাকলে ৌ),  Ð = ৈ
+     • Î = রেফ (র্)   • একটি অক্ষর = পুরো যুক্তাক্ষর (ý = ঞ্জ, ĥ = ন্ম …)
+   নতুন গ্লিফ পেলে শুধু GLYPH_MAP-এ যোগ করুন (অথবা UI-র "অচেনা অক্ষর" বক্স ব্যবহার করুন)।
+   ===================================================================== */
+const GLYPH_MAP = {
+  'ý':'ঞ্জ','û':'ঞ্চ','ń':'ম্ব','į':'ন্য','ĥ':'ন্ম','Ģ':'ন্ত','Ĵ':'প্র','Ë':'্য','Ĕ':'ত্র','ē':'ত্ত',
+  'ė':'দ্দ','Ĩ':'ন্ন','Ň':'ম্ম','Ō':'ল্ল','Ľ':'ব্র','ħ':'ন্দ্র','ũ':'স্ত','ű':'স্ত্র','Ş':'স্ট','Ţ':'স্ট্র',
+  'õ':'জ্জ','ê':'ঙ্গ','ĺ':'ব্দ','×':'ক্ত','Ů':'স্ব','ŝ':'ষ্ণ','Ř':'শ্র','ƣ':'কু','Ɓ':'রু','ſ':'নূ',
+  'Ɔ':'হু','ƃ':'দু','Ù':'জ',
+  'Ə':'ন্ধু',      // "কৃষ্ণ বন্ধু দেব নাথ" (আসল PDF থেকে)
+  '\u008C':'ন্'    // ক্যান্টনমেন্ট বোর্ড-এর হেডারে (শুধু হেডার)
+};
+const NOISE = /[\u00AD\u200B\uFEFF\uFFFD\u0080-\u008B\u008D-\u009F]/g;   // অদৃশ্য ও নিয়ন্ত্রণ অক্ষর নিজে থেকেই বাদ
+const NOISE1 = new RegExp(NOISE.source);
+let SHARED = {};   // সার্ভার থেকে আসা অনুমোদিত এনকোডিং ম্যাপ (সবার জন্য স্বয়ংক্রিয়)
+const REPH = '\uE000', PRE_E = '\uE001', PRE_AI = '\uE002';
+const PRE_VOWELS = new Set(['\u09BF', '\u09C7', '\u09C8', PRE_E, PRE_AI]); // ি ে ৈ + placeholders
+const isCons = ch => !!ch && ((ch >= '\u0995' && ch <= '\u09B9') || '\u09DC\u09DD\u09DF\u09CE'.includes(ch));
+const isLegacyText = t => /[ÏÎÐ]/.test(t);
+
+function loadExtraGlyphs(){ try { return JSON.parse(localStorage.getItem(CONFIG.GLYPH_KEY) || '{}'); } catch(e){ return {}; } }
+function loadCsvGlyphs(){ try { return JSON.parse(localStorage.getItem(CONFIG.CSV_KEY) || '{}'); } catch(e){ return {}; } }
+
+/**
+ * এনকোডিং-ম্যাপিং CSV (Serial,Broken_Char,Unicode_Hex,Correct_Bangla,Example_Word,Category) পার্স করে।
+ * নিরাপত্তা-নিয়ম:
+ *   • যাচাইকৃত GLYPH_MAP (ও Ï Î Ð ƀ Ƅ বিশেষ নিয়ম) সবসময় জেতে — CSV তা বদলাতে পারে না; বিরোধ গণনা করা হয়
+ *   • একাধিক বিকল্প ("ক্ষ্ম / ক্ল") বা একাধিক-অক্ষরের কী বাদ
+ *   • বাকি এন্ট্রি "অযাচাইকৃত স্তরে" যায় এবং ব্যবহৃত হলে রিভিউ প্যানেলে দেখানো হয়
+ */
+function parseMappingCsv(text){
+  const rows = []; let cur = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ','){ cur.push(f); f = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i + 1] === '\n') i++; cur.push(f); f = ''; if (cur.some(x => x !== '')) rows.push(cur); cur = []; }
+    else f += c;
+  }
+  cur.push(f); if (cur.some(x => x !== '')) rows.push(cur);
+  const head = rows.shift().map(h => h.trim().replace(/^\uFEFF/, ''));
+  const iB = head.indexOf('Broken_Char'), iC = head.indexOf('Correct_Bangla'), iH = head.indexOf('Unicode_Hex');
+  const map = {}, stat = { added: 0, conflict: 0, same: 0, skipped: 0 };
+  const protectedCh = new Set(['Ï', 'Ð', 'Î', 'ƀ', 'Ƅ']);
+  for (const r of rows){
+    let to = (r[iC] || '').trim();
+    if (!to || to.includes('/')){ stat.skipped++; continue; }
+    let keys = [];
+    const hex = (r[iH] || '').trim();
+    if (/^U\+[0-9A-F]{4}$/i.test(hex)) keys = [String.fromCharCode(parseInt(hex.slice(2), 16))];   // সবচেয়ে নির্ভরযোগ্য কী
+    else keys = (r[iB] || '').split('/').map(s => s.trim()).filter(s => [...s].length === 1);
+    if (!keys.length){ stat.skipped++; continue; }
+    for (const k of keys){
+      if (k.charCodeAt(0) < 0x80 || (k >= '\u0980' && k <= '\u09FF')){ stat.skipped++; continue; }
+      if (protectedCh.has(k)){ stat.conflict++; continue; }
+      if (GLYPH_MAP[k] !== undefined){ GLYPH_MAP[k] === to ? stat.same++ : stat.conflict++; continue; }
+      if (map[k] === undefined){ map[k] = to; stat.added++; }
+    }
+  }
+  return { map, stat };
+}
+
+
+/** Step A: গ্লিফ → বাংলা ইউনিকোড বা মার্কার */
+function mapGlyphs(s, extra, csv, used){
+  let out = '';
+  for (let i = 0; i < s.length; i++){
+    const ch = s[i];
+    if (extra && extra[ch] !== undefined) { out += extra[ch]; continue; }   // ১) ব্যবহারকারীর নিজের সংশোধন (সর্বোচ্চ অগ্রাধিকার)
+    if (ch === 'Ï') out += PRE_E;
+    else if (ch === 'Ð') out += PRE_AI;
+    else if (ch === 'Î') out += REPH;
+    else if (ch === 'ƀ' || ch === 'Ƅ'){           // সু/শু অস্পষ্ট: শব্দের শেষে হলে শু, নইলে সু
+      const nx = s[i + 1];
+      out += (!nx || /[\s,.:;)\/\-]/.test(nx)) ? 'শু' : 'সু';
+    }
+    else if (GLYPH_MAP[ch] !== undefined) out += GLYPH_MAP[ch];
+    else if (SHARED[ch] !== undefined) out += SHARED[ch];            // ২) আসল PDF থেকে যাচাইকৃত ম্যাপ
+    else if (csv && csv[ch] !== undefined){                                // ৩) ইমপোর্ট করা CSV (অযাচাইকৃত — রিভিউ লাগবে)
+      out += csv[ch];
+      if (used){ const u = used.get(ch) || { ch, to: csv[ch], n: 0, ex: s }; u.n++; used.set(ch, u); }
+    }
+    else out += ch;
+  }
+  return out;
+}
+
+/** য় ড় ঢ় — PDF.js একক কোডপয়েন্টে দেয়; আমরা সবসময় ভাঙা রূপ (ব্যঞ্জন + ়) ব্যবহার করি যাতে regex/সার্চ মেলে */
+const canon = s => String(s ?? '').replace(/\u09DF/g, '\u09AF\u09BC').replace(/\u09DC/g, '\u09A1\u09BC').replace(/\u09DD/g, '\u09A2\u09BC');
+
+/** একটি যুক্তাক্ষর-ক্লাস্টার পড়ে (ব্যঞ্জন + নুকতা + (্ব্যঞ্জন)* + রেফ) */
+function readCluster(s, i){
+  if (!isCons(s[i])) return null;
+  let j = i, out = s[j++];
+  if (s[j] === '\u09BC') out += s[j++];
+  while (s[j] === '\u09CD' && isCons(s[j + 1])){
+    out += '\u09CD' + s[j + 1]; j += 2;
+    if (s[j] === '\u09BC') out += s[j++];
+  }
+  while (s[j] === REPH){ out = 'র\u09CD' + out; j++; }
+  return { text: out, end: j };
+}
+
+/** Step B: ভিজ্যুয়াল-অর্ডার → সঠিক ইউনিকোড অর্ডার */
+function reorderVisual(s){
+  let out = '', i = 0;
+  while (i < s.length){
+    const ch = s[i];
+    if (PRE_VOWELS.has(ch)){
+      const cl = readCluster(s, i + 1);
+      if (!cl){ out += (ch === PRE_E ? '\u09C7' : ch === PRE_AI ? '\u09C8' : ch); i++; continue; }
+      const isE = (ch === '\u09C7' || ch === PRE_E);
+      const isAI = (ch === '\u09C8' || ch === PRE_AI);
+      let sign = isE ? '\u09C7' : isAI ? '\u09C8' : '\u09BF';
+      let end = cl.end;
+      if (isE && s[end] === '\u09BE'){ sign = '\u09CB'; end++; }        // ে + া → ো
+      else if (isE && s[end] === '\u09D7'){ sign = '\u09CC'; end++; }   // ে + ৗ → ৌ
+      out += cl.text + sign; i = end; continue;
+    }
+    const cl = readCluster(s, i);
+    if (cl){ out += cl.text; i = cl.end; continue; }
+    if (ch === REPH){ i++; continue; }  // এতিম রেফ বাদ
+    out += ch; i++;
+  }
+  return out;
+}
+
+/** পুরো নরমালাইজেশন (legacy হলে) */
+function normalizeText(s, legacy, extra, csv, used){
+  s = s.replace(NOISE, '');
+  if (!legacy) return canon(s.normalize('NFC'));
+  let t = reorderVisual(mapGlyphs(s, extra, csv, used));
+  t = t.replace(/\u0981([\u09BE\u09BF\u09C0\u09C1\u09C2\u09C3\u09C7\u09C8\u09CB\u09CC])/g, '$1\u0981'); // চঁাদ → চাঁদ
+  return canon(t).replace(/[ \t\u00A0]+/g, ' ').trim();
+}
+
+/** নরমালাইজের পরেও যে অক্ষর বাংলা/ASCII নয় সেগুলো রিপোর্ট করে */
+function findUnknownGlyphs(lines){
+  const map = new Map();
+  for (const ln of lines){
+    for (const ch of ln){
+      const c = ch.charCodeAt(0);
+      const ok = NOISE1.test(ch) || c < 0x80 || (c >= 0x0980 && c <= 0x09FF) || (c >= 0x2000 && c <= 0x206F) || c === 0xA0 || c === 0x200C || c === 0x200D;
+      if (!ok){ const m = map.get(ch) || { n: 0, ex: ln }; m.n++; map.set(ch, m); }
+    }
+  }
+  return [...map.entries()].map(([ch, v]) => ({ ch, n: v.n, ex: v.ex }));
+}
+
+/* =====================================================================
+   3. VOTER LIST PARSER
+   নমুনা ফরম্যাট (নরমালাইজের পর):
+     ০১. নাম: জয়নাল আবদীন
+     ভোটার নং: ৭৫০২৯৮৬৩৯৭০২
+     পিতা: আবদুর রব            (মহিলা তালিকায় "স্বামী:")
+     মাতা: চাঁদ ভানু
+     পেশা: কৃষক,জন্ম তারিখ:০১/০২/১৯৪৯
+     ঠিকানা: দিনার বাড়ি, বিজয় পুর, ২২১ বিজয় পুর, বেগমগঞ্জ,
+     নোয়াখালী                 (ঠিকানা পরের লাইনে চলতে পারে)
+   ===================================================================== */
+const RE_START   = /^([০-৯0-9]{1,7})\s*[.।]\s*নাম\s*[:ঃ]?\s*(.*)$/;
+const RE_VNO     = /^ভোটার\s*নং\s*[:ঃ]?\s*(.*)$/;
+const RE_FATHER  = /^(পিতা|স্বামী|স্ত্রী)\s*[:ঃ]\s*(.*)$/;
+const RE_MOTHER  = /^মাতা\s*[:ঃ]\s*(.*)$/;
+const RE_OCC     = /^পেশা\s*[:ঃ]?\s*(.*)$/;
+const RE_DOB_IN  = /^(.*?)\s*[,，]?\s*জন্ম\s*তারিখ\s*[:ঃ]?\s*([০-৯0-9\/\-.]*)\s*$/;
+const RE_ADDR    = /^ঠিকানা\s*[:ঃ]\s*(.*)$/;
+const RE_NOISE   = /(চূড়ান্ত ভোটার তালিকা|^জেলা\s*[:ঃ]|উপজেলা|অঞ্চল\s*[:ঃ]|ডাকঘর|পোস্টকোড|ভোটার এলাকার (নাম|কোড|নম্বর)|ওয়ার্ড নম্বর|রেজিস্ট্রেশন|ফরম|^পুরুষ$|^মহিলা$|ছবি ছাড়া|^[০-৯0-9]+$)/;
+const HDR_RE = /(অঞ্চল|উপজেলা(?:\/থানা)?|জেলা|ইউনিয়ন(?:\/ওয়ার্ড(?:\/ক্যাঃ বোঃ)?)?|ওয়ার্ড নম্বর[^:ঃ]*|ডাকঘর|পোস্টকোড|ভোটার এলাকার (?:নাম|কোড|নম্বর))\s*[:ঃ]/g;
+
+function hdrKey(label){
+  if (label.startsWith('অঞ্চল')) return 'region';
+  if (label.startsWith('উপজেলা')) return 'upazila';
+  if (label === 'জেলা') return 'district';
+  if (label.startsWith('ইউনিয়ন')) return 'union';
+  if (label.startsWith('ওয়ার্ড')) return 'ward';
+  if (label === 'ডাকঘর') return 'postOffice';
+  if (label === 'পোস্টকোড') return 'postCode';
+  if (label.endsWith('নাম')) return 'area';
+  return 'areaNo'; // কোড / নম্বর
+}
+
+/** হেডার লাইন থেকে মেটা তথ্য (জেলা, উপজেলা, ইউনিয়ন, ভোটার এলাকা…) */
+function parseHeaderLine(line, meta){
+  const ms = [...line.matchAll(HDR_RE)];
+  ms.forEach((m, k) => {
+    const val = line.slice(m.index + m[0].length, k + 1 < ms.length ? ms[k + 1].index : undefined)
+      .replace(/সিটি কর্পোরেশন\/?\s*পৌরসভা\s*[:ঃ]?/, '').trim();
+    const key = hdrKey(m[1]);
+    if (val && !meta[key]) meta[key] = val;
+  });
+  let m;
+  if ((m = line.match(/^ভোটার এলাকা\s+(\S.*)$/)) && !meta.area) meta.area = m[1].trim();         // প্রচ্ছদ পাতা
+  if ((m = line.match(/^ভোটার এলাকার নম্বর\s+([০-৯0-9]+)/)) && !meta.areaNo) meta.areaNo = m[1];
+  if ((m = line.match(/মোট\s*(পুরুষ|মহিলা|নারী)\s*ভোটার\s*সংখ্যা\s*([০-৯0-9]+)/))) { meta.expected = parseInt(toEn(m[2]), 10); meta.gender = m[1]; }
+}
+
+/** রো-লাইন (PDF.js থেকে) → ভোটার অ্যারে */
+function parseVoterLines(rawLines, extra, csv){
+  const legacy = isLegacyText(rawLines.join('\n'));
+  const used = new Map();
+  const lines = rawLines.map(l => normalizeText(l, legacy, extra, csv, used)).filter(Boolean);
+  const meta = {};
+  lines.forEach(l => parseHeaderLine(l, meta));
+
+  const voters = [];
+  let cur = null, mode = null;
+  const push = () => { if (cur){ cur.addr = cur.addr.replace(/\s+/g, ' ').replace(/[,،]\s*$/, '').trim(); voters.push(cur); } cur = null; };
+
+  for (const line of lines){
+    let m;
+    if ((m = line.match(RE_START))){
+      push();
+      cur = { serial: m[1], name: m[2].trim(), voterNo: '', father: '', fatherLabel: 'পিতা', mother: '', occ: '', dob: '', addr: '' };
+      mode = 'name'; continue;
+    }
+    if (!cur) continue;
+    if ((m = line.match(RE_VNO)))    { cur.voterNo = toBn(toEn(m[1]).replace(/\D/g, '')) ; mode = null; continue; }
+    if ((m = line.match(RE_FATHER))) { cur.fatherLabel = m[1]; cur.father = m[2].trim(); mode = 'father'; continue; }
+    if ((m = line.match(RE_MOTHER))) { cur.mother = m[1].trim(); mode = 'mother'; continue; }
+    if ((m = line.match(RE_OCC)))    {
+      const d = m[1].match(RE_DOB_IN);
+      if (d){ cur.occ = d[1].trim(); cur.dob = d[2].trim(); } else cur.occ = m[1].trim();
+      mode = 'occ'; continue;
+    }
+    if ((m = line.match(/^জন্ম\s*তারিখ\s*[:ঃ]?\s*([০-৯0-9\/\-.]+)/))) { cur.dob = m[1]; continue; }
+    if ((m = line.match(RE_ADDR)))   { cur.addr = m[1].trim(); mode = 'addr'; continue; }
+    if (RE_NOISE.test(line)) { mode = null; continue; }
+    if (mode === 'addr') cur.addr += ' ' + line;                         // ঠিকানার পরের লাইন
+    else if (mode === 'name' && !/[:ঃ]/.test(line)) cur.name += ' ' + line; // দীর্ঘ নাম ভেঙে গেলে
+    else if (mode === 'father' && !/[:ঃ]/.test(line)) cur.father += ' ' + line;
+    else if (mode === 'mother' && !/[:ঃ]/.test(line)) cur.mother += ' ' + line;
+  }
+  push();
+
+  const areaLabel = meta.area ? meta.area + (meta.areaNo ? ' (' + meta.areaNo + ')' : '') : '';
+  voters.forEach(v => { v.area = areaLabel; v.union = meta.union || ''; });
+  return { voters, meta, areaLabel, unknown: legacy ? findUnknownGlyphs(lines) : [], csvUsed: [...used.values()] };
+}
+/**
+ * PDF.js টেক্সট আইটেম → লাইন।
+ * এই PDF-এ ভোটার এন্ট্রি ৩ কলামে পাশাপাশি সাজানো (ল্যান্ডস্কেপ), তাই y-অনুযায়ী গ্রুপ করলে ৩ জনের তথ্য এক লাইনে জুড়ে যায়।
+ * সমাধান: স্ট্রিম-অর্ডারে পড়া (PDF.js কলাম ধরে ধরে দেয়) এবং hasEOL / y-পরিবর্তনে নতুন লাইন।
+ */
+function itemsToLines(items){
+  const lines = []; let buf = '', lastY = null, prevEnd = null;
+  const flush = () => { const t = buf.trim(); if (t) lines.push(t); buf = ''; prevEnd = null; };
+  for (const it of items){
+    const y = it.transform ? it.transform[5] : 0, x = it.transform ? it.transform[4] : 0;
+    if (it.str){
+      if (lastY !== null && Math.abs(y - lastY) > 3) flush();
+      if (prevEnd !== null && x - prevEnd > 2 && !/\s$/.test(buf) && !/^\s/.test(it.str)) buf += ' ';
+      buf += it.str; prevEnd = x + (it.width || 0); lastY = y;
+    }
+    if (it.hasEOL) flush();
+  }
+  flush();
+  return lines;
+}
+/*TEST-END*/
+
+/* =====================================================================
+   4. PDF TEXT EXTRACTION (PDF.js)
+   ===================================================================== */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+async function extractPdfLines(file, onPage){
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const lines = [];
+  for (let p = 1; p <= pdf.numPages; p++){
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    lines.push(...itemsToLines(tc.items));
+    onPage && onPage(p, pdf.numPages);
+  }
+  return lines;
+}
+
+/* =====================================================================
+   5. STATE & SETTINGS
+   ===================================================================== */
+const DEFAULTS = {
+  mode: 'details', posterH: 50, posterFit: 'crop', template: 1, perPage: 8,
+  font: 'Hind Siliguri', color: '#0b6e4f', accent: '#d62828', margin: 8,
+  candName: 'প্রার্থীর নাম', symbolName: 'মার্কার নাম', post: 'চেয়ারম্যান পদপ্রার্থী',
+  electionTitle: 'ইউনিয়ন পরিষদ নির্বাচন', electionDate: '', center: '', slogan: 'আপনার মূল্যবান ভোটটি দিয়ে বিজয়ী করুন',
+  appeal: '', areaText: '', printer: '',
+  show_sn: true, show_vno: true, show_name: true, show_father: true, show_mother: true, show_occ: false,
+  show_dob: true, show_addr: true, show_area: true, show_cut: true, voterFs: 100
+};
+// প্রার্থীর তথ্যের ইনপুট ফিল্ড (key, label, multiplier, type)
+const DETAIL_FIELDS = [
+  ['candName', 'প্রার্থীর নাম', 1.7], ['symbolName', 'প্রতীকের নাম ("… মার্কায় ভোট দিন" স্বয়ংক্রিয়)', 1.2],
+  ['post', 'পদবী (চেয়ারম্যান / মেম্বার / সংসদ সদস্য পদপ্রার্থী)', 1.0], ['electionTitle', 'নির্বাচনের শিরোনাম', .95],
+  ['electionDate', 'নির্বাচনের তারিখ (ঐচ্ছিক)', .85], ['center', 'ভোটকেন্দ্রের নাম', .9],
+  ['slogan', 'স্লোগান', .95], ['appeal', 'সংক্ষিপ্ত আবেদন', .85, 'textarea']
+];
+const COMMON_FIELDS = [['areaText', 'ভোটার এলাকা (PDF থেকে স্বয়ংক্রিয়, এডিট করা যায়)', .85], ['printer', 'প্রিন্টার / দোকানের ক্রেডিট লাইন (নিচে)', .7]];
+// পোস্টার মোডেও কেন্দ্র/ক্রেডিট ফিল্ড দেখানোর জন্য
+const CHECKS = [['sn','ক্রমিক নং'],['vno','ভোটার নং'],['name','নাম'],['father','পিতা/স্বামী'],['mother','মাতা'],['occ','পেশা'],['dob','জন্ম তারিখ'],['addr','ঠিকানা'],['area','ভোটার এলাকা'],['cut','কাটার দাগ']];
+
+const S = { files: [], voters: [], sel: new Set(), s: { ...DEFAULTS }, img: { poster: '', photo: '', symbol: '' },
+            areaAuto: true, prevPage: 1, tPage: 1, q: '', fromEdit: false };
+const $ = id => document.getElementById(id);
+const $$ = sel => [...document.querySelectorAll(sel)];
+
+function saveSettings(){ try { localStorage.setItem(CONFIG.SETTINGS_KEY, JSON.stringify({ s: S.s, areaAuto: S.areaAuto })); } catch(e){} }
+function loadSettings(){
+  try { const o = JSON.parse(localStorage.getItem(CONFIG.SETTINGS_KEY) || 'null'); if (o){ S.s = { ...DEFAULTS, ...o.s }; S.areaAuto = o.areaAuto !== false; } } catch(e){}
+}
+function toast(msg, ms = 2600){ const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('hidden'), ms); }
+function busy(on, text){ const b = $('busy'); b.classList.toggle('hidden', !on); b.classList.toggle('flex', on); if (text) $('busyText').textContent = text; }
+const debounce = (fn, ms = 150) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+/** ছবি → DataURL (বড় ছবি ছোট করে, PNG স্বচ্ছতা বজায় রেখে) */
+function fileToDataURL(file, maxDim = 1800){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = rej;
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, c.width, c.height);
+        res(file.type === 'image/png' ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .92));
+      };
+      img.onerror = rej; img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* =====================================================================
+   6. SECTION 1 — UPLOAD & PARSE
+   ===================================================================== */
+function setProgress(pct, text){ $('progWrap').classList.remove('hidden'); $('progBar').style.width = pct + '%'; $('progPct').textContent = toBn(Math.round(pct)) + '%'; if (text) $('progText').textContent = text; }
+
+async function handleFiles(fileList){
+  const files = [...fileList].filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name));
+  if (!files.length) return toast('অনুগ্রহ করে PDF ফাইল দিন');
+  if (!window.pdfjsLib) return toast('PDF.js লোড হয়নি — ইন্টারনেট সংযোগ দেখুন');
+  for (let fi = 0; fi < files.length; fi++){
+    const f = files[fi];
+    try {
+      const lines = await extractPdfLines(f, (p, n) => setProgress(((fi + p / n) / files.length) * 100, `${f.name} — পৃষ্ঠা ${toBn(p)}/${toBn(n)}`));
+      S.files.push({ name: f.name, lines });
+    } catch (e){ console.error(e); toast('"' + f.name + '" পড়া যায়নি: ' + e.message, 5000); }
+  }
+  setProgress(100, 'বিশ্লেষণ সম্পন্ন');
+  rebuildVoters(true);
+}
+
+/** সংরক্ষিত raw লাইন থেকে সব ফাইল আবার পার্স করে (গ্লিফ ম্যাপ বদলালে ব্যবহৃত) */
+function rebuildVoters(selectAll){
+  const extra = loadExtraGlyphs(), csv = loadCsvGlyphs();
+  let id = 1; S.voters = []; const unknown = new Map(), csvUsed = new Map();
+  S.files.forEach(f => {
+    const r = parseVoterLines(f.lines, extra, csv);
+    f.count = r.voters.length; f.meta = r.meta; f.areaLabel = r.areaLabel;
+    r.voters.forEach(v => { v.id = id++; v.file = f.name; S.voters.push(v); });
+    r.unknown.forEach(u => { const m = unknown.get(u.ch) || { ...u, n: 0 }; m.n += u.n; unknown.set(u.ch, m); });
+    r.csvUsed.forEach(u => { const m = csvUsed.get(u.ch) || { ...u, n: 0 }; m.n += u.n; csvUsed.set(u.ch, m); });
+  });
+  renderCsvReview([...csvUsed.values()]);
+  if (selectAll) S.sel = new Set(S.voters.map(v => v.id)); else S.sel = new Set([...S.sel].filter(i => i <= S.voters.length));
+  if (S.areaAuto && S.files[0]) { S.s.areaText = S.files[0].areaLabel || ''; syncInputs(); }
+  renderFiles(); renderGlyphBox([...unknown.values()]); renderTable(); renderPreview();
+}
+
+function renderFiles(){
+  $('totalCount').textContent = toBn(S.voters.length);
+  $('fileList').innerHTML = S.files.map(f => {
+    const exp = f.meta && f.meta.expected;
+    const ok = exp ? (exp === f.count ? `<span class="text-emerald-600">প্রচ্ছদের সংখ্যা (${toBn(exp)}) মিলেছে</span>` : `<span class="text-red-600">প্রচ্ছদে ${toBn(exp)} জন, পাওয়া গেছে ${toBn(f.count)} জন — তালিকা যাচাই করুন</span>`) : '';
+    const info = f.meta ? [f.meta.district, f.meta.upazila, f.meta.union, f.areaLabel].filter(Boolean).join(' › ') : '';
+    return `<li class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"><b>${esc(f.name)}</b> — ${toBn(f.count)} জন ভোটার ${ok}<div class="text-xs text-slate-500">${esc(info)}</div></li>`;
+  }).join('');
+}
+
+/** CSV-র অযাচাইকৃত ম্যাপিং যেগুলো আসলে ব্যবহৃত হয়েছে — অপারেটর মিলিয়ে দেখে ঠিক করবেন */
+function renderCsvReview(list){
+  $('csvReview').classList.toggle('hidden', !list.length);
+  $('csvRows').innerHTML = list.map(u => `<div class="bg-white border border-amber-200 rounded-lg p-2 text-sm">
+    <div class="flex items-center gap-2"><span class="text-2xl font-mono">${esc(u.ch)}</span><span>→</span><span class="font-semibold">${esc(u.to)}</span><span class="text-xs text-slate-500 ml-auto">${toBn(u.n)} বার</span></div>
+    <input class="inp mt-1" data-csvfix="${esc(u.ch)}" placeholder="ভুল হলে সঠিক রূপ লিখুন">
+    <div class="text-xs text-slate-500 mt-1 truncate" title="${esc(u.ex)}">${esc(u.ex)}</div></div>`).join('');
+}
+function updateCsvInfo(){
+  const n = Object.keys(loadCsvGlyphs()).length;
+  $('csvInfo').textContent = n ? `অযাচাইকৃত CSV স্তরে ${toBn(n)}টি ম্যাপিং সংরক্ষিত আছে।` : 'কোনো CSV ইমপোর্ট করা নেই।';
+}
+
+function renderGlyphBox(list){
+  const box = $('glyphBox');
+  box.classList.toggle('hidden', !list.length);
+  $('glyphRows').innerHTML = list.map(u => `<div class="bg-white border border-amber-200 rounded-lg p-2 text-sm">
+    <div class="flex items-center gap-2"><span class="text-2xl font-mono">${esc(u.ch)}</span><span class="text-xs text-slate-500">U+${u.ch.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')} · ${toBn(u.n)} বার</span></div>
+    <input class="inp mt-1" data-glyph="${esc(u.ch)}" placeholder="সঠিক বাংলা রূপ">
+    <div class="text-xs text-slate-500 mt-1 truncate" title="${esc(u.ex)}">${esc(u.ex)}</div></div>`).join('');
+}
+
+/* =====================================================================
+   7. SECTION 2 — CONTROLS BINDING
+   ===================================================================== */
+function buildFieldInputs(){
+  const mk = ([k, label, , type]) => `<div><label class="lbl">${label}</label><div class="flex gap-2 items-center">
+    ${type === 'textarea' ? `<textarea rows="2" data-s="${k}" class="inp"></textarea>` : `<input type="text" data-s="${k}" class="inp">`}
+    <div class="stp" data-fs="fs_${k}"><button>−</button><span>100%</span><button>+</button></div></div></div>`;
+  $('detailsFields').innerHTML = DETAIL_FIELDS.map(mk).join('');
+  $('commonFields').insertAdjacentHTML('beforeend', COMMON_FIELDS.map(mk).join(''));
+  $('chkGrid').innerHTML = CHECKS.map(([k, l]) => `<label class="flex items-center gap-1"><input type="checkbox" data-s="show_${k}"> ${l}</label>`).join('');
+}
+
+function syncInputs(){
+  $$('[data-s]').forEach(el => {
+    const v = S.s[el.dataset.s]; if (v === undefined) return;
+    if (el.type === 'checkbox') el.checked = !!v; else if (document.activeElement !== el) el.value = v;
+  });
+  $$('[data-set]').forEach(b => b.classList.toggle('on', String(S.s[b.dataset.set]) === b.dataset.val));
+  $$('#tplBtns [data-set]').forEach(b => { const on = String(S.s.template) === b.dataset.val; b.classList.toggle('!bg-indigo-600', on); b.classList.toggle('!text-white', on); });
+  $$('[data-fs]').forEach(w => { const k = w.dataset.fs; w.querySelector('span').textContent = toBn(S.s[k] ?? 100) + '%'; });
+  $('posterHv').textContent = toBn(S.s.posterH); $('marginV').textContent = toBn(S.s.margin);
+  $('posterPanel').classList.toggle('hidden', S.s.mode !== 'poster');
+  $('detailsPanel').classList.toggle('hidden', S.s.mode !== 'details');
+  renderPosterGuide();
+}
+
+function bindControls(){
+  document.addEventListener('input', e => {
+    const el = e.target.closest('[data-s]'); if (!el) return;
+    const k = el.dataset.s;
+    S.s[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
+    if (k === 'areaText') S.areaAuto = false;
+    afterChange(true);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-set]');
+    if (b){ const k = b.dataset.set; S.s[k] = isNaN(b.dataset.val) ? b.dataset.val : Number(b.dataset.val); afterChange(); return; }
+    const st = e.target.closest('.stp button');
+    if (st){
+      const w = st.closest('.stp'), k = w.dataset.fs; let v = S.s[k] ?? 100;
+      v += st.textContent.trim() === '+' ? 5 : -5; S.s[k] = Math.max(50, Math.min(250, v)); afterChange();
+    }
+  });
+  $('posterFile').onchange = async e => { if (e.target.files[0]) { S.img.poster = await fileToDataURL(e.target.files[0]); renderPreview(); } };
+  $('photoFile').onchange  = async e => { if (e.target.files[0]) { S.img.photo  = await fileToDataURL(e.target.files[0], 900); renderPreview(); } };
+  $('symbolFile').onchange = async e => { if (e.target.files[0]) { S.img.symbol = await fileToDataURL(e.target.files[0], 900); renderPreview(); } };
+}
+function afterChange(typing){ saveSettings(); if (!typing) syncInputs(); else { $('posterHv').textContent = toBn(S.s.posterH); $('marginV').textContent = toBn(S.s.margin); renderPosterGuide(); } renderPreview(); }
+
+/** পোস্টারের প্রস্তাবিত সাইজ (মিমি / ইঞ্চি / পিক্সেল @300DPI) */
+function renderPosterGuide(){
+  const m = S.s.margin, iw = (210 - 2 * m) / 2, ih = 297 - 2 * m, h = S.s.posterH / 100;
+  const rows = [4, 6, 8].map(n => {
+    const w = iw - 2.4, hh = (ih / (n / 2)) * h - 1.2; // স্লিপের ভিতরের প্যাডিং বাদ
+    const inch = x => (x / 25.4).toFixed(2), px = x => Math.round(x / 25.4 * 300);
+    return `<tr><td class="pr-3 font-semibold">${toBn(n)}টি/পৃষ্ঠা</td><td class="pr-3">${toBn(w.toFixed(0))}×${toBn(hh.toFixed(0))} মিমি</td><td class="pr-3">${toBn(inch(w))}×${toBn(inch(hh))} ইঞ্চি</td><td>${toBn(px(w))}×${toBn(px(hh))} px</td></tr>`;
+  });
+  $('posterGuide').innerHTML = `<table class="text-sm">${rows.join('')}</table>`;
+}
+
+/* =====================================================================
+   8. SLIP RENDERING (HTML builders — preview ও print একই কোড ব্যবহার করে)
+   ===================================================================== */
+const fsStyle = (key, mult) => `font-size:calc(var(--base)*${(mult * ((S.s['fs_' + key] ?? 100) / 100)).toFixed(3)})`;
+const txt = (key, mult, cls, fmt) => S.s[key] ? `<div class="${cls || ''}" style="${fsStyle(key, mult)}">${fmt ? fmt(esc(S.s[key])) : esc(S.s[key])}</div>` : '';
+
+function headDetails(){
+  const s = S.s, I = S.img;
+  const photo = I.photo ? `<img class="ph" src="${I.photo}">` : `<div class="ph ph-empty">ছবি</div>`;
+  const sym   = I.symbol ? `<img class="sy" src="${I.symbol}">` : `<div class="sy ph-empty">মার্কা</div>`;
+  const name  = txt('candName', 1.7, 'cn');
+  const post  = txt('post', 1, 'cp');
+  const title = txt('electionTitle', .95, '');
+  const date  = s.electionDate ? `<div style="${fsStyle('electionDate', .85)}">ভোটগ্রহণ: ${esc(s.electionDate)}</div>` : '';
+  const symL  = s.symbolName ? `<div class="symline" style="${fsStyle('symbolName', 1.2)}">${esc(s.symbolName)} মার্কায় ভোট দিন</div>` : '';
+  const slog  = txt('slogan', .95, 'tx');
+  const appl  = txt('appeal', .85, 'tx');
+  switch (+s.template){
+    case 2: return { side: `${photo}${sym}`, main: `<div class="tx">${name}${post}${title}${date}</div>${symL}${slog}${appl}` };
+    case 3: return { head: `<div class="h3">${sym.replace('class="sy"', 'class="bigsy"').replace('class="sy ph-empty"', 'class="bigsy ph-empty"')}${symL}<div class="row">${photo}<div class="tx">${name}${post}</div></div><div class="tx">${title}${date}</div></div>${slog}${appl}` };
+    case 4: return { head: `<div class="h4">${photo}<div class="mid">${name}${post}${title}${date}</div>${sym}</div>${symL}${slog}${appl}` };
+    default:return { head: `<div class="h1">${photo}<div class="mid">${name}${post}${title}${date}</div>${sym}</div>${symL}${slog}${appl}` };
+  }
+}
+
+function voterBlock(v){
+  const s = S.s, L = (lb, val) => val ? `<div class="ln"><span class="lb">${lb}:</span><span class="vl">${esc(val)}</span></div>` : '';
+  const area = s.show_area ? (s.areaText && !S.areaAuto ? s.areaText : (v.area || s.areaText)) : '';
+  return `<div class="vb">
+    ${(s.show_sn || s.show_vno) ? `<div class="top">${s.show_sn ? `<span class="badge">ক্রমিক: ${esc(v.serial)}</span>` : '<span></span>'}${s.show_vno ? `<span>ভোটার নং: ${esc(v.voterNo)}</span>` : ''}</div>` : ''}
+    ${s.show_name ? `<div class="nm">${esc(v.name)}</div>` : ''}
+    ${s.show_father ? L(v.fatherLabel || 'পিতা', v.father) : ''}
+    ${s.show_mother ? L('মাতা', v.mother) : ''}
+    ${s.show_occ ? L('পেশা', v.occ) : ''}
+    ${s.show_dob ? L('জন্ম তারিখ', v.dob) : ''}
+    ${s.show_addr ? L('ঠিকানা', v.addr) : ''}
+    ${area ? L('ভোটার এলাকা', area) : ''}
+  </div>`;
+}
+
+function footBlock(){
+  const s = S.s, c = s.mode === 'poster';
+  const bits = [];
+  if (c && s.electionDate) bits.push(`<div style="${fsStyle('electionDate', .85)}">ভোটগ্রহণ: ${esc(s.electionDate)}</div>`);
+  if (s.center) bits.push(`<div style="${fsStyle('center', .9)}">ভোটকেন্দ্র: <b>${esc(s.center)}</b></div>`);
+  if (s.printer) bits.push(`<div class="pr" style="${fsStyle('printer', .7)}">${esc(s.printer)}</div>`);
+  return bits.length ? `<div class="ft">${bits.join('')}</div>` : '';
+}
+
+function slipHTML(v){
+  const s = S.s, cls = `slip t${s.template}${s.show_cut ? ' cut' : ''}`;
+  if (s.mode === 'poster'){
+    const fit = { fill: 'fill', crop: 'cover', contain: 'contain' }[s.posterFit] || 'cover';
+    const img = S.img.poster ? `<img src="${S.img.poster}" style="object-fit:${fit}">` : `<div class="ph-empty">পোস্টার আপলোড করুন</div>`;
+    const poster = `<div class="poster" style="height:${s.posterH}%">${img}</div>`;
+    if (+s.template === 2) return `<div class="${cls} poster-mode"><div class="main">${poster}${voterBlock(v)}${footBlock()}</div></div>`;
+    return `<div class="${cls}">${poster}${voterBlock(v)}${footBlock()}</div>`;
+  }
+  const h = headDetails();
+  if (+s.template === 2) return `<div class="${cls}"><div class="side">${h.side}</div><div class="main">${h.main}${voterBlock(v)}${footBlock()}</div></div>`;
+  return `<div class="${cls}">${h.head}${voterBlock(v)}${footBlock()}</div>`;
+}
+
+function sheetHTML(list){
+  const s = S.s;
+  const vs = (s.voterFs / 100).toFixed(2);
+  return `<div class="sheet pp${s.perPage}" style="padding:${s.margin}mm;--pc:${s.color};--ac:${s.accent};--vs:${vs};--ff:'${s.font}'">${list.map(slipHTML).join('')}</div>`;
+}
+
+const SAMPLE_VOTER = { serial: '০১', name: 'নমুনা ভোটারের নাম', voterNo: '১২৩৪৫৬৭৮৯০১২৩', father: 'নমুনা পিতার নাম', fatherLabel: 'পিতা', mother: 'নমুনা মাতার নাম', occ: 'কৃষক', dob: '০১/০১/১৯৮০', addr: 'নমুনা বাড়ি, গ্রাম, ইউনিয়ন, উপজেলা, জেলা', area: 'নমুনা এলাকা (০০০১)' };
+const selectedVoters = () => S.voters.filter(v => S.sel.has(v.id));
+const chunk = (a, n) => { const r = []; for (let i = 0; i < a.length; i += n) r.push(a.slice(i, i + n)); return r; };
+
+function getPages(){
+  const list = selectedVoters();
+  if (!list.length) return { pages: [Array.from({ length: S.s.perPage }, (_, i) => ({ ...SAMPLE_VOTER, serial: toBn(i + 1) }))], demo: true };
+  return { pages: chunk(list, S.s.perPage), demo: false };
+}
+
+/* =====================================================================
+   9. SECTION 3 — PREVIEW / PRINT / PDF
+   ===================================================================== */
+function renderPreview(){
+  const { pages, demo } = getPages();
+  S.prevPage = Math.max(1, Math.min(S.prevPage, pages.length));
+  $('sheetScale').innerHTML = sheetHTML(pages[S.prevPage - 1]);
+  const box = $('previewBox'), avail = Math.max(260, box.clientWidth - 24);
+  const k = Math.min(1, avail / (210 * 3.7795));
+  $('sheetScale').style.transform = `scale(${k})`;
+  $('sheetWrap').style.width = 210 * 3.7795 * k + 'px'; $('sheetWrap').style.height = 297 * 3.7795 * k + 'px';
+  $('pageInfo').textContent = `পৃষ্ঠা ${toBn(S.prevPage)} / ${toBn(pages.length)}`;
+  $('selInfo').textContent = demo ? (S.voters.length ? 'কোনো ভোটার নির্বাচিত নেই — নমুনা দেখানো হচ্ছে' : 'নমুনা প্রিভিউ — PDF আপলোড করলে আসল ডেটা দেখাবে')
+                                   : `নির্বাচিত ${toBn(selectedVoters().length)} জন · মোট ${toBn(pages.length)} পৃষ্ঠা`;
+  $('btnPrev').disabled = S.prevPage <= 1; $('btnNext').disabled = S.prevPage >= pages.length;
+  $('btnPrev').style.opacity = $('btnPrev').disabled ? .4 : 1; $('btnNext').style.opacity = $('btnNext').disabled ? .4 : 1;
+}
+
+async function ensureLicense(){
+  if (!CONFIG.LICENSE_REQUIRED) return true;
+  const key = localStorage.getItem(CONFIG.STORAGE_KEY);
+  if (!key){ openLic(); toast('প্রিন্ট ও PDF এর জন্য এপিআই কী সক্রিয় করুন'); return false; }
+  const r = await verifyLicense(key).catch(() => null);          // প্রতিবার সার্ভারে যাচাই: মেয়াদ শেষ বা বাতিল হলে বন্ধ
+  if (r && r.valid){ renderLicBadge(r.expires); return true; }
+  if (r){ localStorage.removeItem(CONFIG.STORAGE_KEY); renderLicBadge(); openLic(); toast('কী-এর মেয়াদ শেষ বা বাতিল হয়েছে'); return false; }
+  toast('যাচাই করা যায়নি, ইন্টারনেট দেখুন'); return false;
+}
+function buildPrintRoot(){
+  const { pages, demo } = getPages();
+  if (demo && S.voters.length){ toast('কোনো ভোটার নির্বাচিত নেই'); return false; }
+  const scope = $('printScope').value;
+  const sel = scope === 'current' ? [pages[S.prevPage - 1]] : pages;
+  $('printRoot').innerHTML = sel.map(sheetHTML).join('');
+  return sel.length;
+}
+async function doPrint(){
+  if (!(await ensureLicense())) return;
+  if (!buildPrintRoot()) return;
+  await document.fonts.ready;
+  setTimeout(() => window.print(), 150);
+}
+async function doPdf(){
+  if (!(await ensureLicense())) return;
+  const n = buildPrintRoot(); if (!n) return;
+  if (n > 20 && !confirm(`${toBn(n)} পৃষ্ঠা — এই পদ্ধতিতে সময় লাগবে ও ফাইল বড় হবে। ব্রাউজারের প্রিন্ট → "Save as PDF" দ্রুত। তবুও চালিয়ে যাবেন?`)) return;
+  busy(true, 'PDF তৈরি হচ্ছে… (পৃষ্ঠা সংখ্যা বেশি হলে সময় লাগবে)');
+  const root = $('printRoot');
+  const prev = root.style.cssText;
+  root.style.cssText = 'display:block;position:fixed;left:0;top:0;width:210mm;z-index:-1;opacity:0;pointer-events:none';
+  try {
+    await document.fonts.ready;
+    await html2pdf().set({
+      margin: 0, filename: 'voter-slips.pdf',
+      image: { type: 'jpeg', quality: .96 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0, scrollX: 0 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css'], after: '.sheet' }
+    }).from(root).save();
+  } catch (e){ console.error(e); toast('PDF তৈরি ব্যর্থ: ' + e.message, 5000); }
+  root.style.cssText = prev; busy(false);
+}
+
+/* =====================================================================
+   10. SECTION 4 — EDITABLE TABLE
+   ===================================================================== */
+const COLS = ['serial', 'name', 'voterNo', 'father', 'mother', 'occ', 'dob', 'addr'];
+function filteredVoters(){
+  const q = canon(toEn(S.q)).toLowerCase().trim();
+  if (!q) return S.voters;
+  return S.voters.filter(v => canon(toEn([v.serial, v.name, v.voterNo, v.father, v.mother, v.occ, v.dob, v.addr].join(' '))).toLowerCase().includes(q));
+}
+function renderTable(){
+  const list = filteredVoters(), size = Number($('pageSize').value) || CONFIG.TABLE_ROWS_DEFAULT;
+  const pages = Math.max(1, Math.ceil(list.length / size)); S.tPage = Math.max(1, Math.min(S.tPage, pages));
+  const rows = list.slice((S.tPage - 1) * size, S.tPage * size);
+  $('tbody').innerHTML = rows.length ? rows.map(v => `<tr class="border-t border-slate-100 hover:bg-slate-50" data-id="${v.id}">
+    <td class="p-2"><input type="checkbox" class="rowchk" ${S.sel.has(v.id) ? 'checked' : ''}></td>
+    ${COLS.map(c => `<td class="p-2 align-top" contenteditable="true" data-f="${c}">${esc(v[c])}</td>`).join('')}</tr>`).join('')
+    : `<tr><td colspan="9" class="p-6 text-center text-slate-500">কোনো ভোটার নেই — PDF আপলোড করুন বা সার্চ বদলান</td></tr>`;
+  $('tblInfo').textContent = `দেখাচ্ছে ${toBn(list.length)} জন · নির্বাচিত ${toBn(S.sel.size)} জন`;
+  $('tPage').textContent = `${toBn(S.tPage)} / ${toBn(pages)}`;
+  $('chkPage').checked = rows.length > 0 && rows.every(v => S.sel.has(v.id));
+}
+function bindTable(){
+  $('tbody').addEventListener('focusout', e => {
+    const td = e.target.closest('td[data-f]'); if (!td) return;
+    const v = S.voters.find(x => x.id === Number(td.closest('tr').dataset.id)); if (!v) return;
+    const val = td.textContent.replace(/\s+/g, ' ').trim();
+    if (v[td.dataset.f] !== val){ v[td.dataset.f] = val; renderPreview(); }
+  });
+  $('tbody').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
+  $('tbody').addEventListener('paste', e => { if (e.target.closest('td[data-f]')){ e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s+/g, ' ')); } });
+  $('tbody').addEventListener('change', e => {
+    if (!e.target.classList.contains('rowchk')) return;
+    const id = Number(e.target.closest('tr').dataset.id); e.target.checked ? S.sel.add(id) : S.sel.delete(id); selChanged();
+  });
+  $('chkPage').onchange = e => { $$('#tbody tr[data-id]').forEach(tr => { const id = Number(tr.dataset.id); e.target.checked ? S.sel.add(id) : S.sel.delete(id); }); selChanged(); };
+  $('btnAll').onclick  = () => { filteredVoters().forEach(v => S.sel.add(v.id)); selChanged(); };
+  $('btnNone').onclick = () => { filteredVoters().forEach(v => S.sel.delete(v.id)); selChanged(); };
+  $('btnRange').onclick = () => {
+    const a = parseInt(toEn($('rFrom').value), 10), b = parseInt(toEn($('rTo').value), 10);
+    if (isNaN(a) || isNaN(b) || a > b) return toast('সঠিক ক্রম পরিসর দিন (যেমন ১ থেকে ১০০)');
+    if (!$('rAdd').checked) S.sel.clear();
+    let n = 0; S.voters.forEach(v => { const x = parseInt(toEn(v.serial), 10); if (x >= a && x <= b){ S.sel.add(v.id); n++; } });
+    toast(`ক্রম ${toBn(a)}–${toBn(b)}: ${toBn(n)} জন নির্বাচিত`); selChanged();
+  };
+  $('q').oninput = debounce(() => { S.q = $('q').value; S.tPage = 1; renderTable(); });
+  $('pageSize').onchange = () => { S.tPage = 1; renderTable(); };
+  $('tPrev').onclick = () => { S.tPage--; renderTable(); }; $('tNext').onclick = () => { S.tPage++; renderTable(); };
+}
+function selChanged(){ S.prevPage = 1; renderTable(); renderPreview(); }
+
+/* =====================================================================
+   11. LICENSE MODAL
+   ===================================================================== */
+function openLic(){ $('licModal').classList.remove('hidden'); $('licModal').classList.add('flex'); $('licMsg').textContent = ''; }
+function closeLic(){ $('licModal').classList.add('hidden'); $('licModal').classList.remove('flex'); }
+async function verifyLicense(key){
+  // text/plain পাঠালে ব্রাউজার preflight করে না, তাই Apps Script সরাসরি সাড়া দেয়
+  const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'verify', key }) });
+  return await r.json();
+}
+function renderLicBadge(exp){ const on = !!localStorage.getItem(CONFIG.STORAGE_KEY); $('licBadge').textContent = on ? 'এপিআই কী সক্রিয়' + (exp ? ' · মেয়াদ ' + exp.split('-').reverse().join('/') : '') : 'এপিআই কী প্রয়োজন'; }
+function bindLicense(){
+  $('btnLic').onclick = openLic; $('licCancel').onclick = closeLic;
+  $('licOk').onclick = async () => {
+    const key = $('licKey').value.trim().toUpperCase(); if (!key) return;
+    $('licMsg').textContent = 'যাচাই হচ্ছে…';
+    try {
+      const r = await verifyLicense(key);
+      if (r.valid){ localStorage.setItem(CONFIG.STORAGE_KEY, key); $('licMsg').innerHTML = '<span class="text-emerald-600">সক্রিয় হয়েছে</span>'; renderLicBadge(r.expires); setTimeout(closeLic, 700); }
+      else $('licMsg').innerHTML = '<span class="text-red-600">কী ভুল, মেয়াদ শেষ বা বাতিল</span>';
+    } catch (e){ $('licMsg').innerHTML = '<span class="text-red-600">যাচাই করা যায়নি, ইন্টারনেট দেখুন</span>'; }
+  };
+}
+
+/* =====================================================================
+   12. INIT
+   ===================================================================== */
+function init(){
+  loadSettings(); buildFieldInputs(); bindControls(); bindTable(); bindLicense();
+  const dz = $('dz');
+  dz.onclick = () => $('fileInput').click();
+  $('fileInput').onchange = e => { handleFiles(e.target.files); e.target.value = ''; };
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
+  $('btnClear').onclick = () => { if (!S.files.length || confirm('সব ফাইল ও এডিট মুছে ফেলবেন?')){ S.files = []; S.voters = []; S.sel.clear(); S.areaAuto = true; $('progWrap').classList.add('hidden'); renderFiles(); renderGlyphBox([]); renderTable(); renderPreview(); } };
+  $('btnGlyph').onclick = () => {
+    const extra = loadExtraGlyphs(); let n = 0;
+    $$('[data-glyph]').forEach(i => { if (i.value.trim()){ extra[i.dataset.glyph] = i.value.trim(); n++; } });
+    if (!n) return toast('অন্তত একটি অক্ষরের রূপ লিখুন');
+    localStorage.setItem(CONFIG.GLYPH_KEY, JSON.stringify(extra)); suggestGlyphs(extra); rebuildVoters(false); toast('নতুন করে বিশ্লেষণ হয়েছে');
+  };
+  // --- এনকোডিং CSV ইমপোর্ট ---
+  $('btnCsv').onclick = () => $('csvFile').click();
+  $('csvFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const { map, stat } = parseMappingCsv(await f.text());
+      const merged = { ...loadCsvGlyphs(), ...map };
+      localStorage.setItem(CONFIG.CSV_KEY, JSON.stringify(merged));
+      $('csvInfo').innerHTML = `<b>${toBn(stat.added)}</b>টি নতুন (অযাচাইকৃত) যুক্ত · <b>${toBn(stat.conflict)}</b>টি বাদ — যাচাইকৃত PDF-ম্যাপের সাথে বিরোধ · ${toBn(stat.same)}টি আগে থেকেই একই · ${toBn(stat.skipped)}টি বাদ (অস্পষ্ট/বিকল্প)`;
+      if (S.files.length) rebuildVoters(false);
+    } catch (err){ console.error(err); toast('CSV পড়া যায়নি: ' + err.message, 5000); }
+  };
+  $('btnCsvClear').onclick = () => { localStorage.removeItem(CONFIG.CSV_KEY); updateCsvInfo(); if (S.files.length) rebuildVoters(false); toast('CSV স্তর মুছে ফেলা হয়েছে'); };
+  $('btnCsvFix').onclick = () => {
+    const extra = loadExtraGlyphs(); let n = 0;
+    $$('[data-csvfix]').forEach(i => { if (i.value.trim()){ extra[i.dataset.csvfix] = i.value.trim(); n++; } });
+    if (!n) return toast('কোনো সংশোধন লেখা হয়নি');
+    localStorage.setItem(CONFIG.GLYPH_KEY, JSON.stringify(extra)); rebuildVoters(false); toast('সংশোধন সংরক্ষিত হয়েছে');
+  };
+  $('btnPrev').onclick = () => { S.prevPage--; renderPreview(); }; $('btnNext').onclick = () => { S.prevPage++; renderPreview(); };
+  $('btnPrint').onclick = doPrint; $('btnPdf').onclick = doPdf;
+  window.addEventListener('resize', debounce(renderPreview, 200));
+  window.addEventListener('afterprint', () => { $('printRoot').innerHTML = ''; });
+  syncInputs(); renderLicBadge(); updateCsvInfo(); renderFiles(); renderTable(); renderPreview();
+  document.fonts.ready.then(renderPreview);
+}
+
+/* =====================================================================
+   এপিআই কী, প্ল্যান, অর্ডার এবং শেয়ার্ড এনকোডিং ম্যাপ
+   ===================================================================== */
+const dmy = v => String(v || '').replace(/(\d{4})-(\d\d)-(\d\d)/g, '$3/$2/$1');
+async function loadRemote(){
+  try {
+    const r = await (await fetch(API_URL)).json();
+    SHARED = Object.fromEntries((r.glyphs || []).filter(g => g.ch && g.to).map(g => [g.ch, g.to]));
+    if (Object.keys(SHARED).length && S.files.length) rebuildVoters(false);      // নতুন ম্যাপ এলে আবার নিজে থেকে বিশ্লেষণ
+    const plans = r.apiplans || [];
+    $('plans').innerHTML = plans.length ? plans.map(p => `<div class="plan"><b>${esc(p.name)}</b><div class="pr">৳${toBn(Number(p.price || 0).toLocaleString('en-US'))}</div><div class="text-sm text-slate-600">মেয়াদ ${toBn(p.days)} দিন</div><p class="text-sm mt-1">${esc(p.details)}</p></div>`).join('') : '<p class="text-sm text-slate-500">প্ল্যান সম্পর্কে জানতে ফোন করুন: 01623832754</p>';
+    $('planSel').innerHTML = plans.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') || '<option value="">সাধারণ</option>';
+  } catch { $('plans').textContent = 'প্ল্যান লোড করা যায়নি'; }
+}
+// ব্যবহারকারীর সংশোধন কী-সহ চুপচাপ প্রস্তাব হিসেবে জমা হয়; এডমিন অনুমোদন দিলে সবার জন্য চালু
+function suggestGlyphs(extra){
+  const key = localStorage.getItem(CONFIG.STORAGE_KEY); if (!key) return;
+  Object.entries(extra).forEach(([ch, to]) => fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'glyph', key, ch, to }) }).catch(() => {}));
+}
+$('orderForm').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector('button'), msg = $('orderMsg'); b.disabled = true; msg.textContent = 'পাঠানো হচ্ছে…';
+  try {
+    const r = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'apiorder', ...Object.fromEntries(new FormData(f)) }) })).json();
+    if (!r.ok) throw Error(r.error);
+    f.reset(); msg.innerHTML = '<span class="text-emerald-600">অর্ডার পাঠানো হয়েছে। আমরা শীঘ্রই ফোন করব।</span>';
+  } catch (err) { msg.innerHTML = '<span class="text-red-600">' + esc(err.name === 'Error' ? err.message : 'পাঠানো যায়নি, ফোন করুন: 01623832754') + '</span>'; }
+  b.disabled = false;
+};
+document.addEventListener('DOMContentLoaded', () => { init(); loadRemote(); renderLicBadge(); });
+</script>
+</body>
+</html>

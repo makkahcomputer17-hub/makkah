@@ -103,7 +103,7 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img src="logo.png" alt=""></div>
-<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><button id="go">এডমিন</button></div></nav>
+<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="voter-slip.html" style="margin-right:6px">ভোটার স্লিপ</a><button id="go">এডমিন</button></div></nav>
 
 <main id="site">
   <div class="hero"><div class="wrap">
@@ -116,6 +116,7 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
   <section class="wrap"><h2>প্রয়োজনীয় কাগজের তালিকা</h2><div class="cards" id="doclist">বিস্তারিত জানতে ফোন করুন।</div></section>
   <section class="wrap" id="gallerybox" hidden><h2>গ্যালারি</h2><div class="cards" id="gallery"></div></section>
   <section class="wrap"><h2>আবেদনের অবস্থা যাচাই</h2><form id="check"><input name="appno" placeholder="ক্রম নাম্বার (যেমন MC001)" required><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><button>যাচাই করুন</button></form><div id="result" role="status"></div></section>
+  <section class="wrap"><h2>ভোটার স্লিপ মেকার</h2><div class="card" style="max-width:640px"><h3>ভোটার তালিকা PDF থেকে স্লিপ তৈরি</h3><p>প্রতীক ও প্রার্থীর তথ্যসহ A4 পাতায় ৪, ৬ বা ৮টি স্লিপ। প্রিন্ট ও PDF এর জন্য এপিআই কী লাগবে।</p><p style="margin-top:12px"><a class="btn gold" href="voter-slip.html">টুল খুলুন</a></p></div></section>
   <section class="wrap"><h2>সেবার রেট কার্ড</h2><div id="rates">লোড হচ্ছে…</div></section>
   <section class="wrap"><h2>অনলাইনে কাজের অনুরোধ</h2><form id="request"><input name="name" placeholder="আপনার নাম" required maxlength="80"><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><select name="service"><option>অন্যান্য</option></select><input name="details" placeholder="কাজের বিবরণ" maxlength="500"><button>অনুরোধ পাঠান</button></form></section>
   <section class="wrap"><h2>অনলাইন ভর্তি ফরম</h2><form id="admission"><input name="name" placeholder="শিক্ষার্থীর নাম" required maxlength="80"><input name="guardian" placeholder="পিতা / অভিভাবক" maxlength="80"><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><select name="course" aria-label="কোর্স"><option>বেসিক কম্পিউটার</option></select><input name="address" placeholder="ঠিকানা" maxlength="200"><button>আবেদন করুন</button></form></section>
@@ -169,7 +170,7 @@ async function api(body) {
     if (!r.ok) throw Error(r.error);
     D = r.data;
     // পুরোনো ডিপ্লয়মেন্টে কিছু টেবিল না থাকলেও প্যানেল যেন ফাঁকা না হয়
-    const missing = ['txns','births','products','cats','students','closings','rates','requests','admissions','services','posts','docs'].filter(k => !D[k]);
+    const missing = ['txns','births','products','cats','students','closings','rates','requests','admissions','services','posts','docs','apiplans','apiorders','glyphs'].filter(k => !D[k]);
     missing.forEach(k => D[k] = []);
     toast(missing.length ? 'Apps Script এ পুরোনো কোড চলছে। নতুন Code.gs দিয়ে setup Run করে New version ডিপ্লয় করুন।' : r.note || 'সম্পন্ন হয়েছে', missing.length ? 30000 : 6000); return true;
   } catch (e) {
@@ -966,6 +967,30 @@ function fillRequest(list) {
   $('#request select').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
 }
 fillRequest([]);
+
+// ---- এপিআই কী ব্যবস্থাপনা (এডমিন) ----
+const planFields = fields;
+fields = () => ({...planFields(),
+  apiplans: [['name','প্ল্যানের নাম','text',1],['price','মূল্য','number',1],['days','মেয়াদ (দিন)','number',1],['details','বিবরণ','text']],
+  apiorders: [['date','তারিখ','date',1],['name','নাম','text',1],['phone','মোবাইল','tel',1],['plan','প্ল্যান',D.apiplans.map(p => p.name).concat('')],['status','অবস্থা',['নতুন','সক্রিয়','বাতিল'],1],['note','মন্তব্য','text']],
+  glyphs: [['ch','ভাঙা অক্ষর','text',1],['to','সঠিক বাংলা রূপ','text',1],['status','অবস্থা',['অনুমোদিত','প্রস্তাব'],1]]});
+Object.assign(TABS, {apiplans:'এপিআই প্ল্যান', apiorders:'এপিআই অর্ডার', glyphs:'এনকোডিং ম্যাপ'});
+const keyDraw = draw;
+draw = () => {
+  TABS.apiorders = `এপিআই অর্ডার (${D.apiorders.filter(o => o.status === 'নতুন').length})`;
+  TABS.glyphs = `এনকোডিং ম্যাপ (${D.glyphs.filter(g => g.status === 'প্রস্তাব').length})`;
+  keyDraw();
+  const v = $('#view');
+  if (tab === 'apiplans') v.innerHTML = `<h2>${TABS.apiplans}</h2><p>এখানে তৈরি প্ল্যানই ভোটার স্লিপ পাতায় দেখাবে।</p>` + form(tab) + table(['প্ল্যান','মূল্য','মেয়াদ','বিবরণ'], D.apiplans.map(r => `<tr>${tr([esc(r.name), tk(r.price), esc(r.days) + ' দিন', esc(r.details)])}${acts(r)}</tr>`).join(''));
+  if (tab === 'apiorders') v.innerHTML = `<h2>${TABS.apiorders}</h2>` + form(tab) + table(['তারিখ','নাম ও মোবাইল','প্ল্যান','অবস্থা','এপিআই কী','মেয়াদ'], [...D.apiorders].reverse().map(r => `<tr>${tr([r.date, esc(r.name) + '<br>' + esc(r.phone), esc(r.plan) + (Number(r.price) ? '<br>' + tk(r.price) : ''), esc(r.status), `<b>${esc(r.key)}</b>`, r.expires])}${acts(r, `<button data-issue="${esc(r.id)}" class="gold">${r.key ? 'মেয়াদ বাড়ান' : 'কী তৈরি'}</button> ` + (r.status === 'সক্রিয়' ? `<button data-revoke="${esc(r.id)}" style="background:var(--rose)">বাতিল</button> ` : '') + (r.key ? contact(r.phone, `আপনার এপিআই কী: ${r.key} (মেয়াদ ${r.expires.split('-').reverse().join('/')})`) : ''))}</tr>`).join(''));
+  if (tab === 'glyphs') v.innerHTML = `<h2>${TABS.glyphs}</h2><p>ব্যবহারকারীদের পাঠানো সংশোধন "প্রস্তাব" হিসেবে আসে। ঠিক থাকলে অনুমোদন দিন, তাহলে সবার টুলে নিজে থেকে প্রযোজ্য হবে।</p>` + form(tab) + table(['অক্ষর','সঠিক রূপ','অবস্থা'], D.glyphs.map(r => `<tr>${tr([`<big>${esc(r.ch)}</big> U+${esc(r.ch.codePointAt(0).toString(16).toUpperCase())}`, esc(r.to), esc(r.status)])}${acts(r, r.status === 'প্রস্তাব' ? `<button data-approve="${esc(r.id)}" class="gold">অনুমোদন</button> ` : '')}</tr>`).join(''));
+};
+$('#panel').addEventListener('click', async e => {
+  const d = e.target.closest('button')?.dataset; if (!d) return;
+  if (d.issue && await api({action:'issueKey', id:d.issue})) draw();
+  if (d.revoke && confirm('কী বাতিল করবেন?') && await api({action:'save', table:'apiorders', row:{...D.apiorders.find(o => o.id === d.revoke), status:'বাতিল'}})) draw();
+  if (d.approve && await api({action:'save', table:'glyphs', row:{...D.glyphs.find(g => g.id === d.approve), status:'অনুমোদিত'}})) draw();
+});
 </script>
 </body>
 </html>
