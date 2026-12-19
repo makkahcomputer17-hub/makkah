@@ -103,7 +103,7 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img src="logo.png" alt=""></div>
-<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="voter-slip.html" style="margin-right:6px">ভোটার স্লিপ</a><button id="go">এডমিন</button></div></nav>
+<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="#tools" style="margin-right:6px">টুলস</a><button id="go">এডমিন</button></div></nav>
 
 <main id="site">
   <div class="hero"><div class="wrap">
@@ -116,7 +116,10 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
   <section class="wrap"><h2>প্রয়োজনীয় কাগজের তালিকা</h2><div class="cards" id="doclist">বিস্তারিত জানতে ফোন করুন।</div></section>
   <section class="wrap" id="gallerybox" hidden><h2>গ্যালারি</h2><div class="cards" id="gallery"></div></section>
   <section class="wrap"><h2>আবেদনের অবস্থা যাচাই</h2><form id="check"><input name="appno" placeholder="ক্রম নাম্বার (যেমন MC001)" required><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><button>যাচাই করুন</button></form><div id="result" role="status"></div></section>
-  <section class="wrap"><h2>ভোটার স্লিপ মেকার</h2><div class="card" style="max-width:640px"><h3>ভোটার তালিকা PDF থেকে স্লিপ তৈরি</h3><p>প্রতীক ও প্রার্থীর তথ্যসহ A4 পাতায় ৪, ৬ বা ৮টি স্লিপ। প্রিন্ট ও PDF এর জন্য এপিআই কী লাগবে।</p><p style="margin-top:12px"><a class="btn gold" href="voter-slip.html">টুল খুলুন</a></p></div></section>
+  <section class="wrap" id="tools"><h2>ডিজিটাল টুলস</h2><div class="cards">
+    <div class="card"><h3>ভোটার স্লিপ মেকার</h3><p>ভোটার তালিকা PDF থেকে প্রতীক ও প্রার্থীর তথ্যসহ A4 পাতায় স্লিপ। প্রিন্ট ও PDF এর জন্য এপিআই কী লাগবে।</p><p style="margin-top:12px"><a class="btn gold" href="voter-slip.html">টুল খুলুন</a></p></div>
+    <div class="card"><h3>ইউপি সনদ ও প্রত্যয়ন জেনারেটর</h3><p>নাগরিক সনদ ও প্রত্যয়নপত্র তৈরি করে প্রিন্ট, PDF বা ছবি হিসেবে নামান।</p><p style="margin-top:12px"><a class="btn gold" href="up-sonod.html">টুল খুলুন</a></p></div>
+  </div></section>
   <section class="wrap"><h2>সেবার রেট কার্ড</h2><div id="rates">লোড হচ্ছে…</div></section>
   <section class="wrap"><h2>অনলাইনে কাজের অনুরোধ</h2><form id="request"><input name="name" placeholder="আপনার নাম" required maxlength="80"><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><select name="service"><option>অন্যান্য</option></select><input name="details" placeholder="কাজের বিবরণ" maxlength="500"><button>অনুরোধ পাঠান</button></form></section>
   <section class="wrap"><h2>অনলাইন ভর্তি ফরম</h2><form id="admission"><input name="name" placeholder="শিক্ষার্থীর নাম" required maxlength="80"><input name="guardian" placeholder="পিতা / অভিভাবক" maxlength="80"><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><select name="course" aria-label="কোর্স"><option>বেসিক কম্পিউটার</option></select><input name="address" placeholder="ঠিকানা" maxlength="200"><button>আবেদন করুন</button></form></section>
