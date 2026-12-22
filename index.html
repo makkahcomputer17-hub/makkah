@@ -118,7 +118,7 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img src="logo.png" alt=""></div>
-<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="#tools" style="margin-right:6px">টুলস</a><a class="btn" href="login.html" style="margin-right:6px;background:var(--teal)">লগইন</a><button id="go" title="অ্যাডমিন" style="opacity:.35;font-size:.75rem;padding:6px 10px">⚙️</button></div></nav>
+<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="#tools" style="margin-right:6px" data-auth-only>টুলস</a><span id="userChip" style="margin-right:6px;font-size:.85rem;color:var(--navy)"></span><a class="btn" id="navLogin" href="login.html" style="margin-right:6px;background:var(--teal)">লগইন</a><button id="navLogout" class="btn" style="margin-right:6px;background:var(--rose);display:none">লগআউট</button><button id="go" title="অ্যাডমিন" style="opacity:.35;font-size:.75rem;padding:6px 10px">⚙️</button></div></nav>
 
 <main id="site">
   <div class="hero"><div class="wrap">
@@ -157,6 +157,61 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbxubi3autXbwKM3boEavKFf7mwr564OtUTw3bPju8zDugKIW-rVjrYKJgMn6JhCPZ7-/exec'; // Apps Script এর /exec লিংক
+
+/* ---- ইউজার অথেন্টিকেশন গেট ---- */
+function getUser() {
+  try {
+    return JSON.parse(sessionStorage.getItem('mcUser') || localStorage.getItem('mcUser') || 'null');
+  } catch { return null; }
+}
+function requireAuthUI() {
+  const user = getUser();
+  const logged = !!user;
+  const chip = document.getElementById('userChip');
+  const navLogin = document.getElementById('navLogin');
+  const navLogout = document.getElementById('navLogout');
+  if (chip) chip.textContent = logged ? ('👤 ' + (user.name || user.email || '')) : '';
+  if (navLogin) navLogin.style.display = logged ? 'none' : '';
+  if (navLogout) {
+    navLogout.style.display = logged ? '' : 'none';
+    navLogout.onclick = () => {
+      try { sessionStorage.removeItem('mcUser'); localStorage.removeItem('mcUser'); } catch {}
+      location.href = 'login.html';
+    };
+  }
+  // লগইন ছাড়া শুধু আবেদনের অবস্থা যাচাই (#check) দেখাবে
+  const site = document.getElementById('site');
+  if (!site) return logged;
+  const h = location.hash || '';
+  const allowGuest = h === '#check' || h.startsWith('#check');
+  const allowAdmin = h === '#admin' || h.startsWith('#admin');
+  if (!logged && !allowGuest && !allowAdmin) {
+    location.replace('login.html');
+    return false;
+  }
+  if (!logged && allowGuest) {
+    // hide everything inside #site except the status check section
+    [...site.children].forEach(el => {
+      const isCheck = el.querySelector && (el.querySelector('#check') || el.id === 'result' || (el.querySelector && el.querySelector('form#check')));
+      // section containing #check
+      const hasCheck = el.id === 'check' || (el.querySelector && el.querySelector('#check'));
+      if (!hasCheck) el.style.display = 'none';
+      else el.style.display = '';
+    });
+    // also hide tools etc in nav
+    document.querySelectorAll('[data-auth-only]').forEach(a => a.style.display = 'none');
+    // show a banner
+    if (!document.getElementById('guestBanner')) {
+      const b = document.createElement('div');
+      b.id = 'guestBanner';
+      b.className = 'wrap';
+      b.style.cssText = 'padding:14px 18px;margin:12px auto;background:#fff;border-radius:14px;border-left:4px solid var(--gold);box-shadow:0 6px 20px #07264014';
+      b.innerHTML = '<b>অতিথি মোড:</b> লগইন ছাড়া শুধু আবেদনের অবস্থা যাচাই করা যাবে। পূর্ণ সাইট দেখতে <a href="login.html" style="color:var(--teal);font-weight:700">লগইন করুন</a>।';
+      site.insertBefore(b, site.firstChild);
+    }
+  }
+  return logged;
+}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const tk = n => '৳' + Number(n || 0).toLocaleString('bn-BD');
@@ -550,6 +605,7 @@ draw = () => {
 };
 
 const track = new URLSearchParams(location.search).get('track');
+requireAuthUI();
 if (location.hash === '#admin') $('#go').click();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 

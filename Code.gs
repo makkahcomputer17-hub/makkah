@@ -1,59 +1,361 @@
 // মক্কা কম্পিউটার — Google Sheet ডাটাবেজ
 const T = {
-  txns: ['id','date','type','category','details','name','amount','due','ref'],
-  births: ['id','date','applicant','guardian','appno','phone','kind','certno','dob','status','fee','paid'],
+  txns: ['id','date','type','category','details','name','amount','due','ref','method','phone','serial'],
+  births: ['id','date','applicant','guardian','appno','phone','kind','certno','dob','status','fee','paid','email','method','serial','service','code','created','history','papers','missing','original','returned','pdf'],
+  posts: ['id','date','title','text','image'],
+  docs: ['id','name','details'],
+  students: ['id','date','name','phone','course','batch','fee','monthly','months','paid','status','email','method','serial'],
+  rates: ['id','name','price','note'],
+  requests: ['id','date','name','phone','service','details','status'],
+  admissions: ['id','date','name','phone','guardian','course','address','status'],
+  services: ['id','name','price','details','image'],
+  apiplans: ['id','name','price','days','details'],
+  apiorders: ['id','date','name','phone','plan','price','note','status','key','expires'],
+  glyphs: ['id','ch','to','status'],
+  closings: ['id','date','opening','counted','note'],
   products: ['id','date','name','price','details','image'],
-  cats: ['id','type','name']
+  cats: ['id','type','name'],
+  users: ['id','date','name','phone','email','password','verified','otp','otpExpires','created']
 };
 const props = () => PropertiesService.getScriptProperties();
-const sheet = n => SpreadsheetApp.getActive().getSheetByName(n);
+
+function book() {
+  const active = SpreadsheetApp.getActive();
+  if (active) return active;
+  const id = props().getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const created = SpreadsheetApp.create('মক্কা কম্পিউটার ডাটাবেজ');
+  props().setProperty('SHEET_ID', created.getId());
+  return created;
+}
+
+function sheet(n) {
+  const ss = book();
+  let sh = ss.getSheetByName(n);
+  if (!sh) {
+    const head = T[n] || ['deletedAt','table','data'];
+    sh = ss.insertSheet(n);
+    sh.getRange(1, 1, 1, head.length).setValues([head]);
+  }
+  return sh;
+}
 const today = () => Utilities.formatDate(new Date(), 'Asia/Dhaka', 'yyyy-MM-dd');
 
-// প্রথমবার একবার Run করুন
 function setup() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = book();
+  Logger.log(ss.getUrl());
   Object.keys(T).concat('trash').forEach(n => {
     const sh = ss.getSheetByName(n) || ss.insertSheet(n);
     const head = T[n] || ['deletedAt','table','data'];
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
     sh.setFrozenRows(1);
   });
+  // Ensure births has pdf column even on old sheets
+  const bsh = sheet('births');
+  const headers = bsh.getRange(1, 1, 1, bsh.getLastColumn()).getValues()[0];
+  if (headers.indexOf('pdf') < 0) {
+    bsh.getRange(1, headers.length + 1).setValue('pdf').setFontWeight('bold');
+  }
   if (!props().getProperty('PASSWORD')) props().setProperty('PASSWORD', 'password');
-  if (!rows('cats').length) {
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'backup'))
+    ScriptApp.newTrigger('backup').timeBased().onMonthDay(1).atHour(2).create();
+  if (!rows('cats').some(c => c.type === 'কোর্স'))
+    ['বেসিক কম্পিউটার','অফিস অ্যাপ্লিকেশন','গ্রাফিক্স ডিজাইন'].forEach((c, i) => put('cats', { id: 'c' + i, type: 'কোর্স', name: c }));
+  if (!rows('services').length)
+    [['জন্ম ও মৃত্যু নিবন্ধন','নতুন আবেদন, সংশোধন ও PDF'],['কম্পিউটার প্রশিক্ষণ','হাতে-কলমে শেখার ব্যবস্থা'],['অনলাইন আবেদন','বিভিন্ন ফরম পূরণ ও জমা'],['কম্পোজ, প্রিন্ট ও ফটোকপি','দ্রুত ও পরিষ্কার কাজ']]
+      .forEach((s, i) => put('services', { id: 's' + i, name: s[0], details: s[1] }));
+  if (!rows('cats').some(c => c.type === 'আয়')) {
     ['জন্ম নিবন্ধন','কম্পোজ ও প্রিন্ট','ফটোকপি','অনলাইন আবেদন','প্রশিক্ষণ ফি','ছবি ও ডিজাইন','পণ্য বিক্রি','অন্যান্য']
       .forEach((c, i) => put('cats', { id: 'i' + i, type: 'আয়', name: c }));
     ['দোকান ভাড়া','বিদ্যুৎ বিল','ইন্টারনেট','কাগজ ও কালি','বেতন','নাস্তা','মেরামত','অন্যান্য']
       .forEach((c, i) => put('cats', { id: 'e' + i, type: 'ব্যয়', name: c }));
   }
+  const apps = ['জন্ম নিবন্ধন','মৃত্যু নিবন্ধন','এনআইডি (NID)','পাসপোর্ট','পুলিশ ক্লিয়ারেন্স','বিএমইটি (BMET)','অন্যান্য অনলাইন কাজ'];
+  if (!rows('cats').some(c => c.type === 'আবেদন'))
+    apps.forEach((c, i) => {
+      put('cats', { id: 'a' + i, type: 'আবেদন', name: c });
+      if (!rows('cats').some(x => x.type === 'আয়' && x.name === c)) put('cats', { id: 'ai' + i, type: 'আয়', name: c });
+    });
+  if (!rows('docs').length) apps.slice(0, 6).forEach((c, i) => put('docs', { id: 'd' + i, name: c }));
 }
 
+function backup() {
+  DriveApp.getFileById(book().getId()).makeCopy('মক্কা ব্যাকআপ ' + today());
+}
+
+function track(id) {
+  for (const n of ['births','students','txns']) {
+    const r = rows(n).find(x => x.id === id);
+    if (r && n === 'births') return out(info(r));
+    if (r && n === 'txns' && r.serial) r.due = rows(n).filter(x => !x.ref && x.serial === r.serial).reduce((a, x) => a + Number(x.due), 0);
+    if (r) return out({ ok: true, date: r.date, kind: r.service ? r.service + ' ' + r.kind : r.kind || r.course || r.category, status: r.status || (Number(r.due) > 0 ? 'বাকি আছে' : 'পরিশোধিত') });
+  }
+  return out({ ok: false, error: 'রিসিট পাওয়া যায়নি' });
+}
+
+function request(q) {
+  const cache = CacheService.getScriptCache(), n = Number(cache.get('req') || 0);
+  if (n >= 30) throw new Error('কিছুক্ষণ পর আবার চেষ্টা করুন');
+  const phone = String(q.phone || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g, '');
+  if (!/^01\d{9}$/.test(phone) || !String(q.name || '').trim()) throw new Error('নাম ও ১১ সংখ্যার মোবাইল নাম্বার দিন');
+  cache.put('req', String(n + 1), 600);
+  const cut = s => String(s || '').slice(0, 500);
+  if (q.action === 'admission') return put('admissions', { id: Utilities.getUuid(), date: today(), name: cut(q.name), phone, guardian: cut(q.guardian), course: cut(q.course), address: cut(q.address), status: 'নতুন' });
+  put('requests', { id: Utilities.getUuid(), date: today(), name: cut(q.name), phone, service: cut(q.service), details: cut(q.details), status: 'নতুন' });
+}
+
+const ymd = days => Utilities.formatDate(new Date(Date.now() + days * 864e5), 'Asia/Dhaka', 'yyyy-MM-dd');
+function limit(name, max, secs) {
+  const cache = CacheService.getScriptCache(), n = Number(cache.get(name) || 0);
+  if (n >= max) throw new Error('কিছুক্ষণ পর আবার চেষ্টা করুন');
+  cache.put(name, String(n + 1), secs);
+}
+function apiOrder(q) {
+  limit('ord', 20, 600);
+  const phone = String(q.phone || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g, '');
+  if (!/^01\d{9}$/.test(phone) || !String(q.name || '').trim()) throw new Error('নাম ও ১১ সংখ্যার মোবাইল নাম্বার দিন');
+  const plan = rows('apiplans').find(p => p.id === q.plan), cut = s => String(s || '').slice(0, 200);
+  put('apiorders', { id: Utilities.getUuid(), date: today(), name: cut(q.name), phone, plan: plan ? plan.name : '', price: plan ? plan.price : '', note: cut(q.note), status: 'নতুন', key: '', expires: '' });
+}
+function liveOrder(key) {
+  const k = String(key || '').trim().toUpperCase();
+  const o = k && rows('apiorders').find(r => r.key === k);
+  return o && o.status === 'সক্রিয়' && o.expires >= today() ? o : null;
+}
+function verifyKey(q) {
+  limit('ver', 150, 60);
+  const o = liveOrder(q.key);
+  return { ok: true, valid: !!o, plan: o ? o.plan : '', expires: o ? o.expires : '' };
+}
+function suggestGlyph(q) {
+  if (!liveOrder(q.key)) throw new Error('কী সক্রিয় নয়');
+  limit('gl', 60, 600);
+  const ch = String(q.ch || ''), to = String(q.to || '').slice(0, 8);
+  if (Array.from(ch).length !== 1 || !to) throw new Error('অবৈধ');
+  if (rows('glyphs').some(g => g.ch === ch)) return;
+  put('glyphs', { id: Utilities.getUuid(), ch, to, status: 'প্রস্তাব' });
+}
+function issueKey(id) {
+  const o = rows('apiorders').find(r => r.id === id);
+  if (!o) throw new Error('অর্ডার পাওয়া যায়নি');
+  const plan = rows('apiplans').find(p => p.name === o.plan), days = Number(plan && plan.days) || 30;
+  const o2 = Object.assign({}, o);
+  if (!o2.key) { const u = Utilities.getUuid().replace(/-/g, '').toUpperCase(); o2.key = 'MK-' + u.slice(0, 4) + '-' + u.slice(4, 8) + '-' + u.slice(8, 12); }
+  o2.status = 'সক্রিয়'; o2.expires = ymd(days);
+  put('apiorders', o2);
+}
+
+function status(p) {
+  const num = v => String(v || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\s/g, '').toUpperCase();
+  const code = num(p.appno), phone = num(p.phone).replace(/\D/g, '');
+  const cache = CacheService.getScriptCache(), key = 's' + code, fails = Number(cache.get(key) || 0);
+  if (fails >= 8) return out({ ok: false, error: '১০ মিনিট পর চেষ্টা করুন' });
+  const r = rows('births').find(x => code && (x.code === code || num(x.appno) === code) && phone.length === 11 && num(x.phone).replace(/[^0-9]/g, '').includes(phone));
+  if (r) return out(info(r));
+  cache.put(key, String(fails + 1), 600);
+  return out({ ok: false, error: 'তথ্য মেলেনি' });
+}
+
+let memo = {};
 function rows(n) {
-  return sheet(n).getDataRange().getDisplayValues().slice(1)
-    .map(r => Object.fromEntries(T[n].map((k, i) => [k, r[i]])));
+  return memo[n] || (memo[n] = read(n));
+}
+function read(n) {
+  const head = T[n];
+  if (!head) return [];
+  const sh = sheet(n);
+  const range = sh.getDataRange();
+  const vals = range.getDisplayValues();
+  if (vals.length < 2) return [];
+  const cols = vals[0];
+  return vals.slice(1).map(r => {
+    const o = {};
+    head.forEach(k => {
+      const i = cols.indexOf(k);
+      o[k] = i >= 0 ? r[i] : '';
+    });
+    return o;
+  }).filter(o => o.id);
 }
 
 function put(n, o) {
   const sh = sheet(n);
-  const i = rows(n).findIndex(r => r.id === o.id);
-  const values = T[n].map(k => {
+  const head = T[n];
+  // Ensure header has all columns
+  const curHead = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), head.length)).getValues()[0];
+  if (curHead.length < head.length || head.some((k, i) => curHead[i] !== k)) {
+    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+  }
+  const all = rows(n);
+  const i = all.findIndex(r => r.id === o.id);
+  delete memo[n];
+  const values = head.map(k => {
     const v = String(o[k] == null ? '' : o[k]);
-    if (v.length > 49000) throw new Error('লেখা বা ছবি অনেক বড়');
+    if (v.length > 49000) throw new Error('লেখা বা ফাইল অনেক বড় (সর্বোচ্চ ~৪৫ কেবি)');
     return /^[=+\-@]/.test(v) && isNaN(v) ? "'" + v : v;
   });
   sh.getRange(i < 0 ? sh.getLastRow() + 1 : i + 2, 1, 1, values.length)
     .setNumberFormat('@').setValues([values]);
 }
 
-// মুছে ফেলা সব তথ্য trash শিটে ব্যাকআপ থাকে
 function drop(n, id) {
   const all = rows(n), i = all.findIndex(r => r.id === id);
   if (i < 0) return;
   sheet('trash').appendRow([new Date(), n, JSON.stringify(all[i]).slice(0, 49000)]);
   sheet(n).deleteRow(i + 2);
+  delete memo[n];
 }
 
-function doGet() {
-  return out({ ok: true, products: rows('products') });
+function resetPassword() {
+  props().setProperty('PASSWORD', 'password');
+  CacheService.getScriptCache().remove('fails');
+}
+
+// ---- ইউজার অ্যাকাউন্ট: রেজিস্ট্রেশন + OTP (শুধু Gmail) + লগইন ----
+function makeOtp() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+function stampFull() {
+  return Utilities.formatDate(new Date(), 'Asia/Dhaka', 'yyyy-MM-dd HH:mm:ss');
+}
+function otpExpiry() {
+  return Utilities.formatDate(new Date(Date.now() + 10 * 60 * 1000), 'Asia/Dhaka', 'yyyy-MM-dd HH:mm:ss');
+}
+function normPhone(p) {
+  return String(p || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g, '');
+}
+function normEmail(e) {
+  return String(e || '').trim().toLowerCase();
+}
+function sendOtpMail(email, otp, name) {
+  const subject = 'মক্কা কম্পিউটার — OTP কোড: ' + otp;
+  const body =
+    'প্রিয় ' + (name || 'গ্রাহক') + ',\n\n' +
+    'আপনার OTP কোড: ' + otp + '\n' +
+    'এই কোড ১০ মিনিটের মধ্যে ব্যবহার করুন।\n\n' +
+    'কেউ জিজ্ঞাসা করলে এই কোড কাউকে বলবেন না।\n\n' +
+    'মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার\nরাজগঞ্জ বাজার, বেগমগঞ্জ, নোয়াখালী\n01623832754';
+  MailApp.sendEmail(email, subject, body);
+}
+
+// ধাপ ১: নাম, মোবাইল, ইমেইল নিয়ে OTP পাঠানো
+function registerStart(q) {
+  limit('reg', 15, 600);
+  const name = String(q.name || '').trim().slice(0, 80);
+  const phone = normPhone(q.phone);
+  const email = normEmail(q.email);
+  if (name.length < 3) throw new Error('পূর্ণ নাম দিন (কমপক্ষে ৩ অক্ষর)');
+  if (!/^01[3-9]\d{8}$/.test(phone)) throw new Error('সঠিক ১১ সংখ্যার মোবাইল দিন (01XXXXXXXXX)');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new Error('সঠিক ইমেইল ঠিকানা দিন');
+  const all = rows('users');
+  if (all.some(u => u.verified === 'হ্যাঁ' && (u.email === email || u.phone === phone)))
+    throw new Error('এই ইমেইল বা মোবাইল দিয়ে আগেই অ্যাকাউন্ট আছে — লগইন করুন');
+  const otp = makeOtp();
+  let u = all.find(x => x.email === email || x.phone === phone);
+  if (!u) {
+    u = {
+      id: Utilities.getUuid(),
+      date: today(),
+      name: name,
+      phone: phone,
+      email: email,
+      password: '',
+      verified: 'না',
+      otp: otp,
+      otpExpires: otpExpiry(),
+      created: stampFull()
+    };
+  } else {
+    u = Object.assign({}, u, {
+      name: name,
+      phone: phone,
+      email: email,
+      otp: otp,
+      otpExpires: otpExpiry(),
+      verified: u.verified === 'হ্যাঁ' ? 'হ্যাঁ' : 'না'
+    });
+  }
+  put('users', u);
+  try {
+    sendOtpMail(email, otp, name);
+  } catch (err) {
+    throw new Error('ইমেইল পাঠানো যায়নি — Gmail অনুমতি ও ঠিকানা চেক করুন');
+  }
+  return { ok: true, step: 'otp', message: 'OTP পাঠানো হয়েছে: ' + email };
+}
+
+// ধাপ ২: OTP যাচাই
+function registerVerify(q) {
+  limit('otp', 30, 600);
+  const email = normEmail(q.email);
+  const otp = String(q.otp || '').replace(/\D/g, '');
+  if (!email || otp.length !== 6) throw new Error('ইমেইল ও ৬ সংখ্যার OTP দিন');
+  const u = rows('users').find(x => x.email === email);
+  if (!u) throw new Error('রেজিস্ট্রেশন শুরু করেননি');
+  if (u.otp !== otp) throw new Error('OTP ভুল');
+  if (u.otpExpires < stampFull()) throw new Error('OTP মেয়াদ শেষ — আবার OTP চান');
+  const u2 = Object.assign({}, u, { otp: 'OK', verified: 'pending' });
+  put('users', u2);
+  return { ok: true, step: 'password', message: 'OTP সঠিক — এখন পাসওয়ার্ড সেট করুন' };
+}
+
+// ধাপ ৩: পাসওয়ার্ড সেট করে রেজিস্ট্রেশন শেষ
+function registerComplete(q) {
+  limit('regc', 15, 600);
+  const email = normEmail(q.email);
+  const pass = String(q.password || '');
+  const confirm = String(q.confirm || '');
+  if (pass.length < 6) throw new Error('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর');
+  if (pass !== confirm) throw new Error('পাসওয়ার্ড ও কনফার্ম মিলছে না');
+  const u = rows('users').find(x => x.email === email);
+  if (!u) throw new Error('রেজিস্ট্রেশন শুরু করেননি');
+  if (u.otp !== 'OK' && u.verified !== 'pending') throw new Error('আগে OTP যাচাই করুন');
+  // simple reversible-not storage: store as base64 of salt+pass for demo; production should use proper hash
+  const stored = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, pass + '|' + u.id));
+  const u2 = Object.assign({}, u, {
+    password: stored,
+    verified: 'হ্যাঁ',
+    otp: '',
+    otpExpires: ''
+  });
+  put('users', u2);
+  return { ok: true, step: 'done', message: 'রেজিস্ট্রেশন সম্পন্ন — এখন লগইন করুন', name: u2.name, email: u2.email };
+}
+
+function userLogin(q) {
+  limit('ulog', 20, 600);
+  const id = String(q.id || '').trim();
+  const pass = String(q.password || '');
+  if (!id || pass.length < 6) throw new Error('ইমেইল/মোবাইল ও পাসওয়ার্ড দিন');
+  const phone = normPhone(id);
+  const email = normEmail(id);
+  const u = rows('users').find(x =>
+    x.verified === 'হ্যাঁ' && (x.email === email || x.phone === phone || x.email === id.toLowerCase())
+  );
+  if (!u) throw new Error('অ্যাকাউন্ট পাওয়া যায়নি — আগে রেজিস্ট্রেশন করুন');
+  const stored = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, pass + '|' + u.id));
+  if (u.password !== stored) throw new Error('পাসওয়ার্ড ভুল');
+  return {
+    ok: true,
+    user: { id: u.id, name: u.name, phone: u.phone, email: u.email }
+  };
+}
+
+function doGet(e) {
+  if (e && e.parameter.track) return track(e.parameter.track);
+  if (e && e.parameter.appno) return status(e.parameter);
+  return out({
+    ok: true,
+    now: Date.now(),
+    products: rows('products'),
+    rates: rows('rates'),
+    apiplans: rows('apiplans'),
+    glyphs: rows('glyphs').filter(g => g.status === 'অনুমোদিত'),
+    posts: rows('posts'),
+    docs: rows('docs'),
+    services: rows('services'),
+    courses: rows('cats').filter(c => c.type === 'কোর্স').map(c => c.name)
+  });
 }
 
 function doPost(e) {
@@ -61,20 +363,50 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     const q = JSON.parse(e.postData.contents);
+
+    // Public / user auth actions (no admin password)
+    if (q.action === 'apiorder') { apiOrder(q); return out({ ok: true }); }
+    if (q.action === 'verify') return out(verifyKey(q));
+    if (q.action === 'glyph') { suggestGlyph(q); return out({ ok: true }); }
+    if (q.action === 'request' || q.action === 'admission') { request(q); return out({ ok: true }); }
+    if (q.action === 'registerStart') return out(registerStart(q));
+    if (q.action === 'registerVerify') return out(registerVerify(q));
+    if (q.action === 'registerComplete') return out(registerComplete(q));
+    if (q.action === 'userLogin') return out(userLogin(q));
+
+    // Admin actions
     const cache = CacheService.getScriptCache(), fails = Number(cache.get('fails') || 0);
     if (fails >= 10) throw new Error('অনেকবার ভুল হয়েছে, ১০ মিনিট পর চেষ্টা করুন');
     if (q.password !== props().getProperty('PASSWORD')) {
       cache.put('fails', String(fails + 1), 600);
       throw new Error('পাসওয়ার্ড ভুল');
     }
-    if (q.action === 'save') save(q.table, q.row);
+    let note = '';
+    if (q.action === 'list') fillCodes();
+    if (q.action === 'save') note = save(q.table, q.row);
+    else if (q.action === 'backup') backup();
+    else if (q.action === 'issueKey') issueKey(q.id);
+    else if (q.action === 'receipt') receipt(q.rows);
+    else if (q.action === 'setStatus') note = setStatus(q.ids, q.status);
     else if (q.action === 'remove') remove(q.table, q.id);
     else if (q.action === 'collect') collect(q);
     else if (q.action === 'password') {
       if (String(q.next).length < 6) throw new Error('কমপক্ষে ৬ অক্ষর দিন');
       props().setProperty('PASSWORD', String(q.next));
     }
-    return out({ ok: true, data: Object.fromEntries(Object.keys(T).map(n => [n, rows(n)])) });
+    // Return data (pdf field included for births — may be large; client can request lightly if needed)
+    const data = {};
+    Object.keys(T).forEach(n => {
+      if (n === 'users') {
+        // Never send passwords/otp to client
+        data[n] = rows(n).map(u => ({
+          id: u.id, date: u.date, name: u.name, phone: u.phone, email: u.email, verified: u.verified, created: u.created
+        }));
+      } else {
+        data[n] = rows(n);
+      }
+    });
+    return out({ ok: true, note, data });
   } catch (err) {
     return out({ ok: false, error: err.message });
   } finally {
@@ -82,17 +414,80 @@ function doPost(e) {
   }
 }
 
+function setStatus(ids, status) {
+  let done = 0, failed = 0;
+  rows('births').filter(r => ids.indexOf(r.id) > -1).forEach(r => {
+    if (save('births', Object.assign({}, r, { status })).indexOf('যায়নি') > -1) failed++;
+    done++;
+  });
+  return done + 'টি আবেদনের স্ট্যাটাস বদলেছে' + (failed ? ', ' + failed + 'টি ইমেইল যায়নি' : '');
+}
+
+function receipt(list) {
+  if (rows('txns').some(r => r.id === list[0].id)) return;
+  const serial = Number(props().getProperty('SERIAL') || 0) + 1;
+  props().setProperty('SERIAL', String(serial));
+  list.forEach(o => put('txns', Object.assign(o, { serial, ref: '' })));
+}
+
+const stamp = () => Utilities.formatDate(new Date(), 'Asia/Dhaka', 'yyyy-MM-dd HH:mm:ss');
+function nextCode() {
+  const n = Number(props().getProperty('MC') || 0) + 1;
+  props().setProperty('MC', String(n));
+  return 'MC' + String(n).padStart(3, '0');
+}
+function fillCodes() {
+  rows('births').filter(r => !r.code).sort((a, b) => a.date.localeCompare(b.date))
+    .forEach(r => put('births', Object.assign(r, { code: nextCode() })));
+}
+const info = r => ({
+  ok: true,
+  code: r.code,
+  date: r.date,
+  kind: (r.service || '') + ' ' + r.kind,
+  status: r.status,
+  history: r.history,
+  missing: r.missing,
+  pdf: r.pdf || ''
+});
+
 function save(n, o) {
   if (!T[n]) throw new Error('অজানা টেবিল');
+  const old = rows(n).find(r => r.id === o.id);
+  if (['txns','births','students'].includes(n)) {
+    o.serial = old && old.serial || Number(props().getProperty('SERIAL') || 0) + 1;
+    if (!old || !old.serial) props().setProperty('SERIAL', String(o.serial));
+  }
   if (n === 'births') {
+    o.code = old && old.code || nextCode();
+    o.created = old ? old.created : stamp();
+    const h = old && old.history ? JSON.parse(old.history) : {};
+    if (!old || old.status !== o.status) h[o.status] = stamp();
+    o.history = JSON.stringify(h);
+    // Keep existing pdf if not re-uploaded
+    if (!o.pdf && old && old.pdf) o.pdf = old.pdf;
+  }
+  if (n === 'births' || n === 'students') {
     if (o.kind === 'কারেকশন' && (!o.certno || !o.dob)) throw new Error('কারেকশনে সনদ নাম্বার ও জন্মতারিখ লাগবে');
-    const old = rows(n).find(r => r.id === o.id);
     const diff = Number(o.paid || 0) - Number(old ? old.paid : 0);
     put(n, o);
-    // জমা টাকা নিজে থেকেই দৈনিক আয়ে যোগ হয়
-    if (diff) put('txns', { id: Utilities.getUuid(), date: old ? today() : o.date, type: 'আয়',
-      category: 'জন্ম নিবন্ধন', details: o.kind + ' আবেদন ' + o.appno, name: o.applicant, amount: diff, due: 0, ref: o.id });
+    if (diff) put('txns', {
+      id: Utilities.getUuid(), date: old ? today() : o.date, type: 'আয়',
+      category: n === 'births' ? o.service || 'জন্ম নিবন্ধন' : 'প্রশিক্ষণ ফি',
+      details: n === 'births' ? o.kind + ' আবেদন ' + o.appno : o.course,
+      name: o.applicant || o.name, method: o.method, phone: o.phone, amount: diff, due: 0, ref: o.id
+    });
   } else put(n, o);
+  if (n === 'students') rows('admissions').filter(a => a.status === 'নতুন' && a.phone === o.phone && a.course === o.course)
+    .forEach(a => put('admissions', Object.assign(a, { status: 'ভর্তি হয়েছে' })));
+  if (n === 'births' && o.status === 'ডেলিভারি সম্পন্ন' && o.email && (!old || old.status !== o.status)) {
+    try {
+      MailApp.sendEmail(o.email, 'আপনার কাজ সম্পন্ন হয়েছে',
+        'প্রিয় ' + o.applicant + ',\nআপনার ' + (o.service || '') + ' (' + o.kind + ') আবেদনের কাজ সম্পন্ন হয়েছে। দোকান থেকে সংগ্রহ করুন।\n\nমক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার');
+      return 'সেভ হয়েছে, ইমেইল পাঠানো হয়েছে';
+    } catch (err) { return 'সেভ হয়েছে, কিন্তু ইমেইল যায়নি'; }
+  }
+  return '';
 }
 
 function remove(n, id) {
@@ -113,7 +508,7 @@ function collect(q) {
   if (!t || !(a > 0) || a > Number(t.due)) throw new Error('টাকার পরিমাণ ঠিক নেই');
   t.due = Number(t.due) - a;
   put('txns', t);
-  put('txns', Object.assign({}, t, { id: q.newId, date: today(), amount: a, due: 0, ref: t.id, details: 'বাকি আদায়: ' + t.details }));
+  put('txns', Object.assign({}, t, { method: q.method, id: q.newId, date: today(), amount: a, due: 0, ref: t.id, details: 'বাকি আদায়: ' + t.details }));
 }
 
 const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
