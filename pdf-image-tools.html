@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>পিডিএফ ও ইমেজ টুলস | মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700;800&family=Noto+Serif+Bengali:wght@300;400;500;600;700;800&family=Galada&family=Mina:wght@400;700&family=Atma:wght@300;400;500;600;700&family=Tiro+Bangla&family=Noto+Sans+Bengali:wght@300;400;500;600;700;800&family=Baloo+Da+2:wght@400;500;600;700;800&family=Anek+Bangla:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['"Hind Siliguri"', 'sans-serif'],
+        serifBn: ['"Noto Serif Bengali"', 'serif'],
+        galada: ['Galada', 'cursive'],
+        mina: ['Mina', 'sans-serif'],
+        atma: ['Atma', 'cursive'],
+        tiro: ['"Tiro Bangla"', 'serif'],
+        notoSans: ['"Noto Sans Bengali"', 'sans-serif'],
+        baloo: ['"Baloo Da 2"', 'cursive'],
+        anek: ['"Anek Bangla"', 'sans-serif']
+      },
+      colors: {
+        navy: { DEFAULT: '#1e293b', dark: '#0f172a', light: '#334155' },
+        emerald: { DEFAULT: '#059669', light: '#10b981', soft: '#d1fae5' },
+        gold: { DEFAULT: '#b98f2f', light: '#f1d68a', soft: '#faf0d4' },
+        rose: { DEFAULT: '#ab3652' },
+        ivory: '#faf8f2'
+      }
+    }
+  }
+};
+</script>
+<style type="text/tailwindcss">
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-[0.97] select-none shadow-sm;
+  }
+  .btn-primary {
+    @apply bg-gradient-to-r from-emerald to-emerald-light text-white hover:shadow-lg hover:shadow-emerald/25 hover:-translate-y-0.5;
+  }
+  .btn-dark {
+    @apply bg-gradient-to-r from-navy to-navy-light text-white hover:shadow-lg hover:shadow-navy/30 hover:-translate-y-0.5;
+  }
+  .btn-gold {
+    @apply bg-gradient-to-r from-gold-light to-gold text-navy-dark hover:shadow-lg hover:shadow-gold/30 hover:-translate-y-0.5;
+  }
+  .btn-ghost {
+    @apply bg-white/70 backdrop-blur text-navy border border-slate-200/80 hover:bg-white hover:border-emerald/40;
+  }
+  .btn-danger {
+    @apply bg-white/80 text-rose border border-rose/20 hover:bg-rose/5;
+  }
+  .glass {
+    @apply bg-white/60 backdrop-blur-xl border border-white/50 shadow-[0_8px_32px_rgba(15,23,42,0.08)] rounded-2xl;
+  }
+  .glass-strong {
+    @apply bg-white/80 backdrop-blur-2xl border border-white/60 shadow-[0_12px_40px_rgba(15,23,42,0.12)] rounded-2xl;
+  }
+  .lbl { @apply block text-sm font-semibold text-navy mb-1.5; }
+  .inp {
+    @apply w-full rounded-xl border border-slate-200/90 bg-white/80 px-3.5 py-2.5 text-base
+           focus:outline-none focus:ring-2 focus:ring-emerald/40 focus:border-emerald transition;
+  }
+  .tab-link {
+    @apply px-4 py-3 text-sm md:text-base font-semibold text-white/60 border-b-[3px] border-transparent
+           whitespace-nowrap hover:text-white transition-colors;
+  }
+  .tab-active { @apply text-emerald-light border-emerald bg-white/5; }
+  .h2 { @apply text-xl md:text-2xl font-bold text-navy; }
+  .range-label { @apply text-xs font-medium text-emerald; }
+}
+body {
+  font-family: 'Hind Siliguri', sans-serif;
+  background: linear-gradient(160deg, #faf8f2 0%, #eef4f8 40%, #f5f0e6 100%);
+  min-height: 100vh;
+}
+.fade { animation: fade .28s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+input[type=range] {
+  accent-color: #059669;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+canvas { max-width: 100%; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.icon { width: 1.15em; height: 1.15em; flex-shrink: 0; }
+.dropzone {
+  @apply block cursor-pointer border-2 border-dashed border-emerald/40 hover:border-emerald
+         bg-emerald/5 hover:bg-emerald/10 rounded-2xl p-7 text-center transition-all duration-200;
+}
+.checker {
+  background-image:
+    linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+    linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  background-color: #f8fafc;
+}
+.sign-card {
+  @apply border-2 border-slate-200 rounded-xl p-3 cursor-pointer transition-all hover:border-emerald hover:shadow-md bg-white;
+}
+.sign-card.selected {
+  @apply border-emerald ring-2 ring-emerald/30 bg-emerald/5;
+}
+@media print {
+  .no-print, header, nav, footer, .tab-link, [data-controls] { display: none !important; }
+  body { background: #fff !important; }
+  canvas, img { max-width: 100% !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  section { display: block !important; }
+}
+</style>
+</head>
+<body class="text-navy-dark">
+
+<!-- Sticky header + tabs -->
+<div class="sticky top-0 z-40 shadow-lg shadow-navy/10 no-print">
+  <header class="bg-gradient-to-r from-navy-dark via-navy to-navy-light text-white">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-light to-emerald flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-base md:text-lg leading-tight truncate">মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</div>
+          <div class="text-xs text-emerald-light/90">পিডিএফ ও ইমেজ টুলস — ১০০% ব্রাউজারেই প্রসেস, কোনো আপলোড নয়</div>
+        </div>
+      </div>
+      <a href="index.html" class="btn btn-gold shrink-0 text-sm">
+        <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        হোমে ফিরে যান
+      </a>
+    </div>
+  </header>
+  <nav class="bg-navy-dark/95 backdrop-blur border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-2 flex overflow-x-auto no-scrollbar" id="tabbar">
+      <a data-tab="bangla-sign" href="#bangla-sign" class="tab-link">বাংলা স্বাক্ষর</a>
+      <a data-tab="sig-bg-remove" href="#sig-bg-remove" class="tab-link">স্বাক্ষর BG রিমুভ</a>
+      <a data-tab="advance-crop" href="#advance-crop" class="tab-link">অ্যাডভান্স ক্রপ</a>
+      <a data-tab="pdf-to-image" href="#pdf-to-image" class="tab-link">PDF → ছবি</a>
+      <a data-tab="image-to-pdf" href="#image-to-pdf" class="tab-link">ছবি → PDF</a>
+      <a data-tab="image-to-text" href="#image-to-text" class="tab-link">OCR টেক্সট</a>
+      <a data-tab="a4-scan" href="#a4-scan" class="tab-link">A4 স্ক্যান</a>
+    </div>
+  </nav>
+</div>
+
+<main class="max-w-6xl mx-auto px-3 md:px-4 py-6">
+
+<!-- 1. Bangla Sign Maker -->
+<section data-tool="bangla-sign" class="hidden space-y-5">
+  <div class="glass p-5">
+    <h2 class="h2 flex items-center gap-2">
+      <svg class="w-7 h-7 text-emerald" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+      বাংলা স্বাক্ষর মেকার (২৪টি স্টাইল)
+    </h2>
+    <p class="text-sm text-slate-600 mt-1.5">বাংলায় নাম লিখুন, ২৪টি পেশাদার স্বাক্ষর স্টাইল থেকে বেছে নিন, রং ও সাইজ অ্যাডজাস্ট করে স্বচ্ছ PNG বা JPG সেভ/প্রিন্ট করুন।</p>
+  </div>
+  <div class="glass-strong p-5 space-y-4" data-controls>
+    <div>
+      <label class="lbl" for="bs-name">বাংলা নাম লিখুন</label>
+      <input id="bs-name" type="text" class="inp text-lg font-semibold" value="মোঃ আব্দুর রহমান" placeholder="আপনার নাম বাংলায়">
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div>
+        <label class="lbl">কালির রং</label>
+        <div class="flex flex-wrap gap-2">
+          <button data-ink="#000000" class="w-9 h-9 rounded-full border-2 border-slate-300 bg-black ring-2 ring-emerald"></button>
+          <button data-ink="#1d4ed8" class="w-9 h-9 rounded-full border-2 border-slate-300" style="background:#1d4ed8"></button>
+          <button data-ink="#0f172a" class="w-9 h-9 rounded-full border-2 border-slate-300" style="background:#0f172a"></button>
+          <button data-ink="#065f46" class="w-9 h-9 rounded-full border-2 border-slate-300" style="background:#065f46"></button>
+          <input type="color" id="bs-custom-ink" value="#000000" class="w-9 h-9 rounded-full border-0 cursor-pointer p-0">
+        </div>
+      </div>
+      <div>
+        <label class="lbl">ফন্ট সাইজ: <span id="bs-size-v" class="range-label">64</span>px</label>
+        <input type="range" id="bs-size" min="32" max="120" value="64">
+      </div>
+      <div>
+        <label class="lbl">স্কিউ অ্যাঙ্গেল: <span id="bs-skew-v" class="range-label">-12</span>°</label>
+        <input type="range" id="bs-skew" min="-26" max="-4" value="-12">
+      </div>
+      <div>
+        <label class="lbl">প্যাডিং: <span id="bs-pad-v" class="range-label">40</span>px</label>
+        <input type="range" id="bs-pad" min="10" max="80" value="40">
+      </div>
+    </div>
+  </div>
+  <div class="glass-strong p-5">
+    <h3 class="font-bold text-lg mb-3 text-navy">২৪টি স্বাক্ষর স্টাইল — ক্লিক করে নির্বাচন করুন</h3>
+    <div id="bs-gallery" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+  </div>
+  <div class="glass-strong p-5 space-y-4">
+    <h3 class="font-bold text-lg text-navy">প্রিভিউ</h3>
+    <div class="checker rounded-xl p-6 flex items-center justify-center min-h-[160px]">
+      <canvas id="bs-preview" class="max-w-full"></canvas>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" data-controls>
+      <button id="bs-png" class="btn btn-primary">Save as Transparent PNG</button>
+      <button id="bs-jpg" class="btn btn-primary">Save JPG (সাদা ব্যাকগ্রাউন্ড)</button>
+      <button id="bs-print" class="btn btn-gold">Print</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Signature BG Remover -->
+<section data-tool="sig-bg-remove" class="hidden space-y-5">
+  <div class="glass p-5">
+    <h2 class="h2 flex items-center gap-2">
+      <svg class="w-7 h-7 text-emerald" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+      স্বাক্ষর ব্যাকগ্রাউন্ড রিমুভার (ফ্রি)
+    </h2>
+    <p class="text-sm text-slate-600 mt-1.5">সাদা/হালকা কাগজে করা স্বাক্ষরের ছবি আপলোড করুন। কোনো পেইড API ছাড়াই ক্লায়েন্ট-সাইডে শুধু কালি আলাদা করে স্বচ্ছ PNG বানান।</p>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-5">
+    <div class="glass-strong p-5 space-y-4" data-controls>
+      <div id="sbr-drop"></div>
+      <div id="sbr-ed" class="hidden space-y-3">
+        <canvas id="sbr-cv" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50"></canvas>
+        <div class="flex flex-wrap gap-2">
+          <button id="sbr-auto" class="btn btn-primary">Auto Remove BG (ফ্রি)</button>
+          <button id="sbr-crop" class="btn btn-ghost">Crop Image</button>
+          <button id="sbr-apply-crop" class="btn btn-ghost hidden">Apply Crop</button>
+          <button id="sbr-cancel-crop" class="btn btn-ghost hidden">Cancel</button>
+          <button id="sbr-eraser" class="btn btn-ghost">Manual Eraser</button>
+          <button id="sbr-undo" class="btn btn-ghost">Undo</button>
+          <button id="sbr-del" class="btn btn-danger">Delete</button>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="sbr-zoom-out" class="btn btn-ghost text-xs">−</button>
+          <span id="sbr-zoom-v" class="text-sm font-semibold">100%</span>
+          <button id="sbr-zoom-in" class="btn btn-ghost text-xs">+</button>
+          <label class="lbl !mb-0 text-xs ml-2">ব্রাশ: <span id="sbr-brush-v" class="range-label">20</span>px</label>
+          <input type="range" id="sbr-brush" min="5" max="50" value="20" class="w-24">
+        </div>
+      </div>
+    </div>
+    <div class="glass-strong p-5 space-y-4" data-controls>
+      <h3 class="font-bold text-lg text-navy">অ্যাডজাস্টমেন্ট</h3>
+      <div>
+        <label class="lbl">Threshold: <span id="sbr-th-v" class="range-label">150</span></label>
+        <input type="range" id="sbr-th" min="0" max="255" value="150">
+      </div>
+      <div>
+        <label class="lbl">Shadow Cleanup / Adaptive Window: <span id="sbr-sh-v" class="range-label">40</span></label>
+        <input type="range" id="sbr-sh" min="0" max="100" value="40">
+      </div>
+      <div>
+        <label class="lbl">Edge Smoothing: <span id="sbr-sm-v" class="range-label">1</span></label>
+        <input type="range" id="sbr-sm" min="0" max="5" value="1">
+      </div>
+      <div>
+        <label class="lbl">Ink Boost: <span id="sbr-boost-v" class="range-label">100</span>%</label>
+        <input type="range" id="sbr-boost" min="50" max="200" value="100">
+      </div>
+      <div>
+        <label class="lbl">কালির রং</label>
+        <div class="flex flex-wrap gap-2">
+          <button data-sbr-ink="orig" class="btn btn-ghost text-xs">মূল কালি</button>
+          <button data-sbr-ink="#000000" class="btn btn-ghost text-xs">গাঢ় কালো</button>
+          <button data-sbr-ink="#1d4ed8" class="btn btn-ghost text-xs">বলপেন নীল</button>
+          <input type="color" id="sbr-custom-ink" value="#000000" class="w-9 h-9 rounded-full border-0 cursor-pointer p-0">
+        </div>
+      </div>
+      <div>
+        <span class="lbl">ফলাফল (স্বচ্ছ)</span>
+        <div class="checker rounded-xl p-3 flex items-center justify-center min-h-[140px]">
+          <canvas id="sbr-prev" class="max-w-full hidden"></canvas>
+          <span id="sbr-prev-empty" class="text-sm text-slate-400">আগে ছবি আপলোড ও Auto Remove করুন</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="sbr-png" class="btn btn-primary">Save Signature PNG</button>
+        <button id="sbr-print" class="btn btn-gold">Print</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Advance Image Crop -->
+<section data-tool="advance-crop" class="hidden space-y-5">
+  <div class="glass p-5">
+    <h2 class="h2 flex items-center gap-2">
+      <svg class="w-7 h-7 text-emerald" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+      অ্যাডভান্স ইমেজ ক্রপ (Perspective)
+    </h2>
+    <p class="text-sm text-slate-600 mt-1.5">যেকোনো ছবি আপলোড করে ৪ কোণা টেনে সোজা করুন, প্রিসেট সাইজ বেছে PNG/JPG/PDF/প্রিন্ট করুন।</p>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-5">
+    <div class="glass-strong p-5 space-y-4" data-controls>
+      <div id="ac-drop"></div>
+      <div id="ac-ed" class="hidden space-y-3">
+        <div>
+          <span class="lbl">প্রিসেট অনুপাত / কাগজের মাপ</span>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl p-2 cursor-pointer has-[:checked]:border-emerald has-[:checked]:bg-emerald/5"><input type="radio" name="ac-preset" value="free" checked class="accent-emerald"> Dynamic (Free)</label>
+            <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl p-2 cursor-pointer has-[:checked]:border-emerald has-[:checked]:bg-emerald/5"><input type="radio" name="ac-preset" value="passport" class="accent-emerald"> Passport 1.5×1.9"</label>
+            <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl p-2 cursor-pointer has-[:checked]:border-emerald has-[:checked]:bg-emerald/5"><input type="radio" name="ac-preset" value="stamp" class="accent-emerald"> Stamp 22×27mm</label>
+            <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl p-2 cursor-pointer has-[:checked]:border-emerald has-[:checked]:bg-emerald/5"><input type="radio" name="ac-preset" value="joint" class="accent-emerald"> Joint 1.9×1.5"</label>
+            <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl p-2 cursor-pointer has-[:checked]:border-emerald has-[:checked]:bg-emerald/5"><input type="radio" name="ac-preset" value="nid" class="accent-emerald"> NID 3.37×2.12"</label>
+            <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl p-2 cursor-pointer has-[:checked]:border-emerald has-[:checked]:bg-emerald/5"><input type="radio" name="ac-preset" value="a4" class="accent-emerald"> A4 210×297mm</label>
+            <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl p-2 cursor-pointer has-[:checked]:border-emerald has-[:checked]:bg-emerald/5"><input type="radio" name="ac-preset" value="legal" class="accent-emerald"> Legal 215×345mm</label>
+            <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl p-2 cursor-pointer has-[:checked]:border-emerald has-[:checked]:bg-emerald/5"><input type="radio" name="ac-preset" value="4r" class="accent-emerald"> 4R 4×6"</label>
+            <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl p-2 cursor-pointer has-[:checked]:border-emerald has-[:checked]:bg-emerald/5"><input type="radio" name="ac-preset" value="square" class="accent-emerald"> 1:1 Square</label>
+          </div>
+        </div>
+        <canvas id="ac-cv" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50"></canvas>
+        <p class="text-xs text-slate-500">চারটি কোণা টেনে সোজা করুন। টানার সময় ম্যাগনিফায়ার দেখাবে।</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="ac-crop" class="btn btn-primary">Straighten &amp; Crop</button>
+          <button id="ac-auto" class="btn btn-ghost">Auto Detect Border</button>
+          <button id="ac-rot" class="btn btn-ghost">Rotate 90°</button>
+          <button id="ac-flip" class="btn btn-ghost">Flip H</button>
+          <button id="ac-reset" class="btn btn-ghost">Reset</button>
+          <button id="ac-del" class="btn btn-danger">Delete</button>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="lbl text-xs">Brightness: <span id="ac-br-v" class="range-label">100</span>%</label>
+            <input type="range" id="ac-br" min="50" max="150" value="100">
+          </div>
+          <div>
+            <label class="lbl text-xs">Contrast: <span id="ac-ct-v" class="range-label">100</span>%</label>
+            <input type="range" id="ac-ct" min="50" max="180" value="100">
+          </div>
+          <div>
+            <label class="lbl text-xs">Sharpness: <span id="ac-sh-v" class="range-label">0</span></label>
+            <input type="range" id="ac-sh" min="0" max="100" value="0">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="glass-strong p-5 space-y-4">
+      <h3 class="font-bold text-lg text-navy">ক্রপ করা ফলাফল</h3>
+      <div class="bg-slate-100/80 border border-slate-200 rounded-xl p-3 flex items-center justify-center min-h-[180px]">
+        <canvas id="ac-prev" class="w-full h-auto bg-white shadow-md rounded hidden"></canvas>
+        <span id="ac-prev-empty" class="text-sm text-slate-400">ছবি আপলোড ও ক্রপ করুন</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5" data-controls>
+        <button id="ac-png" class="btn btn-primary">Save as PNG</button>
+        <button id="ac-jpg" class="btn btn-primary">Save as JPG</button>
+        <button id="ac-pdf" class="btn btn-dark">Save as PDF</button>
+        <button id="ac-print" class="btn btn-gold">Print</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. PDF to Image -->
+<section data-tool="pdf-to-image" class="hidden space-y-5">
+  <div class="glass p-5">
+    <h2 class="h2 flex items-center gap-2">
+      <svg class="w-7 h-7 text-emerald" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+      PDF → ছবি কনভার্টার
+    </h2>
+    <p class="text-sm text-slate-600 mt-1.5">যেকোনো PDF লোড করে প্রতিটি পৃষ্ঠা JPEG/PNG/WEBP হিসেবে ডাউনলোড বা ZIP বানান।</p>
+  </div>
+  <div class="glass-strong p-5 space-y-4" data-controls>
+    <div id="p2i-drop"></div>
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div>
+        <label class="lbl">রেজোলিউশন/স্কেল: <span id="p2i-scale-v" class="range-label">2.0</span>x</label>
+        <input type="range" id="p2i-scale" min="10" max="30" value="20">
+      </div>
+      <div>
+        <label class="lbl">ফরম্যাট</label>
+        <select id="p2i-fmt" class="inp">
+          <option value="jpeg">JPEG (Standard)</option>
+          <option value="png">PNG (Lossless)</option>
+          <option value="webp">WEBP (Compact)</option>
+        </select>
+      </div>
+      <div class="flex items-end">
+        <button id="p2i-convert" class="btn btn-primary w-full">Convert PDF Now</button>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button id="p2i-zip" class="btn btn-dark hidden">Download ZIP</button>
+      <button id="p2i-print" class="btn btn-gold hidden">Print All Pages</button>
+      <button id="p2i-clear" class="btn btn-danger hidden">Clear All</button>
+    </div>
+  </div>
+  <div id="p2i-pages" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+</section>
+
+<!-- 5. Image to PDF -->
+<section data-tool="image-to-pdf" class="hidden space-y-5">
+  <div class="glass p-5">
+    <h2 class="h2 flex items-center gap-2">
+      <svg class="w-7 h-7 text-emerald" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      ছবি → PDF কনভার্টার
+    </h2>
+    <p class="text-sm text-slate-600 mt-1.5">একাধিক ছবি আপলোড করে সাজিয়ে A4 বা Fit-to-Image PDF বানান।</p>
+  </div>
+  <div class="glass-strong p-5 space-y-4" data-controls>
+    <div id="i2p-drop"></div>
+    <div id="i2p-list" class="space-y-2"></div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div>
+        <label class="lbl">পেজ সাইজ</label>
+        <select id="i2p-size" class="inp">
+          <option value="a4">A4 (Standard)</option>
+          <option value="fit">Fit to Image</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">ওরিয়েন্টেশন</label>
+        <select id="i2p-orient" class="inp">
+          <option value="auto">Auto</option>
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">কোয়ালিটি</label>
+        <select id="i2p-qual" class="inp">
+          <option value="high">High Quality (Original)</option>
+          <option value="std">Standard (Optimized)</option>
+          <option value="low">Low (Small Size)</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">মার্জিন</label>
+        <select id="i2p-margin" class="inp">
+          <option value="0">None</option>
+          <option value="10">Small (10mm)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-2.5">
+      <button id="i2p-save" class="btn btn-primary">Save as PDF</button>
+      <button id="i2p-print" class="btn btn-gold">Print</button>
+      <button id="i2p-clear" class="btn btn-danger">Clear All</button>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Image to Text (OCR) -->
+<section data-tool="image-to-text" class="hidden space-y-5">
+  <div class="glass p-5">
+    <h2 class="h2 flex items-center gap-2">
+      <svg class="w-7 h-7 text-emerald" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      Image to Text — AI OCR (Gemini)
+    </h2>
+    <p class="text-sm text-slate-600 mt-1.5">আপনার ফ্রি Google Gemini API Key দিয়ে ছবি বা PDF থেকে বাংলা/ইংরেজি লেখা বের করুন। কী localStorage-এ সংরক্ষিত থাকে।</p>
+  </div>
+  <div class="glass-strong p-5 space-y-4" data-controls>
+    <div>
+      <label class="lbl">Google Gemini API Key</label>
+      <div class="flex flex-wrap gap-2">
+        <input id="ocr-key" type="password" class="inp flex-1 min-w-[200px]" placeholder="AIza...">
+        <button id="ocr-activate" class="btn btn-primary">অ্যাক্টিভ করুন</button>
+        <button id="ocr-clear-key" class="btn btn-danger">কী মুছুন</button>
+      </div>
+      <p class="text-xs text-slate-500 mt-1.5">কী পেতে: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-emerald underline">Google AI Studio</a> → Create API key → কপি করে এখানে পেস্ট করুন।</p>
+      <p id="ocr-key-status" class="text-xs mt-1 text-slate-500"></p>
+    </div>
+    <div id="ocr-drop"></div>
+    <div id="ocr-preview-wrap" class="hidden">
+      <canvas id="ocr-preview" class="max-w-full max-h-48 rounded-lg border border-slate-200"></canvas>
+    </div>
+    <button id="ocr-run" class="btn btn-primary w-full !py-3">লেখা বের করুন (gemini-2.0-flash)</button>
+    <div>
+      <label class="lbl">বের করা লেখা (এডিটযোগ্য)</label>
+      <textarea id="ocr-out" rows="10" class="inp font-medium" placeholder="ফলাফল এখানে দেখাবে..."></textarea>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <button id="ocr-copy" class="btn btn-primary">কপি করুন</button>
+      <button id="ocr-txt" class="btn btn-dark">.txt ডাউনলোড</button>
+      <button id="ocr-print" class="btn btn-gold">Print</button>
+      <button id="ocr-clear" class="btn btn-danger">মুছুন</button>
+    </div>
+  </div>
+</section>
+
+<!-- 7. A4 Document Scan -->
+<section data-tool="a4-scan" class="hidden space-y-5">
+  <div class="glass p-5">
+    <h2 class="h2 flex items-center gap-2">
+      <svg class="w-7 h-7 text-emerald" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      A4 Document Scan
+    </h2>
+    <p class="text-sm text-slate-600 mt-1.5">ডকুমেন্টের ছবি আপলোড করে সোজা করুন, ম্যাজিক স্ক্যান প্রয়োগ করে A4 JPG/PDF/প্রিন্ট নিন।</p>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-5">
+    <div class="glass-strong p-5 space-y-4" data-controls>
+      <div id="a4-drop"></div>
+      <div id="a4-ed" class="hidden space-y-3">
+        <canvas id="a4-cv" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50"></canvas>
+        <div class="flex flex-wrap gap-2">
+          <button id="a4-crop" class="btn btn-primary">Straighten &amp; Crop</button>
+          <button id="a4-auto" class="btn btn-ghost">Auto Detect</button>
+          <button id="a4-rot" class="btn btn-ghost">Rotate 90°</button>
+          <button id="a4-reset" class="btn btn-ghost">Reset</button>
+          <button id="a4-del" class="btn btn-danger">Delete</button>
+        </div>
+        <div>
+          <span class="lbl">ম্যাজিক স্ক্যান মোড</span>
+          <div class="flex gap-2 flex-wrap">
+            <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer has-[:checked]:border-emerald has-[:checked]:bg-emerald/5"><input type="radio" name="a4-mode" value="color" checked class="accent-emerald"> Color Scan</label>
+            <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer has-[:checked]:border-emerald has-[:checked]:bg-emerald/5"><input type="radio" name="a4-mode" value="bw" class="accent-emerald"> Black &amp; White</label>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="lbl text-xs">Darken Color: <span id="a4-dark-v" class="range-label">100</span>%</label>
+            <input type="range" id="a4-dark" min="50" max="150" value="100">
+          </div>
+          <div>
+            <label class="lbl text-xs">Black Increase: <span id="a4-black-v" class="range-label">100</span>%</label>
+            <input type="range" id="a4-black" min="50" max="150" value="100">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="glass-strong p-5 space-y-4" data-controls>
+      <h3 class="font-bold text-lg text-navy">প্রিন্ট সেটিংস</h3>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="lbl">Width (inch): <span id="a4-w-v" class="range-label">8.27</span></label>
+          <input type="range" id="a4-w" min="2" max="8.5" step="0.01" value="8.27">
+        </div>
+        <div>
+          <label class="lbl">Height (inch): <span id="a4-h-v" class="range-label">11.69</span></label>
+          <input type="range" id="a4-h" min="2" max="14" step="0.01" value="11.69">
+        </div>
+        <div>
+          <label class="lbl">Top Margin (mm): <span id="a4-tm-v" class="range-label">10</span></label>
+          <input type="range" id="a4-tm" min="0" max="50" value="10">
+        </div>
+        <div>
+          <label class="lbl">Left Margin (mm): <span id="a4-lm-v" class="range-label">10</span></label>
+          <input type="range" id="a4-lm" min="0" max="50" value="10">
+        </div>
+      </div>
+      <button id="a4-autofit" class="btn btn-ghost w-full">Auto Fit A4</button>
+      <div>
+        <span class="lbl">প্রিভিউ</span>
+        <div class="bg-slate-100 border rounded-xl p-2 flex justify-center min-h-[160px]">
+          <canvas id="a4-prev" class="w-full h-auto bg-white shadow rounded hidden"></canvas>
+          <span id="a4-prev-empty" class="text-sm text-slate-400 self-center">ক্রপ করলে প্রিভিউ দেখাবে</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5">
+        <button id="a4-jpg" class="btn btn-primary">Save JPG</button>
+        <button id="a4-pdf" class="btn btn-dark">Download A4 PDF</button>
+        <button id="a4-print" class="btn btn-gold">Print A4</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="text-center text-xs text-slate-500 py-8 px-4 no-print">
+  <div class="inline-flex items-center gap-1.5 mb-1">
+    <svg class="w-3.5 h-3.5 text-emerald" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    আপনার সব ছবি ও PDF শুধু আপনার ডিভাইসের ব্রাউজারেই প্রসেস হয়, কোনো সার্ভারে আপলোড হয় না।
+  </div>
+  <div>© মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</div>
+</footer>
+
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-2xl text-white text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-opacity max-w-[92vw] text-center backdrop-blur no-print"></div>
+
+<script>
+(function () {
+'use strict';
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const MM = 25.4;
+const debounce = (fn, ms) => { let h; return (...a) => { clearTimeout(h); h = setTimeout(() => fn(...a), ms); }; };
+
+function toast(msg, type) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.style.background = type === 'warn' ? '#b45309' : type === 'err' ? '#b91c1c' : '#059669';
+  t.classList.remove('opacity-0');
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.add('opacity-0'), 3200);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+    return ok;
+  }
+}
+function cloneCanvas(c) {
+  const n = document.createElement('canvas');
+  n.width = c.width; n.height = c.height;
+  n.getContext('2d').drawImage(c, 0, 0);
+  return n;
+}
+function rotate90(c) {
+  const n = document.createElement('canvas');
+  n.width = c.height; n.height = c.width;
+  const x = n.getContext('2d');
+  x.translate(n.width, 0); x.rotate(Math.PI / 2); x.drawImage(c, 0, 0);
+  return n;
+}
+function flipH(c) {
+  const n = document.createElement('canvas');
+  n.width = c.width; n.height = c.height;
+  const x = n.getContext('2d');
+  x.translate(n.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0);
+  return n;
+}
+function fileToCanvas(file) {
+  return new Promise((res, rej) => {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) { rej(new Error('not image')); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 3200 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(2, Math.round(img.naturalWidth * s));
+      c.height = Math.max(2, Math.round(img.naturalHeight * s));
+      const x = c.getContext('2d');
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('load')); };
+    img.src = url;
+  });
+}
+function dzHTML(label, sub) {
+  return '<label class="dropzone">' +
+    '<input type="file" accept="image/*,application/pdf" class="hidden">' +
+    '<div class="flex justify-center mb-2"><svg class="w-10 h-10 text-emerald/70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg></div>' +
+    '<div class="font-semibold text-navy">' + label + '</div>' +
+    '<div class="text-xs text-slate-500 mt-1">' + (sub || 'ক্লিক করুন অথবা ফাইল টেনে এনে ছাড়ুন') + '</div></label>';
+}
+function wireDZ(root, onFile, accept) {
+  const lab = root.querySelector('.dropzone') || root.querySelector('label');
+  const inp = lab && lab.querySelector('input[type=file]');
+  if (!lab || !inp) return;
+  if (accept) inp.accept = accept;
+  inp.addEventListener('change', () => { if (inp.files[0]) onFile(inp.files[0]); inp.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); lab.classList.add('bg-emerald/15', 'border-emerald'); }));
+  ['dragleave', 'drop'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); lab.classList.remove('bg-emerald/15', 'border-emerald'); }));
+  lab.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) onFile(f); });
+}
+const loadErr = () => toast('ফাইল লোড করা যায়নি। সঠিক ফরম্যাট দিন।', 'err');
+const canvasBlob = (cv, type, q) => new Promise(r => cv.toBlob(r, type, q));
+function saveBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function saveCanvas(cv, fmt, name) {
+  const mime = fmt === 'png' ? 'image/png' : fmt === 'webp' ? 'image/webp' : 'image/jpeg';
+  const b = await canvasBlob(cv, mime, 0.94);
+  saveBlob(b, name + '.' + fmt);
+}
+function savePDF(a4canvas, name) {
+  if (!window.jspdf) { toast('jsPDF লোড হয়নি', 'err'); return; }
+  const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  pdf.addImage(a4canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+  pdf.save(name + '.pdf');
+}
+async function printCanvas(cv) {
+  const blob = await canvasBlob(cv, 'image/png');
+  const url = URL.createObjectURL(blob);
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  document.body.appendChild(f);
+  const d = f.contentWindow.document;
+  d.open();
+  d.write('<!doctype html><html><head><title>Print</title><style>@page{size:A4;margin:0}html,body{margin:0;padding:0}img{display:block;width:210mm;height:297mm}</style></head><body><img id="i" src="' + url + '"></body></html>');
+  d.close();
+  const img = d.getElementById('i');
+  const go = () => setTimeout(() => {
+    f.contentWindow.focus(); f.contentWindow.print();
+    setTimeout(() => { f.remove(); URL.revokeObjectURL(url); }, 60000);
+  }, 250);
+  if (img.complete) go(); else img.onload = go;
+}
+function renderA4(cv, dpi, items) {
+  const W = Math.round(210 / MM * dpi), H = Math.round(297 / MM * dpi);
+  cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  x.imageSmoothingQuality = 'high';
+  const k = dpi / MM;
+  items.forEach(it => x.drawImage(it.cv, Math.round(it.x * k), Math.round(it.y * k), Math.round(it.w * k), Math.round(it.h * k)));
+  return cv;
+}
+
+function homography(d, s) {
+  const A = [];
+  for (let i = 0; i < 4; i++) {
+    const x = d[i][0], y = d[i][1], u = s[i][0], v = s[i][1];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]);
+  }
+  for (let c = 0; c < 8; c++) {
+    let p = c;
+    for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    const tmp = A[c]; A[c] = A[p]; A[p] = tmp;
+    const pv = A[c][c];
+    if (Math.abs(pv) < 1e-12) return [1, 0, 0, 0, 1, 0, 0, 0];
+    for (let k = c; k < 9; k++) A[c][k] /= pv;
+    for (let r = 0; r < 8; r++) {
+      if (r === c) continue;
+      const f = A[r][c];
+      if (f) for (let k = c; k < 9; k++) A[r][k] -= f * A[c][k];
+    }
+  }
+  return A.map(r => r[8]);
+}
+function warpQuad(src, pts, W, H) {
+  const h = homography([[0, 0], [W, 0], [W, H], [0, H]], pts);
+  const sw = src.width, sh = src.height;
+  const sd = src.getContext('2d').getImageData(0, 0, sw, sh).data;
+  const out = document.createElement('canvas');
+  out.width = W; out.height = H;
+  const ox = out.getContext('2d');
+  const od = ox.createImageData(W, H), o = od.data;
+  const topLen = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
+  const ss = topLen / W > 1.5 ? 2 : 1, n = ss * ss;
+  const h0 = h[0], h1 = h[1], h2 = h[2], h3 = h[3], h4 = h[4], h5 = h[5], h6 = h[6], h7 = h[7];
+  const maxU = sw - 1.001, maxV = sh - 1.001;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      let r = 0, g = 0, b = 0;
+      for (let sy = 0; sy < ss; sy++) {
+        for (let sx = 0; sx < ss; sx++) {
+          const X = x + (sx + 0.5) / ss, Y = y + (sy + 0.5) / ss;
+          const den = h6 * X + h7 * Y + 1;
+          let u = (h0 * X + h1 * Y + h2) / den - 0.5, v = (h3 * X + h4 * Y + h5) / den - 0.5;
+          if (u < 0) u = 0; else if (u > maxU) u = maxU;
+          if (v < 0) v = 0; else if (v > maxV) v = maxV;
+          const x0 = u | 0, y0 = v | 0, fx = u - x0, fy = v - y0;
+          const i00 = (y0 * sw + x0) * 4, i10 = i00 + 4, i01 = i00 + sw * 4, i11 = i01 + 4;
+          const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+          r += sd[i00] * w00 + sd[i10] * w10 + sd[i01] * w01 + sd[i11] * w11;
+          g += sd[i00 + 1] * w00 + sd[i10 + 1] * w10 + sd[i01 + 1] * w01 + sd[i11 + 1] * w11;
+          b += sd[i00 + 2] * w00 + sd[i10 + 2] * w10 + sd[i01 + 2] * w01 + sd[i11 + 2] * w11;
+        }
+      }
+      const oi = (y * W + x) * 4;
+      o[oi] = r / n; o[oi + 1] = g / n; o[oi + 2] = b / n; o[oi + 3] = 255;
+    }
+  }
+  ox.putImageData(od, 0, 0);
+  return out;
+}
+function sharpen(cv, a) {
+  if (a <= 0.01) return;
+  const x = cv.getContext('2d'), w = cv.width, h = cv.height;
+  const im = x.getImageData(0, 0, w, h), s = im.data, o = new Uint8ClampedArray(s.length), w4 = w * 4;
+  for (let y = 0; y < h; y++) {
+    for (let xx = 0; xx < w; xx++) {
+      const i = y * w4 + xx * 4;
+      if (y === 0 || xx === 0 || y === h - 1 || xx === w - 1) { o[i] = s[i]; o[i + 1] = s[i + 1]; o[i + 2] = s[i + 2]; o[i + 3] = 255; continue; }
+      for (let c = 0; c < 3; c++) {
+        const j = i + c;
+        o[j] = s[j] * (1 + 4 * a) - a * (s[j - 4] + s[j + 4] + s[j - w4] + s[j + w4]);
+      }
+      o[i + 3] = 255;
+    }
+  }
+  im.data.set(o);
+  x.putImageData(im, 0, 0);
+}
+function levelsAndCurves(src, opts) {
+  const cv = cloneCanvas(src), x = cv.getContext('2d'), w = cv.width, h = cv.height;
+  const d = x.getImageData(0, 0, w, h), p = d.data;
+  const black = opts.black | 0, white = opts.white != null ? opts.white : 255;
+  const gamma = opts.gamma != null ? opts.gamma : 1;
+  const bright = opts.b != null ? opts.b : 1;
+  const contrast = opts.c != null ? opts.c : 1;
+  const sat = opts.s != null ? opts.s : 1;
+  const range = Math.max(1, white - black);
+  const lut = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++) {
+    let v = (i - black) / range;
+    v = v < 0 ? 0 : v > 1 ? 1 : v;
+    v = Math.pow(v, 1 / gamma);
+    v = (v * 255 * bright - 128) * contrast + 128;
+    lut[i] = v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+  }
+  const cl = v => v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+  for (let i = 0; i < p.length; i += 4) {
+    let r = p[i], g = p[i + 1], b = p[i + 2];
+    if (sat !== 1) {
+      const l = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = l + (r - l) * sat; g = l + (g - l) * sat; b = l + (b - l) * sat;
+    }
+    p[i] = lut[cl(r)]; p[i + 1] = lut[cl(g)]; p[i + 2] = lut[cl(b)];
+  }
+  x.putImageData(d, 0, 0);
+  if (opts.sharp) sharpen(cv, opts.sharp);
+  return cv;
+}
+function magicScan(src, level, bw) {
+  const cv = cloneCanvas(src), w = cv.width, h = cv.height, ctx = cv.getContext('2d');
+  const sw = Math.max(8, Math.round(w / 14)), sh = Math.max(8, Math.round(h / 14));
+  const sm = document.createElement('canvas'); sm.width = sw; sm.height = sh;
+  const sx = sm.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(cv, 0, 0, sw, sh);
+  const bg = document.createElement('canvas'); bg.width = w; bg.height = h;
+  const bx = bg.getContext('2d'); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high'; bx.drawImage(sm, 0, 0, w, h);
+  const d = ctx.getImageData(0, 0, w, h), p = d.data, B = bx.getImageData(0, 0, w, h).data;
+  const L = Math.min(5, Math.max(1, level)) - 1;
+  const k = [0.18, 0.3, 0.42, 0.54, 0.66][L];
+  const white = [250, 244, 238, 232, 226][L];
+  const contrast = bw ? [1.25, 1.4, 1.55, 1.7, 1.9][L] : [1.05, 1.1, 1.16, 1.22, 1.3][L];
+  const sat = [1.05, 1.12, 1.2, 1.28, 1.36][L];
+  const wk = 255 / white;
+  for (let i = 0; i < p.length; i += 4) {
+    let v0 = p[i], v1 = p[i + 1], v2 = p[i + 2];
+    const b0 = Math.max(70, B[i]), b1 = Math.max(70, B[i + 1]), b2 = Math.max(70, B[i + 2]);
+    v0 *= 1 + k * (255 / b0 - 1); v1 *= 1 + k * (255 / b1 - 1); v2 *= 1 + k * (255 / b2 - 1);
+    v0 *= wk; v1 *= wk; v2 *= wk;
+    if (bw) {
+      const g = 0.299 * v0 + 0.587 * v1 + 0.114 * v2;
+      v0 = v1 = v2 = g;
+    } else {
+      const g = 0.299 * v0 + 0.587 * v1 + 0.114 * v2;
+      v0 = g + (v0 - g) * sat; v1 = g + (v1 - g) * sat; v2 = g + (v2 - g) * sat;
+    }
+    v0 = (v0 - 128) * contrast + 128; v1 = (v1 - 128) * contrast + 128; v2 = (v2 - 128) * contrast + 128;
+    p[i] = v0; p[i + 1] = v1; p[i + 2] = v2; p[i + 3] = 255;
+  }
+  ctx.putImageData(d, 0, 0);
+  sharpen(cv, (bw ? 0.15 : 0.12) * (L + 1));
+  return cv;
+}
+
+class QuadCropper {
+  constructor(canvas, onChange) {
+    this.cv = canvas; this.ctx = canvas.getContext('2d');
+    this.onChange = onChange || function () {};
+    this.src = null; this.pts = []; this.drag = -1; this.s = 1;
+    this.mag = document.createElement('canvas');
+    this.mag.width = 100; this.mag.height = 100;
+    canvas.style.cursor = 'crosshair';
+    const start = (e, touch) => {
+      if (!this.src) return;
+      const p = this.pos(e), r = this.cv.getBoundingClientRect();
+      const k = (this.cv.width / (r.width || this.cv.width)) / this.s;
+      const rad = (touch ? 36 : 22) * k;
+      let best = -1, bd = 1e12;
+      this.pts.forEach((q, i) => { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]); if (dd < bd) { bd = dd; best = i; } });
+      if (bd <= rad) { this.drag = best; e.preventDefault(); }
+    };
+    const move = e => {
+      if (this.drag < 0) return;
+      e.preventDefault();
+      const p = this.pos(e);
+      p[0] = Math.min(this.src.width, Math.max(0, p[0]));
+      p[1] = Math.min(this.src.height, Math.max(0, p[1]));
+      this.pts[this.drag] = p;
+      this.draw(true);
+    };
+    const end = () => { if (this.drag >= 0) { this.drag = -1; this.draw(); this.onChange(); } };
+    canvas.addEventListener('mousedown', e => start(e, false));
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', e => start(e, true), { passive: false });
+    canvas.addEventListener('touchmove', move, { passive: false });
+    canvas.addEventListener('touchend', end);
+    canvas.addEventListener('touchcancel', end);
+  }
+  pos(e) {
+    const r = this.cv.getBoundingClientRect();
+    const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+    return [(t.clientX - r.left) * (this.cv.width / r.width) / this.s, (t.clientY - r.top) * (this.cv.height / r.height) / this.s];
+  }
+  setSource(c, ratio) {
+    this.src = c;
+    this.s = Math.min(1, 1100 / Math.max(c.width, c.height));
+    this.cv.width = Math.round(c.width * this.s);
+    this.cv.height = Math.round(c.height * this.s);
+    this.resetPoints(ratio);
+  }
+  resetPoints(ratio) {
+    if (!this.src) return;
+    const w = this.src.width, h = this.src.height;
+    let rw = w * 0.88, rh = h * 0.88;
+    if (ratio) { if (rw / rh > ratio) rw = rh * ratio; else rh = rw / ratio; }
+    const x0 = (w - rw) / 2, y0 = (h - rh) / 2;
+    this.pts = [[x0, y0], [x0 + rw, y0], [x0 + rw, y0 + rh], [x0, y0 + rh]];
+    this.draw();
+  }
+  autoDetect() {
+    if (!this.src) return false;
+    const w = this.src.width, h = this.src.height, sc = 220 / Math.max(w, h);
+    const sw = Math.max(8, Math.round(w * sc)), sh = Math.max(8, Math.round(h * sc));
+    const t = document.createElement('canvas'); t.width = sw; t.height = sh;
+    const x = t.getContext('2d'); x.drawImage(this.src, 0, 0, sw, sh);
+    const d = x.getImageData(0, 0, sw, sh).data;
+    let br = 0, bg = 0, bb = 0, bn = 0;
+    const ring = 3;
+    for (let yy = 0; yy < sh; yy++) for (let xx = 0; xx < sw; xx++) {
+      if (xx < ring || yy < ring || xx >= sw - ring || yy >= sh - ring) {
+        const i = (yy * sw + xx) * 4; br += d[i]; bg += d[i + 1]; bb += d[i + 2]; bn++;
+      }
+    }
+    br /= bn; bg /= bn; bb /= bn;
+    const rows = new Array(sh).fill(0), cols = new Array(sw).fill(0);
+    for (let yy = 0; yy < sh; yy++) for (let xx = 0; xx < sw; xx++) {
+      const i = (yy * sw + xx) * 4;
+      if (Math.abs(d[i] - br) + Math.abs(d[i + 1] - bg) + Math.abs(d[i + 2] - bb) > 70) { rows[yy]++; cols[xx]++; }
+    }
+    const first = (arr, th) => { for (let i = 0; i < arr.length; i++) if (arr[i] > th) return i; return 0; };
+    const last = (arr, th) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] > th) return i; return arr.length - 1; };
+    const thR = sw * 0.08, thC = sh * 0.08;
+    let y0 = first(rows, thR), y1 = last(rows, thR), x0 = first(cols, thC), x1 = last(cols, thC);
+    if (y1 - y0 < sh * 0.2 || x1 - x0 < sw * 0.2) return false;
+    const sx = this.src.width / sw, sy = this.src.height / sh;
+    this.pts = [[x0 * sx, y0 * sy], [x1 * sx, y0 * sy], [x1 * sx, y1 * sy], [x0 * sx, y1 * sy]];
+    this.draw();
+    return true;
+  }
+  draw(showMag) {
+    if (!this.src) return;
+    const ctx = this.ctx, s = this.s;
+    ctx.clearRect(0, 0, this.cv.width, this.cv.height);
+    ctx.drawImage(this.src, 0, 0, this.cv.width, this.cv.height);
+    const pts = this.pts.map(p => [p[0] * s, p[1] * s]);
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < 4; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(5, 150, 105, 0.10)';
+    ctx.fill();
+    ctx.strokeStyle = '#059669';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    pts.forEach((p) => {
+      const x = p[0], y = p[1], r = 8;
+      ctx.beginPath();
+      ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath();
+      ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+      const ir = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y - ir); ctx.lineTo(x + ir, y); ctx.lineTo(x, y + ir); ctx.lineTo(x - ir, y); ctx.closePath();
+      ctx.fillStyle = '#059669'; ctx.fill();
+    });
+    if (showMag && this.drag >= 0) {
+      const mp = this.pts[this.drag];
+      const mctx = this.mag.getContext('2d');
+      const zoom = 3, size = 100;
+      mctx.clearRect(0, 0, size, size);
+      mctx.drawImage(this.src, mp[0] - size / (2 * zoom), mp[1] - size / (2 * zoom), size / zoom, size / zoom, 0, 0, size, size);
+      mctx.strokeStyle = '#059669'; mctx.lineWidth = 2;
+      mctx.beginPath(); mctx.moveTo(size / 2, 0); mctx.lineTo(size / 2, size); mctx.moveTo(0, size / 2); mctx.lineTo(size, size / 2); mctx.stroke();
+      const dx = pts[this.drag][0] + 20, dy = pts[this.drag][1] - 110;
+      ctx.drawImage(this.mag, Math.min(this.cv.width - 110, Math.max(0, dx)), Math.min(this.cv.height - 110, Math.max(0, dy)));
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+      ctx.strokeRect(Math.min(this.cv.width - 110, Math.max(0, dx)), Math.min(this.cv.height - 110, Math.max(0, dy)), 100, 100);
+    }
+  }
+}
+
+/* TOOL 1: Bangla Sign */
+const SIGN_STYLES = [
+  { font: 'Galada', weight: 400, skew: -14, spacing: 2, flourish: 'underline' },
+  { font: 'Atma', weight: 500, skew: -10, spacing: 1, flourish: 'double' },
+  { font: 'Tiro Bangla', weight: 400, skew: -18, spacing: 3, flourish: 'wave' },
+  { font: 'Noto Serif Bengali', weight: 600, skew: -12, spacing: 0, flourish: 'longtail' },
+  { font: 'Baloo Da 2', weight: 600, skew: -8, spacing: 1, flourish: 'loop' },
+  { font: 'Anek Bangla', weight: 500, skew: -16, spacing: 2, flourish: 'dot' },
+  { font: 'Mina', weight: 700, skew: -11, spacing: 0, flourish: 'underline' },
+  { font: 'Noto Sans Bengali', weight: 700, skew: -20, spacing: 1, flourish: 'double' },
+  { font: 'Hind Siliguri', weight: 600, skew: -9, spacing: 2, flourish: 'wave' },
+  { font: 'Galada', weight: 400, skew: -22, spacing: 4, flourish: 'longtail' },
+  { font: 'Atma', weight: 600, skew: -13, spacing: 0, flourish: 'loop' },
+  { font: 'Tiro Bangla', weight: 400, skew: -15, spacing: 3, flourish: 'dot' },
+  { font: 'Noto Serif Bengali', weight: 700, skew: -10, spacing: 1, flourish: 'underline' },
+  { font: 'Baloo Da 2', weight: 700, skew: -17, spacing: 2, flourish: 'double' },
+  { font: 'Anek Bangla', weight: 600, skew: -8, spacing: 0, flourish: 'wave' },
+  { font: 'Mina', weight: 400, skew: -19, spacing: 3, flourish: 'longtail' },
+  { font: 'Noto Sans Bengali', weight: 500, skew: -12, spacing: 1, flourish: 'loop' },
+  { font: 'Hind Siliguri', weight: 800, skew: -14, spacing: 2, flourish: 'dot' },
+  { font: 'Galada', weight: 400, skew: -24, spacing: 0, flourish: 'underline' },
+  { font: 'Atma', weight: 400, skew: -11, spacing: 4, flourish: 'double' },
+  { font: 'Tiro Bangla', weight: 400, skew: -16, spacing: 1, flourish: 'wave' },
+  { font: 'Noto Serif Bengali', weight: 500, skew: -9, spacing: 2, flourish: 'longtail' },
+  { font: 'Baloo Da 2', weight: 500, skew: -21, spacing: 0, flourish: 'loop' },
+  { font: 'Anek Bangla', weight: 700, skew: -13, spacing: 3, flourish: 'dot' }
+];
+
+function initBanglaSign() {
+  let selected = 0, ink = '#000000';
+  const gallery = $('#bs-gallery');
+  const preview = $('#bs-preview');
+
+  function drawFlourish(ctx, x, y, w, type, color) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (type === 'underline') {
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.quadraticCurveTo(x + w * 0.5, y + 14, x + w, y + 4); ctx.stroke();
+    } else if (type === 'double') {
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.lineTo(x + w, y + 4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 4, y + 10); ctx.lineTo(x + w - 4, y + 10); ctx.stroke();
+    } else if (type === 'wave') {
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, y + 8);
+      for (let i = 0; i <= 8; i++) ctx.quadraticCurveTo(x + (i + 0.5) * w / 8, y + 8 + (i % 2 ? 8 : -8), x + (i + 1) * w / 8, y + 8);
+      ctx.stroke();
+    } else if (type === 'longtail') {
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(x + w * 0.7, y); ctx.quadraticCurveTo(x + w * 1.15, y + 30, x + w * 0.95, y + 55); ctx.stroke();
+    } else if (type === 'loop') {
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(x + w * 0.15, y + 18, 18, 12, -0.3, 0, Math.PI * 2); ctx.stroke();
+    } else if (type === 'dot') {
+      ctx.beginPath(); ctx.arc(x + w + 8, y - 4, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x + w, y + 6); ctx.stroke();
+    }
+  }
+
+  function renderSign(name, styleIdx, size, skewDeg, pad, color, transparent) {
+    const st = SIGN_STYLES[styleIdx];
+    const skew = (skewDeg != null ? skewDeg : st.skew) * Math.PI / 180;
+    const fontSize = size || 64;
+    const padding = pad != null ? pad : 40;
+    const tmp = document.createElement('canvas');
+    const tctx = tmp.getContext('2d');
+    tctx.font = st.weight + ' ' + fontSize + 'px "' + st.font + '", "Hind Siliguri", sans-serif';
+    const metrics = tctx.measureText(name);
+    const tw = metrics.width + st.spacing * name.length;
+    const th = fontSize * 1.6;
+    const extra = st.flourish === 'longtail' ? 70 : st.flourish === 'loop' ? 40 : 30;
+    const W = Math.ceil(tw + padding * 2 + Math.abs(Math.tan(skew) * th) + 20);
+    const H = Math.ceil(th + padding * 2 + extra);
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    if (!transparent) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); }
+    ctx.save();
+    ctx.translate(padding + Math.abs(Math.tan(skew) * th) * 0.5, padding + fontSize);
+    ctx.transform(1, 0, Math.tan(skew), 1, 0, 0);
+    ctx.font = st.weight + ' ' + fontSize + 'px "' + st.font + '", "Hind Siliguri", sans-serif';
+    ctx.fillStyle = color;
+    ctx.letterSpacing = st.spacing + 'px';
+    ctx.fillText(name, 0, 0);
+    drawFlourish(ctx, 0, 8, tw, st.flourish, color);
+    ctx.restore();
+    return cv;
+  }
+
+  function updateGallery() {
+    const name = $('#bs-name').value || 'নমুনা';
+    gallery.innerHTML = '';
+    SIGN_STYLES.forEach((st, i) => {
+      const card = document.createElement('div');
+      card.className = 'sign-card' + (i === selected ? ' selected' : '');
+      const c = renderSign(name, i, 36, st.skew, 16, ink, true);
+      const img = document.createElement('img');
+      img.src = c.toDataURL(); img.className = 'w-full h-auto'; img.alt = 'style ' + (i + 1);
+      card.appendChild(img);
+      const lab = document.createElement('div');
+      lab.className = 'text-xs text-center mt-1 text-slate-500'; lab.textContent = 'স্টাইল ' + (i + 1);
+      card.appendChild(lab);
+      card.onclick = () => { selected = i; updateGallery(); updatePreview(); };
+      gallery.appendChild(card);
+    });
+  }
+
+  function updatePreview() {
+    const name = $('#bs-name').value || 'নমুনা';
+    const size = +$('#bs-size').value;
+    const skew = +$('#bs-skew').value;
+    const pad = +$('#bs-pad').value;
+    const c = renderSign(name, selected, size, skew, pad, ink, true);
+    preview.width = c.width; preview.height = c.height;
+    preview.getContext('2d').drawImage(c, 0, 0);
+  }
+
+  $('#bs-name').addEventListener('input', debounce(() => { updateGallery(); updatePreview(); }, 180));
+  $('#bs-size').oninput = () => { $('#bs-size-v').textContent = $('#bs-size').value; updatePreview(); };
+  $('#bs-skew').oninput = () => { $('#bs-skew-v').textContent = $('#bs-skew').value; updatePreview(); };
+  $('#bs-pad').oninput = () => { $('#bs-pad-v').textContent = $('#bs-pad').value; updatePreview(); };
+  $$('[data-ink]').forEach(b => b.onclick = () => {
+    ink = b.dataset.ink;
+    $$('[data-ink]').forEach(x => x.classList.remove('ring-2', 'ring-emerald'));
+    b.classList.add('ring-2', 'ring-emerald');
+    updateGallery(); updatePreview();
+  });
+  $('#bs-custom-ink').oninput = () => {
+    ink = $('#bs-custom-ink').value;
+    $$('[data-ink]').forEach(x => x.classList.remove('ring-2', 'ring-emerald'));
+    updateGallery(); updatePreview();
+  };
+  $('#bs-png').onclick = () => {
+    const c = renderSign($('#bs-name').value || 'নমুনা', selected, +$('#bs-size').value, +$('#bs-skew').value, +$('#bs-pad').value, ink, true);
+    saveCanvas(c, 'png', 'Bangla-Signature');
+  };
+  $('#bs-jpg').onclick = () => {
+    const c = renderSign($('#bs-name').value || 'নমুনা', selected, +$('#bs-size').value, +$('#bs-skew').value, +$('#bs-pad').value, ink, false);
+    saveCanvas(c, 'jpg', 'Bangla-Signature');
+  };
+  $('#bs-print').onclick = () => {
+    const c = renderSign($('#bs-name').value || 'নমুনা', selected, +$('#bs-size').value, +$('#bs-skew').value, +$('#bs-pad').value, ink, false);
+    printCanvas(c);
+  };
+  updateGallery(); updatePreview();
+}
+
+/* TOOL 2: Signature BG Remover */
+function removeBG(src, threshold, adaptive, smooth, boost, inkColor) {
+  const w = src.width, h = src.height;
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d');
+  ctx.drawImage(src, 0, 0);
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const gray = new Float32Array(w * h);
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+    gray[j] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  }
+  const win = Math.max(3, Math.round(adaptive / 5) * 2 + 1);
+  const half = (win / 2) | 0;
+  const mask = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let sum = 0, n = 0;
+      for (let dy = -half; dy <= half; dy++) {
+        for (let dx = -half; dx <= half; dx++) {
+          const yy = y + dy, xx = x + dx;
+          if (yy >= 0 && yy < h && xx >= 0 && xx < w) { sum += gray[yy * w + xx]; n++; }
+        }
+      }
+      const local = sum / n;
+      const th = threshold * 0.55 + local * 0.45;
+      mask[y * w + x] = gray[y * w + x] < th ? 1 : 0;
+    }
+  }
+  const visited = new Uint8Array(w * h);
+  const stack = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    if (x < 0 || y < 0 || x >= w || y >= h) continue;
+    const i = y * w + x;
+    if (visited[i] || mask[i]) continue;
+    visited[i] = 1;
+    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  const out = ctx.createImageData(w, h);
+  const o = out.data;
+  const b = boost / 100;
+  let ir = 0, ig = 0, ib = 0;
+  if (inkColor && inkColor !== 'orig') {
+    const c = inkColor.replace('#', '');
+    ir = parseInt(c.slice(0, 2), 16); ig = parseInt(c.slice(2, 4), 16); ib = parseInt(c.slice(4, 6), 16);
+  }
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x, pi = i * 4;
+      if (visited[i]) {
+        o[pi] = o[pi + 1] = o[pi + 2] = 0; o[pi + 3] = 0;
+        continue;
+      }
+      let alpha = 255;
+      if (smooth > 0) {
+        let edge = 0, cnt = 0;
+        for (let dy = -smooth; dy <= smooth; dy++) {
+          for (let dx = -smooth; dx <= smooth; dx++) {
+            const yy = y + dy, xx = x + dx;
+            if (yy >= 0 && yy < h && xx >= 0 && xx < w) {
+              if (visited[yy * w + xx]) edge++;
+              cnt++;
+            }
+          }
+        }
+        alpha = Math.max(0, 255 - Math.round(255 * edge / cnt));
+      }
+      let r = d[pi], g = d[pi + 1], bl = d[pi + 2];
+      if (inkColor && inkColor !== 'orig') {
+        const lum = 1 - gray[i] / 255;
+        r = ir; g = ig; bl = ib;
+        alpha = Math.min(255, Math.round(alpha * lum * b * 1.2));
+      } else {
+        r = Math.min(255, r * b); g = Math.min(255, g * b); bl = Math.min(255, bl * b);
+      }
+      o[pi] = r; o[pi + 1] = g; o[pi + 2] = bl; o[pi + 3] = alpha;
+    }
+  }
+  ctx.putImageData(out, 0, 0);
+  return cv;
+}
+
+function initSigBG() {
+  let src = null, result = null, history = [], erasing = false, cropMode = false;
+  let inkMode = 'orig', zoom = 1;
+  const drop = $('#sbr-drop'), ed = $('#sbr-ed'), prev = $('#sbr-prev');
+  drop.innerHTML = dzHTML('স্বাক্ষরের ছবি আপলোড করুন', 'সাদা/হালকা কাগজে করা স্বাক্ষর');
+  const cropper = new QuadCropper($('#sbr-cv'), () => {});
+
+  function pushHistory() {
+    if (result) history.push(cloneCanvas(result));
+    if (history.length > 15) history.shift();
+  }
+  function showResult() {
+    if (!result) return;
+    prev.width = result.width; prev.height = result.height;
+    prev.getContext('2d').drawImage(result, 0, 0);
+    prev.classList.remove('hidden'); $('#sbr-prev-empty').classList.add('hidden');
+  }
+  function applyRemove() {
+    if (!src) return;
+    const th = +$('#sbr-th').value, sh = +$('#sbr-sh').value, sm = +$('#sbr-sm').value, boost = +$('#sbr-boost').value;
+    pushHistory();
+    result = removeBG(src, th, sh, sm, boost, inkMode === 'orig' ? 'orig' : inkMode);
+    showResult();
+    toast('ব্যাকগ্রাউন্ড রিমুভ হয়েছে');
+  }
+
+  wireDZ(drop, f => {
+    fileToCanvas(f).then(c => {
+      src = c; result = null; history = [];
+      drop.classList.add('hidden'); ed.classList.remove('hidden');
+      cropper.setSource(c, null);
+    }).catch(loadErr);
+  }, 'image/*');
+
+  $('#sbr-auto').onclick = applyRemove;
+  $('#sbr-th').oninput = () => { $('#sbr-th-v').textContent = $('#sbr-th').value; };
+  $('#sbr-sh').oninput = () => { $('#sbr-sh-v').textContent = $('#sbr-sh').value; };
+  $('#sbr-sm').oninput = () => { $('#sbr-sm-v').textContent = $('#sbr-sm').value; };
+  $('#sbr-boost').oninput = () => { $('#sbr-boost-v').textContent = $('#sbr-boost').value; };
+  $$('[data-sbr-ink]').forEach(b => b.onclick = () => {
+    inkMode = b.dataset.sbrInk;
+    if (src && result) applyRemove();
+  });
+  $('#sbr-custom-ink').oninput = () => {
+    inkMode = $('#sbr-custom-ink').value;
+    if (src && result) applyRemove();
+  };
+  $('#sbr-crop').onclick = () => {
+    if (!src) return;
+    cropMode = true;
+    $('#sbr-apply-crop').classList.remove('hidden');
+    $('#sbr-cancel-crop').classList.remove('hidden');
+    toast('কোণা টেনে Crop এলাকা নির্বাচন করুন');
+  };
+  $('#sbr-apply-crop').onclick = () => {
+    if (!src || !cropMode) return;
+    const pts = cropper.pts;
+    const w = Math.max(20, Math.round(Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1])));
+    const h = Math.max(20, Math.round(Math.hypot(pts[3][0] - pts[0][0], pts[3][1] - pts[0][1])));
+    src = warpQuad(src, pts, w, h);
+    cropper.setSource(src, null);
+    cropMode = false;
+    $('#sbr-apply-crop').classList.add('hidden');
+    $('#sbr-cancel-crop').classList.add('hidden');
+    result = null;
+    toast('ক্রপ হয়েছে');
+  };
+  $('#sbr-cancel-crop').onclick = () => {
+    cropMode = false;
+    $('#sbr-apply-crop').classList.add('hidden');
+    $('#sbr-cancel-crop').classList.add('hidden');
+    if (src) cropper.setSource(src, null);
+  };
+  $('#sbr-eraser').onclick = () => {
+    erasing = !erasing;
+    $('#sbr-eraser').classList.toggle('btn-primary', erasing);
+    $('#sbr-eraser').classList.toggle('btn-ghost', !erasing);
+    toast(erasing ? 'ইরেজার চালু — ক্যানভাসে আঁকুন' : 'ইরেজার বন্ধ');
+  };
+  let erasingNow = false;
+  $('#sbr-cv').addEventListener('mousedown', e => {
+    if (!erasing || !result) return;
+    erasingNow = true; pushHistory(); eraseAt(e);
+  });
+  window.addEventListener('mousemove', e => { if (erasingNow) eraseAt(e); });
+  window.addEventListener('mouseup', () => { erasingNow = false; showResult(); });
+  function eraseAt(e) {
+    const r = $('#sbr-cv').getBoundingClientRect();
+    const scaleX = result.width / r.width, scaleY = result.height / r.height;
+    const x = (e.clientX - r.left) * scaleX, y = (e.clientY - r.top) * scaleY;
+    const ctx = result.getContext('2d');
+    const bs = +$('#sbr-brush').value;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath(); ctx.arc(x, y, bs / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  $('#sbr-brush').oninput = () => { $('#sbr-brush-v').textContent = $('#sbr-brush').value; };
+  $('#sbr-undo').onclick = () => {
+    if (history.length) { result = history.pop(); showResult(); }
+    else toast('আর আনডু নেই', 'warn');
+  };
+  $('#sbr-zoom-in').onclick = () => { zoom = Math.min(3, zoom + 0.25); $('#sbr-zoom-v').textContent = Math.round(zoom * 100) + '%'; $('#sbr-cv').style.transform = 'scale(' + zoom + ')'; };
+  $('#sbr-zoom-out').onclick = () => { zoom = Math.max(0.5, zoom - 0.25); $('#sbr-zoom-v').textContent = Math.round(zoom * 100) + '%'; $('#sbr-cv').style.transform = 'scale(' + zoom + ')'; };
+  $('#sbr-del').onclick = () => {
+    src = result = null; history = [];
+    ed.classList.add('hidden'); drop.classList.remove('hidden');
+    prev.classList.add('hidden'); $('#sbr-prev-empty').classList.remove('hidden');
+  };
+  $('#sbr-png').onclick = () => { if (!result) { toast('আগে Auto Remove করুন', 'warn'); return; } saveCanvas(result, 'png', 'Signature-Transparent'); };
+  $('#sbr-print').onclick = () => { if (!result) { toast('আগে Auto Remove করুন', 'warn'); return; } printCanvas(result); };
+}
+
+/* TOOL 3: Advance Crop */
+function initAdvanceCrop() {
+  const PRESETS = {
+    free: { ratio: null, mmW: null, mmH: null },
+    passport: { ratio: 1.5 / 1.9, mmW: 1.5 * MM, mmH: 1.9 * MM },
+    stamp: { ratio: 22 / 27, mmW: 22, mmH: 27 },
+    joint: { ratio: 1.9 / 1.5, mmW: 1.9 * MM, mmH: 1.5 * MM },
+    nid: { ratio: 3.37 / 2.12, mmW: 3.37 * MM, mmH: 2.12 * MM },
+    a4: { ratio: 210 / 297, mmW: 210, mmH: 297 },
+    legal: { ratio: 215 / 345, mmW: 215, mmH: 345 },
+    '4r': { ratio: 4 / 6, mmW: 4 * MM, mmH: 6 * MM },
+    square: { ratio: 1, mmW: 100, mmH: 100 }
+  };
+  let src = null, raw = null, fin = null, preset = 'free';
+  const drop = $('#ac-drop'), ed = $('#ac-ed'), prev = $('#ac-prev');
+  drop.innerHTML = dzHTML('যেকোনো ছবি আপলোড করুন (JPG/PNG/WEBP)');
+
+  function getAdj() {
+    return { b: +$('#ac-br').value / 100, c: +$('#ac-ct').value / 100, sharp: +$('#ac-sh').value / 100 };
+  }
+  function refresh() {
+    if (!raw) return;
+    const o = getAdj();
+    fin = levelsAndCurves(raw, { black: 0, white: 255, gamma: 1, b: o.b, c: o.c, s: 1, sharp: o.sharp });
+    prev.width = fin.width; prev.height = fin.height;
+    prev.getContext('2d').drawImage(fin, 0, 0);
+    prev.classList.remove('hidden'); $('#ac-prev-empty').classList.add('hidden');
+  }
+  function doCrop() {
+    if (!src) return;
+    const P = PRESETS[preset], pts = cropper.pts;
+    let W, H;
+    if (P.ratio && P.mmW) {
+      const dpi = 300;
+      W = Math.round(P.mmW / MM * dpi); H = Math.round(P.mmH / MM * dpi);
+    } else {
+      const wq = Math.max(Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), Math.hypot(pts[2][0] - pts[3][0], pts[2][1] - pts[3][1]));
+      const hq = Math.max(Math.hypot(pts[3][0] - pts[0][0], pts[3][1] - pts[0][1]), Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]));
+      const s = Math.min(1, 2600 / Math.max(wq, hq));
+      W = Math.max(50, Math.round(wq * s)); H = Math.max(50, Math.round(hq * s));
+    }
+    raw = warpQuad(src, pts, W, H);
+    refresh();
+  }
+  const cropper = new QuadCropper($('#ac-cv'), doCrop);
+  wireDZ(drop, f => {
+    fileToCanvas(f).then(c => {
+      src = c; drop.classList.add('hidden'); ed.classList.remove('hidden');
+      cropper.setSource(c, PRESETS[preset].ratio); doCrop();
+    }).catch(loadErr);
+  }, 'image/*');
+  $$('input[name=ac-preset]').forEach(r => r.onchange = () => {
+    preset = r.value;
+    if (src) { cropper.resetPoints(PRESETS[preset].ratio); doCrop(); }
+  });
+  $('#ac-crop').onclick = () => { doCrop(); toast('ক্রপ ও সোজা করা হয়েছে'); };
+  $('#ac-auto').onclick = () => { if (cropper.autoDetect()) doCrop(); else toast('বর্ডার অটো খুঁজে পাওয়া যায়নি', 'warn'); };
+  $('#ac-rot').onclick = () => { if (!src) return; src = rotate90(src); cropper.setSource(src, PRESETS[preset].ratio); doCrop(); };
+  $('#ac-flip').onclick = () => { if (!src) return; src = flipH(src); cropper.setSource(src, PRESETS[preset].ratio); doCrop(); };
+  $('#ac-reset').onclick = () => { cropper.resetPoints(PRESETS[preset].ratio); doCrop(); };
+  $('#ac-del').onclick = () => {
+    src = raw = fin = null; ed.classList.add('hidden'); drop.classList.remove('hidden');
+    prev.classList.add('hidden'); $('#ac-prev-empty').classList.remove('hidden');
+  };
+  const dRef = debounce(refresh, 80);
+  $('#ac-br').oninput = () => { $('#ac-br-v').textContent = $('#ac-br').value; dRef(); };
+  $('#ac-ct').oninput = () => { $('#ac-ct-v').textContent = $('#ac-ct').value; dRef(); };
+  $('#ac-sh').oninput = () => { $('#ac-sh-v').textContent = $('#ac-sh').value; dRef(); };
+  const need = () => { if (!fin) { toast('আগে ছবি আপলোড ও ক্রপ করুন', 'warn'); return false; } return true; };
+  $('#ac-png').onclick = () => { if (need()) saveCanvas(fin, 'png', 'Cropped'); };
+  $('#ac-jpg').onclick = () => { if (need()) saveCanvas(fin, 'jpg', 'Cropped'); };
+  $('#ac-pdf').onclick = () => {
+    if (!need()) return;
+    const P = PRESETS[preset];
+    if (P.mmW && P.mmH) {
+      const c = document.createElement('canvas');
+      const dpi = 300;
+      const W = Math.round(210 / MM * dpi), H = Math.round(297 / MM * dpi);
+      c.width = W; c.height = H;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+      const pw = P.mmW / MM * dpi, ph = P.mmH / MM * dpi;
+      x.drawImage(fin, (W - pw) / 2, (H - ph) / 2, pw, ph);
+      savePDF(c, 'Cropped-A4');
+    } else {
+      const c = document.createElement('canvas');
+      renderA4(c, 300, [{ cv: fin, x: (210 - 180) / 2, y: 20, w: 180, h: 180 * fin.height / fin.width }]);
+      savePDF(c, 'Cropped-A4');
+    }
+  };
+  $('#ac-print').onclick = () => { if (need()) printCanvas(fin); };
+}
+
+/* TOOL 4: PDF to Image */
+function initPdfToImage() {
+  let pages = [];
+  const drop = $('#p2i-drop'), list = $('#p2i-pages');
+  drop.innerHTML = dzHTML('PDF ফাইল আপলোড করুন', 'শুধু .pdf');
+
+  wireDZ(drop, async f => {
+    if (!f.type.includes('pdf') && !f.name.toLowerCase().endsWith('.pdf')) { toast('শুধু PDF দিন', 'warn'); return; }
+    try {
+      const buf = await f.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      pages = [];
+      list.innerHTML = '<p class="text-sm text-slate-500 col-span-full">লোড হচ্ছে...</p>';
+      const scale = +$('#p2i-scale').value / 10;
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const vp = page.getViewport({ scale });
+        const cv = document.createElement('canvas');
+        cv.width = vp.width; cv.height = vp.height;
+        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+        pages.push(cv);
+      }
+      renderPages();
+      $('#p2i-zip').classList.remove('hidden');
+      $('#p2i-print').classList.remove('hidden');
+      $('#p2i-clear').classList.remove('hidden');
+      toast(pages.length + ' পৃষ্ঠা কনভার্ট হয়েছে');
+    } catch (e) { toast('PDF লোড ব্যর্থ', 'err'); console.error(e); }
+  }, 'application/pdf');
+
+  function renderPages() {
+    const fmt = $('#p2i-fmt').value;
+    list.innerHTML = '';
+    pages.forEach((cv, i) => {
+      const card = document.createElement('div');
+      card.className = 'glass-strong p-3 space-y-2';
+      const img = document.createElement('img');
+      img.src = cv.toDataURL(fmt === 'png' ? 'image/png' : fmt === 'webp' ? 'image/webp' : 'image/jpeg', 0.92);
+      img.className = 'w-full h-auto rounded border';
+      card.appendChild(img);
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary w-full text-xs';
+      btn.textContent = 'Download Page ' + (i + 1);
+      btn.onclick = () => saveCanvas(cv, fmt === 'jpeg' ? 'jpg' : fmt, 'page-' + (i + 1));
+      card.appendChild(btn);
+      list.appendChild(card);
+    });
+  }
+  $('#p2i-scale').oninput = () => { $('#p2i-scale-v').textContent = (+$('#p2i-scale').value / 10).toFixed(1); };
+  $('#p2i-convert').onclick = () => {
+    if (!pages.length) { toast('আগে PDF আপলোড করুন', 'warn'); return; }
+    renderPages();
+  };
+  $('#p2i-fmt').onchange = () => { if (pages.length) renderPages(); };
+  $('#p2i-zip').onclick = async () => {
+    if (!pages.length) return;
+    const zip = new JSZip();
+    const fmt = $('#p2i-fmt').value;
+    const ext = fmt === 'jpeg' ? 'jpg' : fmt;
+    for (let i = 0; i < pages.length; i++) {
+      const b = await canvasBlob(pages[i], fmt === 'png' ? 'image/png' : fmt === 'webp' ? 'image/webp' : 'image/jpeg', 0.92);
+      zip.file('page-' + (i + 1) + '.' + ext, b);
+    }
+    const blob = await zip.generateAsync({ type: 'blob' });
+    saveBlob(blob, 'PDF-Pages.zip');
+  };
+  $('#p2i-print').onclick = () => {
+    if (!pages.length) return;
+    const w = window.open('');
+    pages.forEach(cv => {
+      const img = new Image();
+      img.src = cv.toDataURL('image/png');
+      w.document.write('<img src="' + img.src + '" style="width:100%;page-break-after:always">');
+    });
+    w.document.close();
+    setTimeout(() => w.print(), 500);
+  };
+  $('#p2i-clear').onclick = () => {
+    pages = []; list.innerHTML = '';
+    $('#p2i-zip').classList.add('hidden');
+    $('#p2i-print').classList.add('hidden');
+    $('#p2i-clear').classList.add('hidden');
+  };
+}
+
+/* TOOL 5: Image to PDF */
+function initImageToPdf() {
+  let images = [];
+  const drop = $('#i2p-drop'), list = $('#i2p-list');
+  drop.innerHTML = dzHTML('একাধিক ছবি আপলোড করুন', 'JPG / PNG / WEBP — একাধিক সিলেক্ট করা যাবে');
+  const inp = drop.querySelector('input');
+  inp.multiple = true;
+  inp.accept = 'image/*';
+
+  function renderList() {
+    list.innerHTML = '';
+    images.forEach((cv, i) => {
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-3 glass p-2 rounded-xl';
+      const th = document.createElement('canvas');
+      th.width = 60; th.height = 60;
+      const s = Math.min(60 / cv.width, 60 / cv.height);
+      th.getContext('2d').drawImage(cv, 0, 0, cv.width * s, cv.height * s);
+      row.appendChild(th);
+      const info = document.createElement('div');
+      info.className = 'flex-1 text-sm font-semibold'; info.textContent = 'ছবি ' + (i + 1) + ' (' + cv.width + '×' + cv.height + ')';
+      row.appendChild(info);
+      const up = document.createElement('button'); up.className = 'btn btn-ghost text-xs'; up.textContent = '↑';
+      up.onclick = () => { if (i > 0) { const t = images[i]; images[i] = images[i - 1]; images[i - 1] = t; renderList(); } };
+      const down = document.createElement('button'); down.className = 'btn btn-ghost text-xs'; down.textContent = '↓';
+      down.onclick = () => { if (i < images.length - 1) { const t = images[i]; images[i] = images[i + 1]; images[i + 1] = t; renderList(); } };
+      const rot = document.createElement('button'); rot.className = 'btn btn-ghost text-xs'; rot.textContent = '90°';
+      rot.onclick = () => { images[i] = rotate90(images[i]); renderList(); };
+      const del = document.createElement('button'); del.className = 'btn btn-danger text-xs'; del.textContent = '×';
+      del.onclick = () => { images.splice(i, 1); renderList(); };
+      row.appendChild(up); row.appendChild(down); row.appendChild(rot); row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  inp.addEventListener('change', async () => {
+    for (const f of Array.from(inp.files || [])) {
+      try { images.push(await fileToCanvas(f)); } catch (_) {}
+    }
+    inp.value = '';
+    renderList();
+  });
+  drop.addEventListener('drop', async e => {
+    e.preventDefault();
+    for (const f of Array.from(e.dataTransfer.files || [])) {
+      if (f.type.startsWith('image/')) try { images.push(await fileToCanvas(f)); } catch (_) {}
+    }
+    renderList();
+  });
+
+  function buildPdf() {
+    if (!images.length) { toast('আগে ছবি যোগ করুন', 'warn'); return null; }
+    if (!window.jspdf) { toast('jsPDF লোড হয়নি', 'err'); return null; }
+    const size = $('#i2p-size').value;
+    const orient = $('#i2p-orient').value;
+    const qual = $('#i2p-qual').value;
+    const margin = +$('#i2p-margin').value;
+    const q = qual === 'high' ? 0.95 : qual === 'std' ? 0.85 : 0.7;
+    let pdf = null;
+    images.forEach((cv, idx) => {
+      let pageW = 210, pageH = 297, landscape = false;
+      if (size === 'fit') {
+        const ratio = cv.width / cv.height;
+        if (ratio > 1) { pageW = 297; pageH = 210; landscape = true; }
+        else { pageW = 210; pageH = 297; }
+      } else {
+        if (orient === 'landscape' || (orient === 'auto' && cv.width > cv.height)) {
+          pageW = 297; pageH = 210; landscape = true;
+        }
+      }
+      if (idx === 0) pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [pageW, pageH], orientation: landscape ? 'landscape' : 'portrait' });
+      else pdf.addPage([pageW, pageH], landscape ? 'landscape' : 'portrait');
+      const m = margin;
+      const maxW = pageW - m * 2, maxH = pageH - m * 2;
+      const imgRatio = cv.width / cv.height;
+      let dw = maxW, dh = dw / imgRatio;
+      if (dh > maxH) { dh = maxH; dw = dh * imgRatio; }
+      const dx = m + (maxW - dw) / 2, dy = m + (maxH - dh) / 2;
+      pdf.addImage(cv.toDataURL('image/jpeg', q), 'JPEG', dx, dy, dw, dh);
+    });
+    return pdf;
+  }
+  $('#i2p-save').onclick = () => {
+    const pdf = buildPdf();
+    if (pdf) pdf.save('Images-to-PDF.pdf');
+  };
+  $('#i2p-print').onclick = () => {
+    const pdf = buildPdf();
+    if (pdf) {
+      const blob = pdf.output('blob');
+      const url = URL.createObjectURL(blob);
+      const w = window.open(url);
+      setTimeout(() => { w.print(); }, 800);
+    }
+  };
+  $('#i2p-clear').onclick = () => { images = []; renderList(); };
+}
+
+/* TOOL 6: OCR */
+function initOCR() {
+  let currentCanvas = null;
+  const drop = $('#ocr-drop');
+  drop.innerHTML = dzHTML('ছবি বা PDF আপলোড করুন', 'JPG/PNG/WEBP অথবা PDF');
+
+  const key = localStorage.getItem('gemini_api_key') || '';
+  if (key) { $('#ocr-key').value = key; $('#ocr-key-status').textContent = 'কী সেভ আছে ✓'; $('#ocr-key-status').className = 'text-xs mt-1 text-emerald font-semibold'; }
+
+  $('#ocr-activate').onclick = () => {
+    const k = $('#ocr-key').value.trim();
+    if (!k) { toast('কী লিখুন', 'warn'); return; }
+    localStorage.setItem('gemini_api_key', k);
+    $('#ocr-key-status').textContent = 'কী অ্যাক্টিভ ✓'; $('#ocr-key-status').className = 'text-xs mt-1 text-emerald font-semibold';
+    toast('API Key সেভ হয়েছে');
+  };
+  $('#ocr-clear-key').onclick = () => {
+    localStorage.removeItem('gemini_api_key');
+    $('#ocr-key').value = '';
+    $('#ocr-key-status').textContent = 'কী মুছে ফেলা হয়েছে'; $('#ocr-key-status').className = 'text-xs mt-1 text-slate-500';
+  };
+
+  wireDZ(drop, async f => {
+    try {
+      if (f.type.includes('pdf') || f.name.toLowerCase().endsWith('.pdf')) {
+        const buf = await f.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        const page = await pdf.getPage(1);
+        const vp = page.getViewport({ scale: 2 });
+        const cv = document.createElement('canvas');
+        cv.width = vp.width; cv.height = vp.height;
+        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+        currentCanvas = cv;
+      } else {
+        currentCanvas = await fileToCanvas(f);
+      }
+      const p = $('#ocr-preview');
+      p.width = currentCanvas.width; p.height = currentCanvas.height;
+      p.getContext('2d').drawImage(currentCanvas, 0, 0);
+      $('#ocr-preview-wrap').classList.remove('hidden');
+      toast('ফাইল লোড হয়েছে');
+    } catch (e) { loadErr(); }
+  }, 'image/*,application/pdf');
+
+  $('#ocr-run').onclick = async () => {
+    const k = localStorage.getItem('gemini_api_key') || $('#ocr-key').value.trim();
+    if (!k) { toast('আগে Gemini API Key দিন', 'warn'); return; }
+    if (!currentCanvas) { toast('আগে ছবি/PDF আপলোড করুন', 'warn'); return; }
+    toast('লেখা বের করা হচ্ছে...');
+    try {
+      const dataUrl = currentCanvas.toDataURL('image/jpeg', 0.9);
+      const b64 = dataUrl.split(',')[1];
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(k), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: 'Extract all text from this image. Preserve original language (Bengali and/or English). Output only the extracted text, no commentary.' },
+              { inline_data: { mime_type: 'image/jpeg', data: b64 } }
+            ]
+          }]
+        })
+      });
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error(err || res.statusText);
+      }
+      const json = await res.json();
+      const text = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      $('#ocr-out').value = text;
+      toast('লেখা বের হয়েছে');
+    } catch (e) {
+      console.error(e);
+      toast('OCR ব্যর্থ — কী ও ইন্টারনেট চেক করুন', 'err');
+    }
+  };
+  $('#ocr-copy').onclick = async () => {
+    if (!$('#ocr-out').value.trim()) { toast('কিছু নেই', 'warn'); return; }
+    toast((await copyText($('#ocr-out').value)) ? 'কপি হয়েছে' : 'কপি ব্যর্থ');
+  };
+  $('#ocr-txt').onclick = () => {
+    const t = $('#ocr-out').value;
+    if (!t.trim()) { toast('কিছু নেই', 'warn'); return; }
+    saveBlob(new Blob([t], { type: 'text/plain;charset=utf-8' }), 'extracted-text.txt');
+  };
+  $('#ocr-print').onclick = () => {
+    const t = $('#ocr-out').value;
+    if (!t.trim()) return;
+    const w = window.open('');
+    w.document.write('<pre style="font-family:sans-serif;white-space:pre-wrap;padding:20px">' + t.replace(/</g, '&lt;') + '</pre>');
+    w.document.close();
+    w.print();
+  };
+  $('#ocr-clear').onclick = () => {
+    currentCanvas = null; $('#ocr-out').value = '';
+    $('#ocr-preview-wrap').classList.add('hidden');
+  };
+}
+
+/* TOOL 7: A4 Scan */
+function initA4Scan() {
+  let src = null, raw = null, fin = null;
+  const drop = $('#a4-drop'), ed = $('#a4-ed'), prev = $('#a4-prev');
+  drop.innerHTML = dzHTML('ডকুমেন্টের ছবি আপলোড করুন');
+
+  function refresh() {
+    if (!raw) return;
+    const mode = $('input[name=a4-mode]:checked').value;
+    const dark = +$('#a4-dark').value / 100;
+    const black = +$('#a4-black').value / 100;
+    let c = magicScan(raw, 3, mode === 'bw');
+    c = levelsAndCurves(c, { black: Math.round((1 - black) * 40), white: 255, gamma: 1, b: dark, c: 1.1, s: mode === 'bw' ? 0 : 1.05, sharp: 0.2 });
+    fin = c;
+    updatePreview();
+  }
+  function updatePreview() {
+    if (!fin) return;
+    const wIn = +$('#a4-w').value, hIn = +$('#a4-h').value;
+    const tm = +$('#a4-tm').value, lm = +$('#a4-lm').value;
+    const c = document.createElement('canvas');
+    renderA4(c, 100, [{ cv: fin, x: lm, y: tm, w: wIn * MM, h: hIn * MM }]);
+    prev.width = c.width; prev.height = c.height;
+    prev.getContext('2d').drawImage(c, 0, 0);
+    prev.classList.remove('hidden'); $('#a4-prev-empty').classList.add('hidden');
+  }
+  function doCrop() {
+    if (!src) return;
+    const pts = cropper.pts;
+    const wq = Math.max(Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), 50);
+    const hq = Math.max(Math.hypot(pts[3][0] - pts[0][0], pts[3][1] - pts[0][1]), 50);
+    const s = Math.min(1, 2400 / Math.max(wq, hq));
+    raw = warpQuad(src, pts, Math.round(wq * s), Math.round(hq * s));
+    refresh();
+  }
+  const cropper = new QuadCropper($('#a4-cv'), doCrop);
+  wireDZ(drop, f => {
+    fileToCanvas(f).then(c => {
+      src = c; drop.classList.add('hidden'); ed.classList.remove('hidden');
+      cropper.setSource(c, 210 / 297); doCrop();
+    }).catch(loadErr);
+  }, 'image/*');
+  $('#a4-crop').onclick = () => { doCrop(); toast('সোজা ও ক্রপ হয়েছে'); };
+  $('#a4-auto').onclick = () => { if (cropper.autoDetect()) doCrop(); else toast('অটো ডিটেক্ট ব্যর্থ', 'warn'); };
+  $('#a4-rot').onclick = () => { if (!src) return; src = rotate90(src); cropper.setSource(src, 210 / 297); doCrop(); };
+  $('#a4-reset').onclick = () => { cropper.resetPoints(210 / 297); doCrop(); };
+  $('#a4-del').onclick = () => {
+    src = raw = fin = null; ed.classList.add('hidden'); drop.classList.remove('hidden');
+    prev.classList.add('hidden'); $('#a4-prev-empty').classList.remove('hidden');
+  };
+  $$('input[name=a4-mode]').forEach(r => r.onchange = refresh);
+  const dRef = debounce(refresh, 100);
+  $('#a4-dark').oninput = () => { $('#a4-dark-v').textContent = $('#a4-dark').value; dRef(); };
+  $('#a4-black').oninput = () => { $('#a4-black-v').textContent = $('#a4-black').value; dRef(); };
+  $('#a4-w').oninput = () => { $('#a4-w-v').textContent = $('#a4-w').value; updatePreview(); };
+  $('#a4-h').oninput = () => { $('#a4-h-v').textContent = $('#a4-h').value; updatePreview(); };
+  $('#a4-tm').oninput = () => { $('#a4-tm-v').textContent = $('#a4-tm').value; updatePreview(); };
+  $('#a4-lm').oninput = () => { $('#a4-lm-v').textContent = $('#a4-lm').value; updatePreview(); };
+  $('#a4-autofit').onclick = () => {
+    $('#a4-w').value = 8.27; $('#a4-h').value = 11.69;
+    $('#a4-w-v').textContent = '8.27'; $('#a4-h-v').textContent = '11.69';
+    $('#a4-tm').value = 0; $('#a4-lm').value = 0;
+    $('#a4-tm-v').textContent = '0'; $('#a4-lm-v').textContent = '0';
+    updatePreview();
+  };
+  const need = () => { if (!fin) { toast('আগে ছবি আপলোড ও ক্রপ করুন', 'warn'); return false; } return true; };
+  function fullA4() {
+    const wIn = +$('#a4-w').value, hIn = +$('#a4-h').value;
+    const tm = +$('#a4-tm').value, lm = +$('#a4-lm').value;
+    const c = document.createElement('canvas');
+    renderA4(c, 300, [{ cv: fin, x: lm, y: tm, w: wIn * MM, h: hIn * MM }]);
+    return c;
+  }
+  $('#a4-jpg').onclick = () => { if (need()) saveCanvas(fullA4(), 'jpg', 'A4-Scan'); };
+  $('#a4-pdf').onclick = () => { if (need()) savePDF(fullA4(), 'A4-Scan'); };
+  $('#a4-print').onclick = () => { if (need()) printCanvas(fullA4()); };
+}
+
+/* Router */
+const TOOLS = ['bangla-sign', 'sig-bg-remove', 'advance-crop', 'pdf-to-image', 'image-to-pdf', 'image-to-text', 'a4-scan'];
+function route() {
+  let h = (location.hash || '').replace('#', '');
+  if (TOOLS.indexOf(h) < 0) h = TOOLS[0];
+  $$('[data-tool]').forEach(s => {
+    const on = s.dataset.tool === h;
+    s.classList.toggle('hidden', !on);
+    if (on) { s.classList.remove('fade'); void s.offsetWidth; s.classList.add('fade'); }
+  });
+  $$('[data-tab]').forEach(b => {
+    const on = b.dataset.tab === h;
+    b.classList.toggle('tab-active', on);
+    if (on) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+window.addEventListener('hashchange', route);
+
+initBanglaSign();
+initSigBG();
+initAdvanceCrop();
+initPdfToImage();
+initImageToPdf();
+initOCR();
+initA4Scan();
+route();
+})();
+</script>
+</body>
+</html>

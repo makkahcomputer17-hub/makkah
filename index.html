@@ -99,11 +99,26 @@ footer{background:var(--night);color:#fff;text-align:center;padding:26px}
 @media print{#intro,#progress,#wa,.marquee{display:none!important}}
 #services .card{cursor:pointer}#services .card::after{content:'কী কী লাগবে দেখুন ›';display:block;margin-top:8px;color:var(--teal);font-weight:700}
 dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(--gold);border-radius:18px;padding:22px;margin:auto}dialog[open]{animation:pop .4s var(--ease)}dialog::backdrop{background:#072640b3;backdrop-filter:blur(4px)}dialog h3{margin:16px 0 6px;color:var(--navy)}dialog ul{padding-left:20px}
+
+/* অ্যাডমিন টেবিল সহজ দেখা */
+.scroll{position:relative}
+.scroll table{border-collapse:separate;border-spacing:0}
+.scroll th:nth-child(1),.scroll td:nth-child(1),
+.scroll th:nth-child(2),.scroll td:nth-child(2){
+  position:sticky;left:0;z-index:2;background:#fff
+}
+.scroll th:nth-child(1),.scroll th:nth-child(2){background:var(--navy);color:#fff;z-index:3}
+.scroll td:nth-child(1){left:0}
+.scroll th:nth-child(2),.scroll td:nth-child(2){left:42px}
+.pdf-badge{display:inline-block;padding:2px 8px;border-radius:8px;background:var(--teal);color:#fff;font-size:.75rem;font-weight:700}
+.pdf-miss{display:inline-block;padding:2px 8px;border-radius:8px;background:#e6edf4;color:var(--navy);font-size:.75rem}
+#admin .scroll{max-height:70vh;overflow:auto}
+
 </style>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img src="logo.png" alt=""></div>
-<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="#tools" style="margin-right:6px">টুলস</a><button id="go">এডমিন</button></div></nav>
+<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="#tools" style="margin-right:6px">টুলস</a><a class="btn" href="login.html" style="margin-right:6px;background:var(--teal)">লগইন</a><button id="go" title="অ্যাডমিন" style="opacity:.35;font-size:.75rem;padding:6px 10px">⚙️</button></div></nav>
 
 <main id="site">
   <div class="hero"><div class="wrap">
@@ -117,8 +132,13 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
   <section class="wrap" id="gallerybox" hidden><h2>গ্যালারি</h2><div class="cards" id="gallery"></div></section>
   <section class="wrap"><h2>আবেদনের অবস্থা যাচাই</h2><form id="check"><input name="appno" placeholder="ক্রম নাম্বার (যেমন MC001)" required><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><button>যাচাই করুন</button></form><div id="result" role="status"></div></section>
   <section class="wrap" id="tools"><h2>ডিজিটাল টুলস</h2><div class="cards">
-    <div class="card"><h3>ভোটার স্লিপ মেকার</h3><p>ভোটার তালিকা PDF থেকে প্রতীক ও প্রার্থীর তথ্যসহ A4 পাতায় স্লিপ। প্রিন্ট ও PDF এর জন্য এপিআই কী লাগবে।</p><p style="margin-top:12px"><a class="btn gold" href="voter-slip.html">টুল খুলুন</a></p></div>
-    <div class="card"><h3>ইউপি সনদ ও প্রত্যয়ন জেনারেটর</h3><p>নাগরিক সনদ ও প্রত্যয়নপত্র তৈরি করে প্রিন্ট, PDF বা ছবি হিসেবে নামান।</p><p style="margin-top:12px"><a class="btn gold" href="up-sonod.html">টুল খুলুন</a></p></div>
+    <div class="card"><h3>ভোটার স্লিপ মেকার</h3><p>ভোটার তালিকা PDF থেকে প্রতীক ও প্রার্থীর তথ্যসহ A4 পাতায় স্লিপ।</p><p style="margin-top:12px"><a class="btn gold" href="voter-slip.html">টুল খুলুন</a></p></div>
+    <div class="card"><h3>ইউপি সনদ ও প্রত্যয়ন</h3><p>নাগরিক সনদ ও প্রত্যয়নপত্র তৈরি করে প্রিন্ট, PDF বা ছবি নামান।</p><p style="margin-top:12px"><a class="btn gold" href="up-sonod.html">টুল খুলুন</a></p></div>
+    <div class="card"><h3>আইডি ও ডকুমেন্ট টুলস</h3><p>আইডি কার্ড ক্রপ, পাসপোর্ট ক্রপ, NID জোড়া, BDRIS যাচাই, ইংরেজি বানান।</p><p style="margin-top:12px"><a class="btn gold" href="id-tools.html">টুল খুলুন</a></p></div>
+    <div class="card"><h3>ফটো স্টুডিও টুলস</h3><p>জয়েন্ট/পাসপোর্ট ফটো, স্টুডিও ও প্রিন্ট লেআউট, ভিসা ক্রপ, টেলিটক রিসাইজ।</p><p style="margin-top:12px"><a class="btn gold" href="photo-studio.html">টুল খুলুন</a></p></div>
+    <div class="card"><h3>পিডিএফ ও ইমেজ টুলস</h3><p>বাংলা স্বাক্ষর, BG রিমুভ, PDF⇄ছবি, OCR, A4 স্ক্যান।</p><p style="margin-top:12px"><a class="btn gold" href="pdf-image-tools.html">টুল খুলুন</a></p></div>
+    <div class="card"><h3>অফিস ও শিক্ষা টুলস</h3><p>A4/স্ট্যাম্প রাইটার, OMR জেনারেটর, বাংলা ফন্ট কনভার্টার।</p><p style="margin-top:12px"><a class="btn gold" href="office-education-tools.html">টুল খুলুন</a></p></div>
+    <div class="card"><h3>ক্যালকুলেটর ও পোর্টাল</h3><p>মুদ্রা, বয়স, BMI, জমি, প্রিন্ট খরচ ও সরকারি সেবা পোর্টাল লিংক।</p><p style="margin-top:12px"><a class="btn gold" href="calculators-portals.html">টুল খুলুন</a></p></div>
   </div></section>
   <section class="wrap"><h2>সেবার রেট কার্ড</h2><div id="rates">লোড হচ্ছে…</div></section>
   <section class="wrap"><h2>অনলাইনে কাজের অনুরোধ</h2><form id="request"><input name="name" placeholder="আপনার নাম" required maxlength="80"><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><select name="service"><option>অন্যান্য</option></select><input name="details" placeholder="কাজের বিবরণ" maxlength="500"><button>অনুরোধ পাঠান</button></form></section>
@@ -238,7 +258,19 @@ function draw() {
       : acts(r, r.due > 0 ? `<button data-get="${esc(r.id)}">বাকি আদায়</button>` : '')}</tr>`).join(''));
   } else if (tab === 'births') {
     h = `<div class="print"><h2>জন্ম ও মৃত্যু নিবন্ধন অনলাইন আবেদন সমূহ</h2><p>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার<br>মাস: ${month.split('-').reverse().join('/')}</p></div>` + h + form(tab) + tools +
-      table(['ক্রম','তারিখ','আবেদনকারী','আবেদন নাম্বার','স্ট্যাটাস','ধরন','ফি','জমা','বাকি'], list(tab).sort(newest).map((r,i) => `<tr>${tr([esc(r.code), r.date, esc(r.applicant) + '<br>' + esc(r.guardian), esc(r.appno) + '<br>' + esc(r.phone), esc(r.status), esc(r.service || 'জন্ম নিবন্ধন') + '<br>' + esc(r.kind) + (r.certno ? `<br>${esc(r.certno)}<br>${esc(r.dob)}` : ''), tk(r.fee), tk(r.paid), tk(r.fee - r.paid)])}${acts(r)}</tr>`).join(''));
+      table(['ক্রম','আবেদনকারী','স্ট্যাটাস','সেবা/ধরন','ফি/জমা','সনদ PDF'], list(tab).sort(newest).map((r,i) => {
+        const pdfCell = r.pdf
+          ? `<span class="pdf-badge">PDF ✓</span> <button type="button" data-pdfview="${esc(r.id)}">দেখুন</button> <button type="button" data-pdfup="${esc(r.id)}">বদলান</button>`
+          : `<span class="pdf-miss">নেই</span> <button type="button" data-pdfup="${esc(r.id)}" class="gold">PDF যোগ</button>`;
+        return `<tr>${tr([
+          `<b>${esc(r.code)}</b><br><small>${r.date}</small>`,
+          `${esc(r.applicant)}<br><small>${esc(r.phone)}</small>${r.guardian ? '<br><small>'+esc(r.guardian)+'</small>' : ''}`,
+          esc(r.status),
+          `${esc(r.service || 'জন্ম নিবন্ধন')}<br><small>${esc(r.kind)}${r.appno ? ' · '+esc(r.appno) : ''}</small>`,
+          `${tk(r.fee)} / ${tk(r.paid)}<br><small>বাকি ${tk(r.fee - r.paid)}</small>`,
+          pdfCell
+        ])}${acts(r)}</tr>`;
+      }).join(''));
   } else if (tab === 'products') {
     h += form(tab) + table(['ছবি','নাম','দাম','বিবরণী'], D.products.map(r => `<tr>${tr([img(r).replace('<img','<img width="48"'), esc(r.name), tk(r.price), esc(r.details)])}${acts(r)}</tr>`).join(''));
   } else {
@@ -994,6 +1026,50 @@ $('#panel').addEventListener('click', async e => {
   if (d.revoke && confirm('কী বাতিল করবেন?') && await api({action:'save', table:'apiorders', row:{...D.apiorders.find(o => o.id === d.revoke), status:'বাতিল'}})) draw();
   if (d.approve && await api({action:'save', table:'glyphs', row:{...D.glyphs.find(g => g.id === d.approve), status:'অনুমোদিত'}})) draw();
 });
+
+/* ---- জন্মসনদ/আইডি PDF আপলোড (অ্যাডমিন অনলাইন আবেদন) ---- */
+async function readPdfAsDataUrl(file) {
+  if (!file || file.type !== 'application/pdf') throw new Error('শুধু PDF ফাইল দিন');
+  if (file.size > 350000) throw new Error('PDF ৩৫০ KB এর কম রাখুন (শিট লিমিট)');
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = () => reject(new Error('ফাইল পড়া যায়নি'));
+    fr.readAsDataURL(file);
+  });
+}
+$('#panel').addEventListener('click', async e => {
+  const d = e.target.closest('button')?.dataset; if (!d) return;
+  if (d.pdfview) {
+    const r = D.births.find(b => b.id === d.pdfview);
+    if (!r?.pdf) return toast('PDF নেই');
+    const w = window.open('');
+    if (r.pdf.startsWith('data:')) {
+      w.document.write('<iframe src="'+r.pdf+'" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>');
+    } else {
+      w.location = r.pdf;
+    }
+  }
+  if (d.pdfup) {
+    const id = d.pdfup;
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'application/pdf';
+    inp.onchange = async () => {
+      const f = inp.files?.[0]; if (!f) return;
+      try {
+        toast('PDF আপলোড হচ্ছে…');
+        const dataUrl = await readPdfAsDataUrl(f);
+        const row = { ...D.births.find(b => b.id === id), pdf: dataUrl };
+        if (await api({ action: 'save', table: 'births', row })) {
+          toast('PDF সেভ হয়েছে');
+          draw();
+        }
+      } catch (err) { toast(err.message || 'ব্যর্থ'); }
+    };
+    inp.click();
+  }
+});
+
 </script>
 </body>
 </html>

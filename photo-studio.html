@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ফটো স্টুডিও টুলস | মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['"Hind Siliguri"', 'sans-serif'] },
+      colors: {
+        navy: { DEFAULT: '#0d3f66', dark: '#072640', light: '#17649a' },
+        gold: { DEFAULT: '#b98f2f', light: '#f1d68a', soft: '#faf0d4' },
+        teal: { DEFAULT: '#0f7c6b', light: '#17b39a' },
+        rose: { DEFAULT: '#ab3652' },
+        ivory: '#faf8f2',
+        brand: { DEFAULT: '#0f7c6b', dark: '#0b5f53', light: '#17b39a' },
+        ink: { DEFAULT: '#072640', soft: '#0d3f66', muted: '#64748b' }
+      }
+    }
+  }
+};
+</script>
+<style>
+body { font-family: 'Hind Siliguri', sans-serif; background: linear-gradient(165deg, #faf8f2 0%, #eef5f8 45%, #e8f0f4 100%); min-height: 100vh; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:0.4rem; padding:0.55rem 0.9rem; border-radius:0.75rem; font-size:0.875rem; font-weight:600; transition:all .2s; user-select:none; box-shadow:0 1px 2px rgba(7,38,64,.06); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: linear-gradient(90deg, #0f7c6b, #17b39a); color:#fff; }
+.btn-primary:hover { box-shadow:0 8px 20px rgba(15,124,107,.25); transform:translateY(-1px); }
+.btn-dark { background: linear-gradient(90deg, #072640, #17649a); color:#fff; }
+.btn-dark:hover { box-shadow:0 8px 20px rgba(13,63,102,.3); transform:translateY(-1px); }
+.btn-gold { background: linear-gradient(90deg, #f1d68a, #b98f2f); color:#072640; }
+.btn-gold:hover { box-shadow:0 8px 20px rgba(185,143,47,.3); transform:translateY(-1px); }
+.btn-ghost { background:rgba(255,255,255,.75); color:#0d3f66; border:1px solid rgba(148,163,184,.5); backdrop-filter:blur(8px); }
+.btn-ghost:hover { background:#fff; border-color:rgba(185,143,47,.45); }
+.btn-danger { background:rgba(255,255,255,.85); color:#ab3652; border:1px solid rgba(171,54,82,.2); }
+.btn-danger:hover { background:rgba(171,54,82,.06); }
+.btn-tool { background:rgba(255,255,255,.9); color:#0d3f66; border:1px solid #e2e8f0; padding:0.45rem 0.7rem; font-size:0.8rem; }
+.btn-tool.on { background:linear-gradient(90deg,#0f7c6b,#17b39a); color:#fff; border-color:transparent; }
+.card, .glass { background:rgba(255,255,255,.65); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.55); border-radius:1rem; box-shadow:0 8px 32px rgba(7,38,64,.08); padding:1rem; }
+@media(min-width:768px){ .card, .glass { padding:1.25rem; } }
+.glass-strong { background:rgba(255,255,255,.82); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,.65); border-radius:1rem; box-shadow:0 12px 40px rgba(7,38,64,.1); padding:1rem; }
+.lbl { display:block; font-size:.875rem; font-weight:600; color:#0d3f66; margin-bottom:.35rem; }
+.inp { width:100%; border-radius:.75rem; border:1px solid rgba(203,213,225,.9); background:rgba(255,255,255,.85); padding:.625rem .75rem; font-size:1rem; }
+.inp:focus { outline:none; box-shadow:0 0 0 2px rgba(15,124,107,.35); border-color:#0f7c6b; }
+.tab-link { padding:.75rem 1rem; font-size:.875rem; font-weight:600; color:#94a3b8; border-bottom:3px solid transparent; white-space:nowrap; }
+.tab-link:hover { color:#fff; }
+.tab-active { color:#fff; border-bottom-color:#b98f2f; background:rgba(255,255,255,.06); }
+.h2 { font-size:1.25rem; font-weight:700; color:#072640; }
+@media(min-width:768px){ .h2 { font-size:1.5rem; } }
+.fade { animation: fade .25s ease; }
+@keyframes fade { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+input[type=range] { accent-color:#0f7c6b; width:100%; }
+canvas { max-width:100%; }
+.no-scrollbar::-webkit-scrollbar { display:none; }
+.drop { display:block; cursor:pointer; border:2px dashed #17b39a; background:rgba(15,124,107,.06); border-radius:.9rem; padding:1.5rem; text-align:center; transition:.2s; }
+.drop:hover { border-color:#0f7c6b; background:rgba(15,124,107,.12); }
+.chip { display:inline-flex; align-items:center; gap:.35rem; padding:.4rem .75rem; border-radius:.5rem; border:1px solid #e2e8f0; font-size:.8125rem; font-weight:600; cursor:pointer; background:#fff; }
+.chip.on { border-color:#0f7c6b; background:#ecfdf5; color:#0b5f53; }
+.tool-rail { display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center; padding:0.55rem 0.65rem; border-radius:0.75rem; background:linear-gradient(135deg,rgba(7,38,64,.92),rgba(13,63,102,.95)); border:1px solid rgba(185,143,47,.35); }
+.tool-rail .btn-tool { background:rgba(255,255,255,.12); color:#f1d68a; border-color:rgba(255,255,255,.15); }
+.tool-rail .btn-tool.on { background:linear-gradient(90deg,#b98f2f,#f1d68a); color:#072640; border-color:transparent; }
+.checker { background-image: linear-gradient(45deg,#d1d5db 25%,transparent 25%),linear-gradient(-45deg,#d1d5db 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d1d5db 75%),linear-gradient(-45deg,transparent 75%,#d1d5db 75%); background-size:12px 12px; background-position:0 0,0 6px,6px -6px,-6px 0; background-color:#f8fafc; }
+.bg-step { border:1px solid rgba(15,124,107,.25); background:rgba(15,124,107,.06); border-radius:0.85rem; padding:0.75rem; }
+#toast { position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%); z-index:60; padding:.65rem 1.1rem; border-radius:.75rem; color:#fff; font-size:.875rem; font-weight:600; box-shadow:0 10px 25px rgba(0,0,0,.2); opacity:0; pointer-events:none; transition:opacity .25s; max-width:92vw; text-align:center; }
+</style>
+</head>
+<body class="text-navy-dark">
+
+<div class="sticky top-0 z-40 shadow-lg shadow-navy/10">
+  <header class="bg-gradient-to-r from-navy-dark via-navy to-navy-light text-white">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-light to-gold flex items-center justify-center shadow-inner shrink-0 text-navy-dark text-xl">📷</div>
+        <div class="min-w-0">
+          <div class="font-bold text-base md:text-lg leading-tight truncate">মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</div>
+          <div class="text-xs text-gold-light/90">ফটো স্টুডিও টুলস — ১০০% ব্রাউজারে প্রসেস, কোনো আপলোড নয়</div>
+        </div>
+      </div>
+      <a href="index.html" class="btn btn-gold shrink-0 text-sm">← হোমে ফিরে যান</a>
+    </div>
+  </header>
+  <nav class="bg-navy-dark/95 backdrop-blur border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-2 flex overflow-x-auto no-scrollbar" id="tabbar">
+      <a data-tab="ai-joint" href="#ai-joint" class="tab-link">AI জয়েন্ট</a>
+      <a data-tab="ai-passport" href="#ai-passport" class="tab-link">AI পাসপোর্ট</a>
+      <a data-tab="manual-joint" href="#manual-joint" class="tab-link">ম্যানুয়াল জয়েন্ট</a>
+      <a data-tab="manual-passport" href="#manual-passport" class="tab-link">ম্যানুয়াল পাসপোর্ট</a>
+      <a data-tab="studio-layout" href="#studio-layout" class="tab-link">স্টুডিও লেআউট</a>
+      <a data-tab="print-layout" href="#print-layout" class="tab-link">প্রিন্ট লেআউট</a>
+      <a data-tab="visa-crop" href="#visa-crop" class="tab-link">ভিসা ক্রপ</a>
+      <a data-tab="teletalk-resize" href="#teletalk-resize" class="tab-link">টেলিটক রিসাইজ</a>
+    </div>
+  </nav>
+</div>
+
+<main class="max-w-6xl mx-auto px-3 md:px-4 py-5">
+
+<!-- ========== 1. AI Joint ========== -->
+<section data-tool="ai-joint" class="hidden space-y-4">
+  <div>
+    <h2 class="h2">AI জয়েন্ট ফটো মেকার</h2>
+    <p class="text-sm text-slate-600 mt-1">দুই ব্যক্তির ছবি একসাথে করে ব্যাংক স্ট্যান্ডার্ড জয়েন্ট পাসপোর্ট ফটো (১.৯ × ১.৫ ইঞ্চি) বানানোর প্রম্পট তৈরি করুন।</p>
+  </div>
+  <div class="card space-y-4">
+    <div>
+      <span class="lbl">প্রম্পট ভাষা</span>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-aj-lang="bn" class="chip on">বাংলা</button>
+        <button type="button" data-aj-lang="en" class="chip">English</button>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">পোশাক</span>
+      <div class="flex flex-wrap gap-2" id="aj-dress">
+        <button type="button" data-v="keep" class="chip on">মূল পোশাক অপরিবর্তিত</button>
+        <button type="button" data-v="formal" class="chip">ফরমাল (কোট-টাই / শাড়ি)</button>
+        <button type="button" data-v="shirt" class="chip">শার্ট / সালোয়ার কামিজ</button>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">ব্যাকগ্রাউন্ড</span>
+      <div class="flex flex-wrap gap-2" id="aj-bg">
+        <button type="button" data-v="white" class="chip on">সাদা</button>
+        <button type="button" data-v="blue" class="chip">হালকা নীল</button>
+        <button type="button" data-v="gray" class="chip">গ্রে</button>
+      </div>
+    </div>
+    <label class="flex items-center gap-2 text-sm font-semibold">
+      <input type="checkbox" id="aj-face" checked class="w-4 h-4 accent-emerald-600"> মুখের স্বাভাবিক গঠন অপরিবর্তিত রাখুন
+    </label>
+    <div>
+      <label class="lbl">তৈরি প্রম্পট</label>
+      <textarea id="aj-out" rows="5" readonly class="inp bg-slate-50 text-sm"></textarea>
+    </div>
+    <button id="aj-copy" class="btn btn-primary w-full !py-3">প্রম্পট কপি করুন ও Google AI খুলুন</button>
+  </div>
+  <div class="card bg-emerald-50 border-emerald-200">
+    <h3 class="font-bold text-emerald-800 mb-2">৩ ধাপে ব্যবহার</h3>
+    <ol class="list-decimal ml-5 space-y-1.5 text-sm text-slate-700">
+      <li>উপরে অপশন বেছে নিয়ে <b>প্রম্পট কপি করুন ও Google AI খুলুন</b> চাপুন।</li>
+      <li>Google AI / Gemini তে দুই ব্যক্তির ছবি আপলোড করুন এবং কপি করা প্রম্পট পেস্ট করুন।</li>
+      <li>জেনারেট হওয়া জয়েন্ট ছবি ডাউনলোড করে প্রয়োজনে ম্যানুয়াল জয়েন্ট টুলে ফিনিস করুন।</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ========== 2. AI Passport ========== -->
+<section data-tool="ai-passport" class="hidden space-y-4">
+  <div>
+    <h2 class="h2">AI পাসপোর্ট ও স্ট্যাম্প ফটো মেকার</h2>
+    <p class="text-sm text-slate-600 mt-1">পাসপোর্ট বা স্ট্যাম্প সাইজের স্টুডিও-মানের ছবির জন্য ডাইনামিক প্রম্পট তৈরি করুন।</p>
+  </div>
+  <div class="card space-y-4">
+    <div>
+      <span class="lbl">সাইজ</span>
+      <div class="flex flex-wrap gap-2" id="ap-size">
+        <button type="button" data-v="passport" class="chip on">পাসপোর্ট (১.৫ × ১.৯ ইঞ্চি)</button>
+        <button type="button" data-v="stamp" class="chip">স্ট্যাম্প (২২ × ২৭ মিমি)</button>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">পোশাক</span>
+      <div class="flex flex-wrap gap-2" id="ap-dress">
+        <button type="button" data-v="keep" class="chip on">মূল পোশাক অপরিবর্তিত</button>
+        <button type="button" data-v="coat" class="chip">কোট-টাই / ব্লেজার</button>
+        <button type="button" data-v="shirt" class="chip">শার্ট</button>
+        <button type="button" data-v="saree" class="chip">শাড়ি / সালোয়ার কামিজ</button>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">ব্যাকগ্রাউন্ড</span>
+      <div class="flex flex-wrap gap-2" id="ap-bg">
+        <button type="button" data-v="white" class="chip on">সাদা</button>
+        <button type="button" data-v="blue" class="chip">হালকা নীল</button>
+        <button type="button" data-v="gray" class="chip">গ্রে</button>
+      </div>
+    </div>
+    <div>
+      <label class="lbl">তৈরি প্রম্পট</label>
+      <textarea id="ap-out" rows="5" readonly class="inp bg-slate-50 text-sm"></textarea>
+    </div>
+    <button id="ap-copy" class="btn btn-primary w-full !py-3">প্রম্পট কপি করুন ও Google AI খুলুন</button>
+  </div>
+  <div class="card bg-emerald-50 border-emerald-200">
+    <h3 class="font-bold text-emerald-800 mb-2">৩ ধাপে ব্যবহার</h3>
+    <ol class="list-decimal ml-5 space-y-1.5 text-sm text-slate-700">
+      <li>সাইজ, পোশাক ও ব্যাকগ্রাউন্ড বেছে প্রম্পট কপি করুন।</li>
+      <li>Google AI তে একজনের ছবি আপলোড করে প্রম্পট পেস্ট করুন।</li>
+      <li>আউটপুট ডাউনলোড করে ম্যানুয়াল পাসপোর্ট টুলে সাইজ ও প্রিন্ট ঠিক করুন।</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ========== 3. Manual Joint ========== -->
+<section data-tool="manual-joint" class="hidden space-y-4">
+  <div>
+    <h2 class="h2">ম্যানুয়াল জয়েন্ট ফটো মেকার</h2>
+    <p class="text-sm text-slate-600 mt-1">দুই ব্যক্তির ছবি আলাদা আপলোড করে ১.৯ × ১.৫ ইঞ্চি জয়েন্ট ফটো বানান, A4 তে প্রিন্ট করুন।</p>
+  </div>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="card space-y-3" id="mj-left-card">
+      <h3 class="font-bold">বাম ব্যক্তি (Left)</h3>
+      <div id="mj-left-drop"></div>
+      <div id="mj-left-ctrl" class="hidden space-y-2">
+        <!-- Sticky top tool rail: Hand + Pen + Zoom always together -->
+        <div id="mj-l-toolbar" class="tool-rail sticky top-[7.5rem] z-30 shadow-lg">
+          <span class="text-[10px] font-bold text-gold-light uppercase tracking-wide mr-1">Tools</span>
+          <button type="button" id="mj-l-hand" class="btn btn-tool on" title="Hand — ছবি সরান">✋ Hand</button>
+          <button type="button" id="mj-l-pen" class="btn btn-tool" title="Pen — কাটার পথ আঁকুন">✒️ Pen</button>
+          <button type="button" id="mj-l-zin" class="btn btn-tool" title="Zoom In">🔍+</button>
+          <button type="button" id="mj-l-zout" class="btn btn-tool" title="Zoom Out">🔍−</button>
+          <button type="button" id="mj-l-rmbg" class="btn btn-tool" title="Auto BG Remove">🪄 Auto</button>
+          <button type="button" id="mj-l-applycut" class="btn btn-tool" title="পেন পাথ Apply" style="display:none">✓ Apply Cut</button>
+          <button type="button" id="mj-l-clearpath" class="btn btn-tool" title="পাথ মুছুন" style="display:none">✕ Path</button>
+        </div>
+        <p id="mj-l-toolhint" class="text-[11px] text-slate-600">✋ Hand = সরান · ✒️ Pen = ক্যানভাসে ক্লিক করে কাটুন · 🔍 জুম যেকোনো সময়</p>
+        <canvas id="mj-left-cv" class="w-full h-auto rounded border bg-slate-100 touch-none"></canvas>
+        <div id="mj-l-bgfill" class="hidden bg-step space-y-2">
+          <div class="font-bold text-sm text-navy">নতুন ব্যাকগ্রাউন্ড দিন</div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input type="color" id="mj-l-newbg" value="#ffffff" class="h-9 w-14 rounded cursor-pointer border">
+            <button type="button" data-bg="#ffffff" class="mj-l-swatch w-7 h-7 rounded-full border-2 border-slate-300" style="background:#fff"></button>
+            <button type="button" data-bg="#e8f4fc" class="mj-l-swatch w-7 h-7 rounded-full border" style="background:#e8f4fc"></button>
+            <button type="button" data-bg="#f5f5f5" class="mj-l-swatch w-7 h-7 rounded-full border" style="background:#f5f5f5"></button>
+            <button type="button" data-bg="#1e3a5f" class="mj-l-swatch w-7 h-7 rounded-full border" style="background:#1e3a5f"></button>
+            <button type="button" id="mj-l-applybg" class="btn btn-gold !text-xs">BG প্রয়োগ</button>
+          </div>
+        </div>
+        <label class="lbl">Brightness: <span id="mj-l-b-v">100</span>%</label>
+        <input type="range" id="mj-l-b" min="50" max="150" value="100">
+        <label class="lbl">Contrast: <span id="mj-l-c-v">100</span>%</label>
+        <input type="range" id="mj-l-c" min="50" max="150" value="100">
+        <label class="lbl">Saturation: <span id="mj-l-s-v">100</span>%</label>
+        <input type="range" id="mj-l-s" min="0" max="200" value="100">
+        <label class="lbl">Zoom: <span id="mj-l-z-v">1.00</span>x</label>
+        <input type="range" id="mj-l-z" min="50" max="250" value="100">
+        <label class="lbl">Straighten: <span id="mj-l-t-v">0</span>°</label>
+        <input type="range" id="mj-l-t" min="-30" max="30" value="0">
+        <label class="lbl">Size Scale: <span id="mj-l-scale-v">100</span>%</label>
+        <input type="range" id="mj-l-scale" min="40" max="160" value="100">
+        <div class="flex flex-wrap gap-2">
+          <button id="mj-l-rot" class="btn btn-ghost">Rotate 90°</button>
+          <button id="mj-l-flip" class="btn btn-ghost">Flip H</button>
+          <button id="mj-l-del" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+    <div class="card space-y-3" id="mj-right-card">
+      <h3 class="font-bold">ডান ব্যক্তি (Right)</h3>
+      <div id="mj-right-drop"></div>
+      <div id="mj-right-ctrl" class="hidden space-y-2">
+        <div id="mj-r-toolbar" class="tool-rail sticky top-[7.5rem] z-30 shadow-lg">
+          <span class="text-[10px] font-bold text-gold-light uppercase tracking-wide mr-1">Tools</span>
+          <button type="button" id="mj-r-hand" class="btn btn-tool on" title="Hand">✋ Hand</button>
+          <button type="button" id="mj-r-pen" class="btn btn-tool" title="Pen">✒️ Pen</button>
+          <button type="button" id="mj-r-zin" class="btn btn-tool" title="Zoom In">🔍+</button>
+          <button type="button" id="mj-r-zout" class="btn btn-tool" title="Zoom Out">🔍−</button>
+          <button type="button" id="mj-r-rmbg" class="btn btn-tool" title="Auto BG">🪄 Auto</button>
+          <button type="button" id="mj-r-applycut" class="btn btn-tool" style="display:none">✓ Apply Cut</button>
+          <button type="button" id="mj-r-clearpath" class="btn btn-tool" style="display:none">✕ Path</button>
+        </div>
+        <p class="text-[11px] text-slate-600">✋ Hand · ✒️ Pen · 🔍 জুম — একসাথে ব্যবহার করুন</p>
+        <canvas id="mj-right-cv" class="w-full h-auto rounded border bg-slate-100 touch-none"></canvas>
+        <div id="mj-r-bgfill" class="hidden bg-step space-y-2">
+          <div class="font-bold text-sm text-navy">নতুন ব্যাকগ্রাউন্ড দিন</div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input type="color" id="mj-r-newbg" value="#ffffff" class="h-9 w-14 rounded cursor-pointer border">
+            <button type="button" data-bg="#ffffff" class="mj-r-swatch w-7 h-7 rounded-full border-2 border-slate-300" style="background:#fff"></button>
+            <button type="button" data-bg="#e8f4fc" class="mj-r-swatch w-7 h-7 rounded-full border" style="background:#e8f4fc"></button>
+            <button type="button" data-bg="#f5f5f5" class="mj-r-swatch w-7 h-7 rounded-full border" style="background:#f5f5f5"></button>
+            <button type="button" data-bg="#1e3a5f" class="mj-r-swatch w-7 h-7 rounded-full border" style="background:#1e3a5f"></button>
+            <button type="button" id="mj-r-applybg" class="btn btn-gold !text-xs">BG প্রয়োগ</button>
+          </div>
+        </div>
+        <label class="lbl">Brightness: <span id="mj-r-b-v">100</span>%</label>
+        <input type="range" id="mj-r-b" min="50" max="150" value="100">
+        <label class="lbl">Contrast: <span id="mj-r-c-v">100</span>%</label>
+        <input type="range" id="mj-r-c" min="50" max="150" value="100">
+        <label class="lbl">Saturation: <span id="mj-r-s-v">100</span>%</label>
+        <input type="range" id="mj-r-s" min="0" max="200" value="100">
+        <label class="lbl">Zoom: <span id="mj-r-z-v">1.00</span>x</label>
+        <input type="range" id="mj-r-z" min="50" max="250" value="100">
+        <label class="lbl">Straighten: <span id="mj-r-t-v">0</span>°</label>
+        <input type="range" id="mj-r-t" min="-30" max="30" value="0">
+        <label class="lbl">Size Scale: <span id="mj-r-scale-v">100</span>%</label>
+        <input type="range" id="mj-r-scale" min="40" max="160" value="100">
+        <div class="flex flex-wrap gap-2">
+          <button id="mj-r-rot" class="btn btn-ghost">Rotate 90°</button>
+          <button id="mj-r-flip" class="btn btn-ghost">Flip H</button>
+          <button id="mj-r-del" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card bg-emerald-50 border-emerald-200 space-y-2">
+    <h3 class="font-bold text-emerald-800 text-sm">বহিরাগত ফ্রি ব্যাকগ্রাউন্ড রিমুভ টুল</h3>
+    <div class="flex flex-wrap gap-2">
+      <a class="btn btn-primary text-xs" href="https://www.remove.bg/" target="_blank" rel="noopener">remove.bg খুলুন</a>
+      <a class="btn btn-ghost text-xs" href="https://www.google.com/search?q=free+background+remover+online" target="_blank" rel="noopener">Google ফ্রি BG Remove</a>
+      <a class="btn btn-ghost text-xs" href="https://www.adobe.com/express/feature/image/remove-background" target="_blank" rel="noopener">Adobe Express BG Remove</a>
+    </div>
+    <p class="text-xs text-slate-600">বাইরে রিমুভ করে স্বচ্ছ PNG এনে আবার আপলোড করতে পারেন। অথবা নিচের <b>BG Remove</b> / <b>Pen Cut</b> ব্যবহার করুন।</p>
+  </div>
+  <div class="card space-y-4">
+    <h3 class="font-bold text-lg">জয়েন্ট প্রিভিউ ও সেটিংস</h3>
+    <div class="grid lg:grid-cols-2 gap-5">
+      <div class="space-y-3">
+        <label class="lbl">Border: <span id="mj-border-v">2</span> px</label>
+        <input type="range" id="mj-border" min="0" max="6" value="2">
+        <label class="lbl">Background</label>
+        <input type="color" id="mj-bg" value="#ffffff" class="h-10 w-full rounded cursor-pointer">
+        <label class="lbl">BG Clean Tolerance: <span id="mj-tol-v">0</span></label>
+        <input type="range" id="mj-tol" min="0" max="80" value="0">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="lbl">A4 Rows (১–৭)</label>
+            <input type="number" id="mj-rows" class="inp" min="1" max="7" value="4">
+          </div>
+          <div>
+            <label class="lbl">A4 Cols (১–৪)</label>
+            <input type="number" id="mj-cols" class="inp" min="1" max="4" value="2">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="mj-jpg" class="btn btn-primary">Save Single JPG</button>
+          <button id="mj-pdf" class="btn btn-dark">Save A4 PDF</button>
+          <button id="mj-print" class="btn btn-dark">Direct Print</button>
+          <button id="mj-to-studio" class="btn btn-primary">স্টুডিও লেআউটে পাঠান</button>
+        </div>
+      </div>
+      <div>
+        <canvas id="mj-prev" class="w-full max-w-xs mx-auto bg-white border shadow rounded"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 4. Manual Passport ========== -->
+<section data-tool="manual-passport" class="hidden space-y-4">
+  <div>
+    <h2 class="h2">ম্যানুয়াল পাসপোর্ট ফটো মেকার</h2>
+    <p class="text-sm text-slate-600 mt-1">পাসপোর্ট বা স্ট্যাম্প সাইজে ক্রপ, অ্যাডজাস্ট ও A4 গ্রিড প্রিন্ট।</p>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-4">
+    <div class="card space-y-3">
+      <div>
+        <span class="lbl">সাইজ</span>
+        <div class="flex flex-wrap gap-2" id="mp-size">
+          <button type="button" data-v="passport" class="chip on">Passport 1.5×1.9 in</button>
+          <button type="button" data-v="stamp" class="chip">Stamp 22×27 mm</button>
+        </div>
+      </div>
+      <div id="mp-drop"></div>
+      <div id="mp-ed" class="hidden space-y-2">
+        <div id="mp-toolbar" class="tool-rail sticky top-[7.5rem] z-30 shadow-lg">
+          <span class="text-[10px] font-bold text-gold-light uppercase tracking-wide mr-1">Tools</span>
+          <button type="button" id="mp-hand" class="btn btn-tool on" title="Hand">✋ Hand</button>
+          <button type="button" id="mp-pen" class="btn btn-tool" title="Pen">✒️ Pen</button>
+          <button type="button" id="mp-zin" class="btn btn-tool" title="Zoom In">🔍+</button>
+          <button type="button" id="mp-zout" class="btn btn-tool" title="Zoom Out">🔍−</button>
+          <button type="button" id="mp-rmbg" class="btn btn-tool" title="Auto BG">🪄 Auto</button>
+          <button type="button" id="mp-applycut" class="btn btn-tool" style="display:none">✓ Apply Cut</button>
+          <button type="button" id="mp-clearpath" class="btn btn-tool" style="display:none">✕ Path</button>
+        </div>
+        <p class="text-[11px] text-slate-600">✋ Hand · ✒️ Pen · 🔍 জুম — একই সময়ে কাজ করে</p>
+        <canvas id="mp-cv" class="w-full h-auto rounded border bg-slate-100 touch-none"></canvas>
+        <div id="mp-bgfill" class="hidden bg-step space-y-2">
+          <div class="font-bold text-sm text-navy">নতুন ব্যাকগ্রাউন্ড দিন</div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input type="color" id="mp-newbg" value="#ffffff" class="h-9 w-14 rounded cursor-pointer border">
+            <button type="button" data-bg="#ffffff" class="mp-swatch w-7 h-7 rounded-full border-2 border-slate-300" style="background:#fff"></button>
+            <button type="button" data-bg="#e8f4fc" class="mp-swatch w-7 h-7 rounded-full border" style="background:#e8f4fc"></button>
+            <button type="button" data-bg="#f5f5f5" class="mp-swatch w-7 h-7 rounded-full border" style="background:#f5f5f5"></button>
+            <button type="button" data-bg="#1e3a5f" class="mp-swatch w-7 h-7 rounded-full border" style="background:#1e3a5f"></button>
+            <button type="button" id="mp-applybg" class="btn btn-gold !text-xs">BG প্রয়োগ</button>
+          </div>
+        </div>
+        <label class="lbl">Straighten: <span id="mp-tilt-v">0</span>°</label>
+        <input type="range" id="mp-tilt" min="-30" max="30" value="0">
+        <label class="lbl">Zoom: <span id="mp-zoom-v">1.00</span>x</label>
+        <input type="range" id="mp-zoom" min="50" max="300" value="100">
+        <label class="lbl">Brightness: <span id="mp-b-v">100</span>%</label>
+        <input type="range" id="mp-b" min="50" max="150" value="100">
+        <label class="lbl">Contrast: <span id="mp-c-v">100</span>%</label>
+        <input type="range" id="mp-c" min="50" max="150" value="100">
+        <label class="lbl">Saturation: <span id="mp-s-v">100</span>%</label>
+        <input type="range" id="mp-s" min="0" max="200" value="100">
+        <label class="lbl">Size Scale: <span id="mp-scale-v">100</span>%</label>
+        <input type="range" id="mp-scale" min="40" max="160" value="100">
+        <div class="flex flex-wrap gap-2">
+          <button id="mp-rot" class="btn btn-ghost">Rotate 90°</button>
+          <button id="mp-del" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+    <div class="card space-y-3">
+      <label class="lbl">Background</label>
+      <input type="color" id="mp-bg" value="#ffffff" class="h-10 w-full rounded cursor-pointer">
+      <label class="lbl">BG Replace Tolerance: <span id="mp-tol-v">0</span></label>
+      <input type="range" id="mp-tol" min="0" max="100" value="0">
+      <label class="lbl">Black Border: <span id="mp-border-v">1</span> px</label>
+      <input type="range" id="mp-border" min="0" max="6" value="1">
+      <div class="card bg-emerald-50 border-emerald-200 !p-3 space-y-2">
+        <div class="font-semibold text-emerald-800 text-xs">ফ্রি BG Remove টুল</div>
+        <div class="flex flex-wrap gap-1.5">
+          <a class="btn btn-primary !text-xs !py-1.5" href="https://www.remove.bg/" target="_blank" rel="noopener">remove.bg</a>
+          <a class="btn btn-ghost !text-xs !py-1.5" href="https://www.google.com/search?q=free+background+remover+online" target="_blank" rel="noopener">Google BG Remove</a>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="lbl">A4 Rows (১–৬)</label>
+          <input type="number" id="mp-rows" class="inp" min="1" max="6" value="3">
+        </div>
+        <div>
+          <label class="lbl">A4 Cols (১–৫)</label>
+          <input type="number" id="mp-cols" class="inp" min="1" max="5" value="4">
+        </div>
+      </div>
+      <div>
+        <span class="lbl">লাইভ প্রিভিউ</span>
+        <canvas id="mp-prev" class="w-full max-w-[200px] mx-auto bg-white border shadow rounded"></canvas>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="mp-jpg" class="btn btn-primary">Single Photo JPG</button>
+        <button id="mp-pdf" class="btn btn-dark">A4 PDF ডাউনলোড</button>
+        <button id="mp-to-studio" class="btn btn-primary col-span-2">স্টুডিও লেআউটে পাঠান</button>
+      </div>
+      <p class="text-xs text-slate-500">প্রিন্ট টিপ: Scale 100% / Fit to Printable Area ব্যবহার করুন।</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 5. Studio Layout ========== -->
+<section data-tool="studio-layout" class="hidden space-y-4">
+  <div>
+    <h2 class="h2">স্টুডিও ফটো প্রিন্ট লেআউট</h2>
+    <p class="text-sm text-slate-600 mt-1">১–১০ জনের আলাদা ছবি, সাইজ ও কপি সংখ্যা বেছে A4 তে সাজান।</p>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3" id="sl-slots"></div>
+  <div class="card space-y-3">
+    <label class="flex items-center gap-2 font-semibold text-sm">
+      <input type="checkbox" id="sl-border" checked class="w-4 h-4 accent-emerald-600"> ছবির চারপাশে বর্ডার দেখাও
+    </label>
+    <div id="sl-warn" class="hidden rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm font-semibold p-3">পেপার লিমিট পূর্ণ হয়েছে! কপি কমান বা সাইজ ছোট করুন।</div>
+    <div class="max-w-sm mx-auto">
+      <canvas id="sl-prev" class="w-full bg-white border shadow rounded"></canvas>
+    </div>
+    <div class="flex flex-wrap gap-2 justify-center">
+      <button id="sl-pdf" class="btn btn-dark">Save A4 PDF</button>
+      <button id="sl-print" class="btn btn-primary">Direct Print</button>
+      <button id="sl-clear" class="btn btn-danger">Clear All</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 6. Print Layout ========== -->
+<section data-tool="print-layout" class="hidden space-y-4">
+  <div>
+    <h2 class="h2">Photo Print Layout</h2>
+    <p class="text-sm text-slate-600 mt-1">পেপার ও ফটো সাইজ বেছে কপি সংখ্যা ঠিক করে প্রিন্ট/PDF নিন।</p>
+  </div>
+  <div class="card space-y-4">
+    <div>
+      <span class="lbl">পেপার সাইজ</span>
+      <div class="flex flex-wrap gap-2" id="pl-paper">
+        <button type="button" data-v="a4" class="chip on">A4</button>
+        <button type="button" data-v="legal" class="chip">Legal</button>
+        <button type="button" data-v="4r" class="chip">4R (4×6 in)</button>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">ফটো প্রিসেট</span>
+      <select id="pl-preset" class="inp"></select>
+    </div>
+    <div id="pl-drop"></div>
+    <div id="pl-ed" class="hidden space-y-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="font-semibold text-sm">কপি সংখ্যা:</span>
+        <button id="pl-minus" class="btn btn-ghost !px-3">−</button>
+        <span id="pl-count" class="font-bold text-lg w-8 text-center">1</span>
+        <button id="pl-plus" class="btn btn-ghost !px-3">+</button>
+        <button id="pl-rot" class="btn btn-ghost">Rotate 90°</button>
+      </div>
+      <canvas id="pl-prev" class="w-full max-w-md mx-auto bg-white border shadow rounded"></canvas>
+      <div class="flex flex-wrap gap-2">
+        <button id="pl-pdf" class="btn btn-dark">Save PDF</button>
+        <button id="pl-print" class="btn btn-primary">Direct Print</button>
+        <button id="pl-clear" class="btn btn-danger">Clear Layout</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 7. Visa Crop ========== -->
+<section data-tool="visa-crop" class="hidden space-y-4">
+  <div>
+    <h2 class="h2">Visa Photo Cropper</h2>
+    <p class="text-sm text-slate-600 mt-1">দেশ অনুযায়ী ভিসা/পাসপোর্ট ফটো সাইজে ক্রপ করুন।</p>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-4">
+    <div class="card space-y-3">
+      <label class="lbl">দেশ / ভিসা প্রিসেট</label>
+      <input type="search" id="vc-search" class="inp" placeholder="দেশ খুঁজুন…">
+      <select id="vc-preset" class="inp" size="8"></select>
+      <div id="vc-drop"></div>
+      <div id="vc-ed" class="hidden space-y-2">
+        <canvas id="vc-cv" class="w-full h-auto rounded border bg-slate-100 touch-none"></canvas>
+        <label class="lbl">Zoom: <span id="vc-zoom-v">1.00</span>x</label>
+        <input type="range" id="vc-zoom" min="50" max="300" value="100">
+        <div class="flex gap-2">
+          <button id="vc-rot" class="btn btn-ghost">Rotate 90°</button>
+          <button id="vc-del" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+    <div class="card space-y-3">
+      <label class="lbl">Background</label>
+      <input type="color" id="vc-bg" value="#ffffff" class="h-10 w-full rounded cursor-pointer">
+      <div>
+        <span class="lbl">প্রিভিউ</span>
+        <canvas id="vc-prev" class="w-full max-w-[180px] mx-auto bg-white border shadow rounded"></canvas>
+      </div>
+      <p id="vc-info" class="text-sm text-slate-600"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="vc-jpg" class="btn btn-primary">Save JPG</button>
+        <button id="vc-pdf" class="btn btn-dark">Save A4 PDF</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 8. Teletalk ========== -->
+<section data-tool="teletalk-resize" class="hidden space-y-4">
+  <div>
+    <h2 class="h2">Teletalk Photo &amp; Signature Resizer</h2>
+    <p class="text-sm text-slate-600 mt-1">টেলিটক সিমের জন্য নির্ধারিত পিক্সেল ও KB সীমায় ছবি/স্বাক্ষর তৈরি করুন।</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <button data-tt="photo" class="btn btn-primary">Photo Mode (300×300, ≤100 KB)</button>
+    <button data-tt="sig" class="btn btn-ghost">Signature Mode (300×80, ≤60 KB)</button>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-4">
+    <div class="card space-y-3">
+      <div id="tt-drop"></div>
+      <div id="tt-ed" class="hidden space-y-2">
+        <canvas id="tt-cv" class="w-full h-auto rounded border bg-slate-100 touch-none"></canvas>
+        <label class="lbl">Zoom: <span id="tt-zoom-v">1.00</span>x</label>
+        <input type="range" id="tt-zoom" min="50" max="300" value="100">
+        <div class="flex gap-2">
+          <button id="tt-rot" class="btn btn-ghost">Rotate 90°</button>
+          <button id="tt-del" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+    <div class="card space-y-3">
+      <div>
+        <span class="lbl">আউটপুট প্রিভিউ</span>
+        <canvas id="tt-prev" class="mx-auto bg-white border shadow rounded"></canvas>
+      </div>
+      <p id="tt-meta" class="text-sm font-semibold text-slate-700">—</p>
+      <div class="flex gap-2">
+        <button id="tt-dl" class="btn btn-primary">Download JPG</button>
+        <button id="tt-del2" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="text-center text-xs text-slate-500 py-6 px-4">
+  🔒 সব ছবি শুধু আপনার ডিভাইসের ব্রাউজারে প্রসেস হয়। · © মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার
+</footer>
+<div id="toast"></div>
+
+<!-- Photoshop-like full workspace for manual cut -->
+<div id="ps-workspace" class="fixed inset-0 z-[70] hidden flex-col" style="background:#4a4a4a;font-family:Tahoma,'Segoe UI',sans-serif">
+  <div class="flex items-center justify-between px-3 py-1.5 text-white text-xs select-none" style="background:linear-gradient(180deg,#5a5a5a,#3d3d3d);border-bottom:1px solid #2a2a2a">
+    <div class="flex items-center gap-2 font-semibold"><span style="color:#7ec8ff">◆</span> Photoshop Cut — মক্কা স্টুডিও <span id="ps-title-name" class="opacity-70 font-normal"></span></div>
+    <div class="flex gap-1">
+      <button type="button" id="ps-cancel" class="px-3 py-1 rounded hover:bg-white/10 text-white/90">Cancel</button>
+      <button type="button" id="ps-apply" class="px-3 py-1 rounded font-semibold text-white" style="background:#2d6a9f">Apply Cut ✓</button>
+    </div>
+  </div>
+  <div class="flex flex-wrap items-center gap-3 px-2 py-1.5 text-xs text-white border-b border-black/30" style="background:#5c5c5c">
+    <span class="opacity-80">Tool:</span>
+    <span id="ps-tool-label" class="font-bold text-sky-200">Pen Tool</span>
+    <label class="flex items-center gap-1"><input type="checkbox" id="ps-auto-add" checked class="accent-sky-400"> Auto Add/Delete</label>
+    <label class="flex items-center gap-1">Smooth <input type="range" id="ps-smooth" min="0" max="100" value="35" class="w-20"> <span id="ps-smooth-v">35</span></label>
+    <label class="flex items-center gap-1">Feather <input type="range" id="ps-feather" min="0" max="12" value="1" class="w-16"> <span id="ps-feather-v">1</span></label>
+    <span class="opacity-50">|</span>
+    <span>Fill BG</span>
+    <input type="color" id="ps-bg-color" value="#0080ff" class="h-6 w-10 rounded border-0 cursor-pointer">
+    <button type="button" data-psbg="#0080ff" class="ps-sw w-5 h-5 rounded-sm border border-white/40" style="background:#0080ff" title="Blue"></button>
+    <button type="button" data-psbg="#ffffff" class="ps-sw w-5 h-5 rounded-sm border border-white/40" style="background:#fff" title="White"></button>
+    <button type="button" data-psbg="#e8f4fc" class="ps-sw w-5 h-5 rounded-sm border border-white/40" style="background:#e8f4fc" title="Light blue"></button>
+    <button type="button" data-psbg="#f5f5f5" class="ps-sw w-5 h-5 rounded-sm border border-white/40" style="background:#f5f5f5" title="Gray"></button>
+    <label class="flex items-center gap-1"><input type="checkbox" id="ps-fill-on" checked class="accent-sky-400"> Apply fill after cut</label>
+  </div>
+  <div class="flex flex-1 min-h-0">
+    <div class="flex flex-col items-center gap-0.5 py-2 px-1 border-r border-black/40" style="background:#3a3a3a;width:42px">
+      <button type="button" class="ps-tool on" data-tool="pen" title="Pen (P)">✒️</button>
+      <button type="button" class="ps-tool" data-tool="hand" title="Hand (H)">✋</button>
+      <button type="button" class="ps-tool" data-tool="zoom" title="Zoom (Z)">🔍</button>
+      <div class="h-px w-7 my-1 bg-white/20"></div>
+      <button type="button" id="ps-zin" class="ps-tool" title="Zoom In">＋</button>
+      <button type="button" id="ps-zout" class="ps-tool" title="Zoom Out">－</button>
+      <div class="h-px w-7 my-1 bg-white/20"></div>
+      <button type="button" id="ps-undo" class="ps-tool" title="Undo">↶</button>
+      <button type="button" id="ps-clear" class="ps-tool" title="Clear Path">✕</button>
+    </div>
+    <div id="ps-stage" class="flex-1 relative overflow-auto flex items-center justify-center" style="background:#6e6e6e">
+      <canvas id="ps-cv" style="box-shadow:0 0 0 1px #222,0 8px 32px rgba(0,0,0,.45);touch-action:none"></canvas>
+    </div>
+    <div class="hidden sm:flex flex-col w-48 border-l border-black/40 text-xs text-white/90" style="background:#3f3f3f">
+      <div class="px-2 py-1.5 font-semibold border-b border-black/30" style="background:#4d4d4d">Navigator</div>
+      <div class="p-2 flex justify-center"><canvas id="ps-nav" width="160" height="100" class="border border-black/40 bg-black/30"></canvas></div>
+      <div class="px-2 py-1.5 font-semibold border-y border-black/30" style="background:#4d4d4d">Color</div>
+      <div class="p-2 flex items-center gap-2"><span id="ps-color-preview" class="w-8 h-8 rounded border border-white/30" style="background:#0080ff"></span><span class="text-[10px] opacity-80">Fill after cut</span></div>
+      <div class="px-2 py-1.5 font-semibold border-y border-black/30" style="background:#4d4d4d">History</div>
+      <div id="ps-history" class="p-1 text-[11px] max-h-36 overflow-auto space-y-0.5"><div class="px-1 py-0.5 rounded bg-sky-700/40">Open image</div></div>
+      <div class="px-2 py-1.5 font-semibold border-y border-black/30" style="background:#4d4d4d">Help</div>
+      <div id="ps-status" class="p-2 text-[11px] opacity-90 leading-relaxed">Pen দিয়ে বিষয়ের চারপাশে ক্লিক করুন। প্রথম পয়েন্টে ফিরে ক্লিক বা ডাবল-ক্লিক = Close। তারপর Apply Cut。</div>
+    </div>
+  </div>
+  <div class="flex items-center justify-between px-3 py-1 text-[11px] text-white/80 border-t border-black/40" style="background:#3a3a3a">
+    <span id="ps-bar-left">Points: 0</span>
+    <span id="ps-bar-zoom">Zoom: 100%</span>
+    <span class="hidden sm:inline">Scroll = zoom · Space/Hand = pan · Pen path on canvas</span>
+  </div>
+</div>
+<style>
+.ps-tool{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:3px;color:#ddd;background:transparent;border:1px solid transparent;font-size:14px;cursor:pointer}
+.ps-tool:hover{background:rgba(255,255,255,.08);color:#fff}
+.ps-tool.on{background:linear-gradient(180deg,#6a9cc9,#3d6f9e);color:#fff;border-color:#1e4a6e;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+</style>
+
+<script>
+(function () {
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const MM = 25.4;
+const DPI = 300;
+
+function toast(msg, type) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.style.background = type === 'warn' ? '#b45309' : type === 'err' ? '#b91c1c' : '#059669';
+  t.style.opacity = '1';
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => { t.style.opacity = '0'; }, 2800);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+    return ok;
+  }
+}
+const debounce = (fn, ms) => { let h; return (...a) => { clearTimeout(h); h = setTimeout(() => fn(...a), ms); }; };
+
+function fileToCanvas(file) {
+  return new Promise((res, rej) => {
+    if (!file || !file.type || !file.type.startsWith('image/')) { rej(new Error('not image')); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 2800 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(2, Math.round(img.naturalWidth * s));
+      c.height = Math.max(2, Math.round(img.naturalHeight * s));
+      const x = c.getContext('2d');
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('load')); };
+    img.src = url;
+  });
+}
+function dzHTML(label) {
+  return '<label class="drop"><input type="file" accept="image/*" class="hidden">' +
+    '<div class="text-3xl mb-1">📤</div><div class="font-semibold text-ink">' + label + '</div>' +
+    '<div class="text-xs text-slate-500 mt-1">ক্লিক বা টেনে ছাড়ুন</div></label>';
+}
+function wireDZ(root, onFile) {
+  const lab = root.querySelector('.drop') || root.querySelector('label');
+  if (!lab) return;
+  const inp = lab.querySelector('input[type=file]');
+  inp.addEventListener('change', () => { if (inp.files[0]) onFile(inp.files[0]); inp.value = ''; });
+  ['dragenter','dragover'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); lab.style.borderColor = '#059669'; }));
+  ['dragleave','drop'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); lab.style.borderColor = ''; }));
+  lab.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) onFile(f); });
+}
+const loadErr = () => toast('ছবি লোড হয়নি — JPG/PNG দিন', 'err');
+
+function cloneCanvas(c) {
+  const n = document.createElement('canvas');
+  n.width = c.width; n.height = c.height;
+  n.getContext('2d').drawImage(c, 0, 0);
+  return n;
+}
+function rotate90(c) {
+  const n = document.createElement('canvas');
+  n.width = c.height; n.height = c.width;
+  const x = n.getContext('2d');
+  x.translate(n.width, 0); x.rotate(Math.PI / 2); x.drawImage(c, 0, 0);
+  return n;
+}
+function flipH(c) {
+  const n = document.createElement('canvas');
+  n.width = c.width; n.height = c.height;
+  const x = n.getContext('2d');
+  x.translate(n.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0);
+  return n;
+}
+function adjust(src, o) {
+  const cv = cloneCanvas(src), x = cv.getContext('2d');
+  const d = x.getImageData(0, 0, cv.width, cv.height), p = d.data;
+  const b = o.b == null ? 1 : o.b, c = o.c == null ? 1 : o.c, s = o.s == null ? 1 : o.s;
+  const lut = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++) {
+    let v = (i * b - 128) * c + 128;
+    lut[i] = v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+  }
+  const cl = v => v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+  for (let i = 0; i < p.length; i += 4) {
+    let r = p[i], g = p[i + 1], bb = p[i + 2];
+    if (s !== 1) {
+      const l = 0.299 * r + 0.587 * g + 0.114 * bb;
+      r = l + (r - l) * s; g = l + (g - l) * s; bb = l + (bb - l) * s;
+    }
+    p[i] = lut[cl(r)]; p[i + 1] = lut[cl(g)]; p[i + 2] = lut[cl(bb)];
+  }
+  x.putImageData(d, 0, 0);
+  return cv;
+}
+function replaceBG(src, bgHex, tol) {
+  if (tol <= 0) return src;
+  const cv = cloneCanvas(src), x = cv.getContext('2d');
+  const d = x.getImageData(0, 0, cv.width, cv.height), p = d.data;
+  const br = parseInt(bgHex.slice(1, 3), 16), bg = parseInt(bgHex.slice(3, 5), 16), bb = parseInt(bgHex.slice(5, 7), 16);
+  let tr = 0, tg = 0, tb = 0, n = 0;
+  const edge = Math.max(4, Math.min(cv.width, cv.height) * 0.04 | 0);
+  for (let y = 0; y < cv.height; y++) for (let xx = 0; xx < cv.width; xx++) {
+    if (xx < edge || y < edge || xx >= cv.width - edge || y >= cv.height - edge) {
+      const i = (y * cv.width + xx) * 4;
+      tr += p[i]; tg += p[i + 1]; tb += p[i + 2]; n++;
+    }
+  }
+  tr /= n; tg /= n; tb /= n;
+  const th = tol * 2.2;
+  for (let i = 0; i < p.length; i += 4) {
+    if (Math.abs(p[i] - tr) + Math.abs(p[i + 1] - tg) + Math.abs(p[i + 2] - tb) < th) {
+      p[i] = br; p[i + 1] = bg; p[i + 2] = bb;
+    }
+  }
+  x.putImageData(d, 0, 0);
+  return cv;
+}
+/* Auto BG remove → transparent (edge color keying) */
+function autoBgRemove(src, strength) {
+  strength = strength == null ? 45 : strength;
+  const cv = document.createElement('canvas');
+  cv.width = src.width; cv.height = src.height;
+  const x = cv.getContext('2d');
+  x.drawImage(src, 0, 0);
+  const d = x.getImageData(0, 0, cv.width, cv.height), p = d.data;
+  let tr = 0, tg = 0, tb = 0, n = 0;
+  const edge = Math.max(6, Math.min(cv.width, cv.height) * 0.06 | 0);
+  for (let y = 0; y < cv.height; y++) for (let xx = 0; xx < cv.width; xx++) {
+    if (xx < edge || y < edge || xx >= cv.width - edge || y >= cv.height - edge) {
+      const i = (y * cv.width + xx) * 4;
+      tr += p[i]; tg += p[i + 1]; tb += p[i + 2]; n++;
+    }
+  }
+  tr /= n; tg /= n; tb /= n;
+  const th = strength * 2.8;
+  for (let i = 0; i < p.length; i += 4) {
+    const dist = Math.abs(p[i] - tr) + Math.abs(p[i + 1] - tg) + Math.abs(p[i + 2] - tb);
+    if (dist < th) p[i + 3] = 0;
+    else if (dist < th * 1.35) p[i + 3] = Math.round(255 * (dist - th) / (th * 0.35));
+  }
+  x.putImageData(d, 0, 0);
+  return cv;
+}
+
+/* ===== Photoshop-like Cut Workspace ===== */
+let penTarget = null, penPts = [], penSrc = null, penClosed = false;
+let penHistory = [], penFuture = [];
+let psTool = 'pen', psZoom = 1, psPanX = 0, psPanY = 0;
+let psDrag = false, psLX = 0, psLY = 0, psWired = false;
+
+function penPushHistory() {
+  penHistory.push(JSON.stringify(penPts));
+  if (penHistory.length > 50) penHistory.shift();
+  penFuture = [];
+}
+function catmullRom(pts, smooth, closed) {
+  if (pts.length < 2) return pts.slice();
+  if (smooth <= 0 || pts.length < 3) return pts.slice();
+  const tension = 1 - smooth / 100;
+  const out = [];
+  const n = pts.length;
+  for (let i = 0; i < n - (closed ? 0 : 1); i++) {
+    const p0 = pts[(i - 1 + n) % n];
+    const p1 = pts[i];
+    const p2 = pts[(i + 1) % n];
+    const p3 = pts[(i + 2) % n];
+    if (!closed && i === n - 2) { out.push(p1, p2); break; }
+    const steps = Math.max(2, Math.round(6 + smooth / 10));
+    for (let t = 0; t < steps; t++) {
+      const u = t / steps, u2 = u * u, u3 = u2 * u;
+      const x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * u * tension +
+        (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 * tension +
+        (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3 * tension);
+      const y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u * tension +
+        (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 * tension +
+        (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3 * tension);
+      out.push([x, y]);
+    }
+  }
+  if (!closed && pts.length) out.push(pts[pts.length - 1]);
+  return out;
+}
+function cutByPath(src, pts, opts) {
+  opts = opts || {};
+  if (!pts || pts.length < 3) return src;
+  const smooth = opts.smooth || 0;
+  const feather = opts.feather || 0;
+  const invert = !!opts.invert;
+  const closed = opts.closed !== false;
+  const pathPts = smooth > 0 ? catmullRom(pts, smooth, closed) : pts;
+  const cv = document.createElement('canvas');
+  cv.width = src.width; cv.height = src.height;
+  const x = cv.getContext('2d');
+  if (feather > 0) {
+    const mask = document.createElement('canvas');
+    mask.width = src.width; mask.height = src.height;
+    const mx = mask.getContext('2d');
+    mx.fillStyle = '#000'; mx.fillRect(0, 0, mask.width, mask.height);
+    mx.fillStyle = '#fff';
+    mx.beginPath();
+    mx.moveTo(pathPts[0][0], pathPts[0][1]);
+    for (let i = 1; i < pathPts.length; i++) mx.lineTo(pathPts[i][0], pathPts[i][1]);
+    if (closed) mx.closePath();
+    mx.fill();
+    if (invert) {
+      mx.globalCompositeOperation = 'difference';
+      mx.fillStyle = '#fff'; mx.fillRect(0, 0, mask.width, mask.height);
+    }
+    const blur = document.createElement('canvas');
+    blur.width = src.width; blur.height = src.height;
+    const bx = blur.getContext('2d');
+    bx.filter = 'blur(' + feather + 'px)';
+    bx.drawImage(mask, 0, 0);
+    x.drawImage(src, 0, 0);
+    const img = x.getImageData(0, 0, cv.width, cv.height);
+    const mdata = bx.getImageData(0, 0, cv.width, cv.height).data;
+    for (let i = 0; i < img.data.length; i += 4) img.data[i + 3] = Math.round(img.data[i + 3] * (mdata[i] / 255));
+    x.putImageData(img, 0, 0);
+  } else {
+    if (invert) {
+      x.drawImage(src, 0, 0);
+      x.globalCompositeOperation = 'destination-out';
+      x.beginPath();
+      x.moveTo(pathPts[0][0], pathPts[0][1]);
+      for (let i = 1; i < pathPts.length; i++) x.lineTo(pathPts[i][0], pathPts[i][1]);
+      if (closed) x.closePath();
+      x.fill();
+      x.globalCompositeOperation = 'source-over';
+    } else {
+      x.beginPath();
+      x.moveTo(pathPts[0][0], pathPts[0][1]);
+      for (let i = 1; i < pathPts.length; i++) x.lineTo(pathPts[i][0], pathPts[i][1]);
+      if (closed) x.closePath();
+      x.clip();
+      x.drawImage(src, 0, 0);
+    }
+  }
+  return cv;
+}
+function fillBehind(src, hex) {
+  const cv = document.createElement('canvas');
+  cv.width = src.width; cv.height = src.height;
+  const x = cv.getContext('2d');
+  x.fillStyle = hex || '#ffffff';
+  x.fillRect(0, 0, cv.width, cv.height);
+  x.drawImage(src, 0, 0);
+  return cv;
+}
+function psHist(msg) {
+  const h = document.getElementById('ps-history');
+  if (!h) return;
+  const d = document.createElement('div');
+  d.className = 'px-1 py-0.5 rounded bg-sky-700/40';
+  d.textContent = msg;
+  h.prepend(d);
+  while (h.children.length > 12) h.lastChild.remove();
+}
+function setPSTool(t) {
+  psTool = t;
+  document.querySelectorAll('.ps-tool[data-tool]').forEach(b => b.classList.toggle('on', b.getAttribute('data-tool') === t));
+  const labels = { pen: 'Pen Tool', hand: 'Hand Tool', zoom: 'Zoom Tool' };
+  const el = document.getElementById('ps-tool-label');
+  if (el) el.textContent = labels[t] || t;
+  const cv = document.getElementById('ps-cv');
+  if (cv) cv.style.cursor = t === 'hand' ? 'grab' : (t === 'zoom' ? 'zoom-in' : 'crosshair');
+}
+function openPenModal(srcCanvas, onDone) {
+  penSrc = srcCanvas;
+  penTarget = onDone;
+  penPts = [];
+  penClosed = false;
+  penHistory = [];
+  penFuture = [];
+  psZoom = 1;
+  psPanX = 0;
+  psPanY = 0;
+  psTool = 'pen';
+  const ws = document.getElementById('ps-workspace');
+  ws.classList.remove('hidden');
+  ws.classList.add('flex');
+  document.body.style.overflow = 'hidden';
+  setPSTool('pen');
+  const hist = document.getElementById('ps-history');
+  if (hist) hist.innerHTML = '<div class="px-1 py-0.5 rounded bg-sky-700/40">Open image</div>';
+  fitPSZoom();
+  drawPS();
+  updatePSBar();
+}
+function closePS() {
+  const ws = document.getElementById('ps-workspace');
+  ws.classList.add('hidden');
+  ws.classList.remove('flex');
+  document.body.style.overflow = '';
+  penSrc = null; penTarget = null; penPts = [];
+}
+function fitPSZoom() {
+  if (!penSrc) return;
+  const stage = document.getElementById('ps-stage');
+  const maxW = stage.clientWidth - 40;
+  const maxH = stage.clientHeight - 40;
+  psZoom = Math.min(1, maxW / penSrc.width, maxH / penSrc.height);
+  psPanX = 0; psPanY = 0;
+}
+function drawPS() {
+  if (!penSrc) return;
+  const cv = document.getElementById('ps-cv');
+  const w = Math.round(penSrc.width * psZoom);
+  const h = Math.round(penSrc.height * psZoom);
+  cv.width = w; cv.height = h;
+  const x = cv.getContext('2d');
+  x.imageSmoothingEnabled = true;
+  x.drawImage(penSrc, 0, 0, w, h);
+  /* marching-ants style path */
+  if (penPts.length) {
+    const smooth = +(document.getElementById('ps-smooth') && document.getElementById('ps-smooth').value || 35);
+    const pathPts = (smooth > 0 && penPts.length >= 3) ? catmullRom(penPts, smooth, penClosed) : penPts;
+    x.beginPath();
+    x.moveTo(pathPts[0][0] * psZoom, pathPts[0][1] * psZoom);
+    for (let i = 1; i < pathPts.length; i++) x.lineTo(pathPts[i][0] * psZoom, pathPts[i][1] * psZoom);
+    if (penClosed && penPts.length >= 3) x.closePath();
+    if (penPts.length >= 3) {
+      x.fillStyle = 'rgba(0,128,255,0.18)';
+      x.fill();
+    }
+    x.strokeStyle = '#00e5ff';
+    x.lineWidth = 1.5;
+    x.setLineDash([4, 4]);
+    x.stroke();
+    x.setLineDash([]);
+    penPts.forEach((p, i) => {
+      const px = p[0] * psZoom, py = p[1] * psZoom;
+      x.fillStyle = i === 0 ? '#ffcc00' : '#ffffff';
+      x.strokeStyle = '#111';
+      x.lineWidth = 1;
+      x.beginPath();
+      x.rect(px - 3.5, py - 3.5, 7, 7);
+      x.fill(); x.stroke();
+    });
+  }
+  /* navigator */
+  const nav = document.getElementById('ps-nav');
+  if (nav) {
+    const nx = nav.getContext('2d');
+    nx.fillStyle = '#222'; nx.fillRect(0, 0, nav.width, nav.height);
+    const sc = Math.min(nav.width / penSrc.width, nav.height / penSrc.height);
+    const nw = penSrc.width * sc, nh = penSrc.height * sc;
+    const ox = (nav.width - nw) / 2, oy = (nav.height - nh) / 2;
+    nx.drawImage(penSrc, ox, oy, nw, nh);
+  }
+  updatePSBar();
+}
+function updatePSBar() {
+  const left = document.getElementById('ps-bar-left');
+  const zoom = document.getElementById('ps-bar-zoom');
+  if (left) left.textContent = 'Points: ' + penPts.length + (penClosed ? ' · Closed' : '');
+  if (zoom) zoom.textContent = 'Zoom: ' + Math.round(psZoom * 100) + '%';
+  const st = document.getElementById('ps-status');
+  if (st) {
+    if (psTool === 'pen') st.textContent = 'Pen: বিষয়ের চারপাশে ক্লিক করে anchor বসান। প্রথম পয়েন্টে ফিরে ক্লিক বা ডাবল-ক্লিক = path close।';
+    else if (psTool === 'hand') st.textContent = 'Hand: ছবি টেনে সরান।';
+    else st.textContent = 'Zoom: ক্লিক = zoom in, Alt+ক্লিক = zoom out। Scroll ও কাজ করে।';
+  }
+}
+function psCanvasPos(e) {
+  const cv = document.getElementById('ps-cv');
+  const r = cv.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : (e.changedTouches ? e.changedTouches[0] : e);
+  return [
+    (t.clientX - r.left) * (cv.width / r.width) / psZoom,
+    (t.clientY - r.top) * (cv.height / r.height) / psZoom
+  ];
+}
+function nearestPS(x, y, maxD) {
+  let best = -1, bd = maxD || 12 / psZoom;
+  penPts.forEach((p, i) => {
+    const d = Math.hypot(p[0] - x, p[1] - y);
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
+}
+function wirePenModal() {
+  if (psWired) return;
+  psWired = true;
+  const cv = document.getElementById('ps-cv');
+  const stage = document.getElementById('ps-stage');
+
+  document.querySelectorAll('.ps-tool[data-tool]').forEach(b => {
+    b.onclick = () => setPSTool(b.getAttribute('data-tool'));
+  });
+  document.getElementById('ps-zin').onclick = () => { psZoom = Math.min(4, psZoom * 1.2); drawPS(); };
+  document.getElementById('ps-zout').onclick = () => { psZoom = Math.max(0.1, psZoom / 1.2); drawPS(); };
+  document.getElementById('ps-undo').onclick = () => {
+    if (!penHistory.length) return;
+    penFuture.push(JSON.stringify(penPts));
+    penPts = JSON.parse(penHistory.pop());
+    penClosed = false;
+    drawPS();
+    psHist('Undo');
+  };
+  document.getElementById('ps-clear').onclick = () => {
+    penPushHistory();
+    penPts = []; penClosed = false;
+    drawPS();
+    psHist('Clear path');
+  };
+  document.getElementById('ps-cancel').onclick = () => closePS();
+  document.getElementById('ps-apply').onclick = () => {
+    if (!penSrc || penPts.length < 3) { toast('কমপক্ষে ৩টি anchor point দিন', 'warn'); return; }
+    const smooth = +(document.getElementById('ps-smooth').value || 35);
+    const feather = +(document.getElementById('ps-feather').value || 0);
+    let cut = cutByPath(penSrc, penPts, { smooth: smooth, feather: feather, closed: true });
+    if (document.getElementById('ps-fill-on').checked) {
+      cut = fillBehind(cut, document.getElementById('ps-bg-color').value);
+    }
+    if (penTarget) penTarget(cut);
+    closePS();
+    toast('Photoshop cut প্রয়োগ হয়েছে');
+  };
+  document.getElementById('ps-smooth').oninput = function () {
+    document.getElementById('ps-smooth-v').textContent = this.value;
+    drawPS();
+  };
+  document.getElementById('ps-feather').oninput = function () {
+    document.getElementById('ps-feather-v').textContent = this.value;
+  };
+  document.getElementById('ps-bg-color').oninput = function () {
+    const p = document.getElementById('ps-color-preview');
+    if (p) p.style.background = this.value;
+  };
+  document.querySelectorAll('.ps-sw').forEach(b => {
+    b.onclick = () => {
+      const hex = b.getAttribute('data-psbg');
+      document.getElementById('ps-bg-color').value = hex;
+      const p = document.getElementById('ps-color-preview');
+      if (p) p.style.background = hex;
+    };
+  });
+
+  const onDown = e => {
+    if (!penSrc) return;
+    e.preventDefault();
+    const [x, y] = psCanvasPos(e);
+    if (psTool === 'hand') {
+      psDrag = true;
+      psLX = e.touches ? e.touches[0].clientX : e.clientX;
+      psLY = e.touches ? e.touches[0].clientY : e.clientY;
+      cv.style.cursor = 'grabbing';
+      return;
+    }
+    if (psTool === 'zoom') {
+      const alt = e.altKey || e.shiftKey;
+      psZoom = alt ? Math.max(0.1, psZoom / 1.25) : Math.min(4, psZoom * 1.25);
+      drawPS();
+      return;
+    }
+    /* pen */
+    const auto = document.getElementById('ps-auto-add').checked;
+    if (auto) {
+      const near = nearestPS(x, y, 10 / psZoom);
+      if (near > 0) {
+        penPushHistory();
+        penPts.splice(near, 1);
+        drawPS();
+        psHist('Delete point');
+        return;
+      }
+    }
+    if (penPts.length > 2) {
+      const d0 = Math.hypot(x - penPts[0][0], y - penPts[0][1]);
+      if (d0 < 12 / psZoom) {
+        penClosed = true;
+        drawPS();
+        psHist('Close path');
+        toast('Path closed — Apply Cut চাপুন');
+        return;
+      }
+    }
+    penPushHistory();
+    if (e.shiftKey && penPts.length) {
+      const last = penPts[penPts.length - 1];
+      const dx = Math.abs(x - last[0]), dy = Math.abs(y - last[1]);
+      penPts.push(dx > dy ? [x, last[1]] : [last[0], y]);
+    } else {
+      penPts.push([x, y]);
+    }
+    drawPS();
+    psHist('New Anchor Point');
+  };
+  const onMove = e => {
+    if (!psDrag || psTool !== 'hand') return;
+    e.preventDefault();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    stage.scrollLeft -= (cx - psLX);
+    stage.scrollTop -= (cy - psLY);
+    psLX = cx; psLY = cy;
+  };
+  const onUp = () => {
+    if (psDrag) {
+      psDrag = false;
+      if (psTool === 'hand') cv.style.cursor = 'grab';
+    }
+  };
+  cv.addEventListener('mousedown', onDown);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+  cv.addEventListener('touchstart', onDown, { passive: false });
+  cv.addEventListener('touchmove', onMove, { passive: false });
+  cv.addEventListener('touchend', onUp);
+  cv.addEventListener('dblclick', e => {
+    e.preventDefault();
+    if (penPts.length >= 3) {
+      penClosed = true;
+      drawPS();
+      psHist('Close path');
+      toast('Path closed — Apply Cut চাপুন');
+    }
+  });
+  stage.addEventListener('wheel', e => {
+    if (!penSrc) return;
+    e.preventDefault();
+    psZoom = e.deltaY > 0 ? Math.max(0.1, psZoom / 1.1) : Math.min(4, psZoom * 1.1);
+    drawPS();
+  }, { passive: false });
+  window.addEventListener('keydown', e => {
+    if (document.getElementById('ps-workspace').classList.contains('hidden')) return;
+    if (e.key === 'p' || e.key === 'P') setPSTool('pen');
+    if (e.key === 'h' || e.key === 'H') setPSTool('hand');
+    if (e.key === 'z' || e.key === 'Z') setPSTool('zoom');
+    if (e.key === 'Escape') closePS();
+  });
+}
+function openPSWorkspace(srcCanvas, onDone) { openPenModal(srcCanvas, onDone); }
+
+function pushToStudio(dataUrl, fmt) {
+  try {
+    const key = 'mcts_studio_inbox';
+    const list = JSON.parse(localStorage.getItem(key) || '[]');
+    list.push({ image: dataUrl, fmt: fmt || 'passport', t: Date.now() });
+    localStorage.setItem(key, JSON.stringify(list.slice(-10)));
+    toast('স্টুডিও লেআউটে পাঠানো হয়েছে — ট্যাব খুলুন');
+    location.hash = 'studio-layout';
+  } catch (e) { toast('সেভ করা যায়নি', 'err'); }
+}
+function drawFitted(ctx, img, dx, dy, dw, dh, zoom, ox, oy, tilt) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(dx, dy, dw, dh); ctx.clip();
+  const cx = dx + dw / 2, cy = dy + dh / 2;
+  ctx.translate(cx, cy);
+  if (tilt) ctx.rotate(tilt * Math.PI / 180);
+  const scale = zoom * Math.max(dw / img.width, dh / img.height);
+  const iw = img.width * scale, ih = img.height * scale;
+  ctx.drawImage(img, -iw / 2 + (ox || 0), -ih / 2 + (oy || 0), iw, ih);
+  ctx.restore();
+}
+function canvasBlob(cv, type, q) {
+  return new Promise(r => cv.toBlob(r, type || 'image/jpeg', q == null ? 0.92 : q));
+}
+function saveBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+}
+async function saveCanvas(cv, name, fmt) {
+  const b = await canvasBlob(cv, fmt === 'png' ? 'image/png' : 'image/jpeg', 0.92);
+  saveBlob(b, name + (fmt === 'png' ? '.png' : '.jpg'));
+}
+function savePDFFromCanvas(a4, name) {
+  if (!window.jspdf) { toast('jsPDF লোড হয়নি', 'err'); return; }
+  const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [a4.wmm, a4.hmm], orientation: a4.wmm > a4.hmm ? 'l' : 'p' });
+  pdf.addImage(a4.cv.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, a4.wmm, a4.hmm, undefined, 'FAST');
+  pdf.save(name + '.pdf');
+}
+async function printA4(cv, wmm, hmm) {
+  const blob = await canvasBlob(cv, 'image/png');
+  const url = URL.createObjectURL(blob);
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  const d = f.contentWindow.document;
+  d.open();
+  d.write('<!doctype html><html><head><title>Print</title><style>@page{size:' + wmm + 'mm ' + hmm + 'mm;margin:0}html,body{margin:0}img{display:block;width:' + wmm + 'mm;height:' + hmm + 'mm}</style></head><body><img id="i" src="' + url + '"></body></html>');
+  d.close();
+  const img = d.getElementById('i');
+  const go = () => setTimeout(() => {
+    f.contentWindow.focus(); f.contentWindow.print();
+    setTimeout(() => { f.remove(); URL.revokeObjectURL(url); }, 60000);
+  }, 200);
+  if (img.complete) go(); else img.onload = go;
+}
+function makePaper(wmm, hmm, dpi) {
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(wmm / MM * dpi);
+  cv.height = Math.round(hmm / MM * dpi);
+  const x = cv.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);
+  x.imageSmoothingQuality = 'high';
+  return { cv, x, wmm, hmm, dpi, k: dpi / MM };
+}
+
+/* ---------- chips helper ---------- */
+function wireChips(root, onChange) {
+  const btns = $$('.chip', root);
+  btns.forEach(b => b.onclick = () => {
+    btns.forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    onChange(b.dataset.v);
+  });
+  return () => (btns.find(b => b.classList.contains('on')) || btns[0]).dataset.v;
+}
+
+/* ========== 1 AI Joint ========== */
+function initAIJoint() {
+  let lang = 'bn', dress = 'keep', bg = 'white';
+  $$('[data-aj-lang]').forEach(b => b.onclick = () => {
+    $$('[data-aj-lang]').forEach(x => x.classList.toggle('on', x === b));
+    lang = b.dataset.ajLang; build();
+  });
+  const getDress = wireChips($('#aj-dress'), v => { dress = v; build(); });
+  const getBg = wireChips($('#aj-bg'), v => { bg = v; build(); });
+  $('#aj-face').onchange = build;
+  function build() {
+    dress = getDress(); bg = getBg();
+    const face = $('#aj-face').checked;
+    const bgMap = { white: { bn: 'সাদা', en: 'pure white' }, blue: { bn: 'হালকা নীল', en: 'light blue' }, gray: { bn: 'হালকা ধূসর', en: 'light gray' } };
+    const dressBn = { keep: 'দুইজনের মূল পোশাক অপরিবর্তিত রাখুন', formal: 'বাম ব্যক্তিকে ফরমাল কোট-টাই ও ডান ব্যক্তিকে শাড়ি/ফরমাল পোশাকে রাখুন', shirt: 'উভয়কে পরিষ্কার শার্ট বা সালোয়ার কামিজে রাখুন' };
+    const dressEn = { keep: 'keep original clothing of both persons unchanged', formal: 'dress left person in formal coat and tie, right person in formal attire or saree', shirt: 'dress both in clean formal shirt or salwar kameez' };
+    const faceBn = face ? 'মুখের স্বাভাবিক গঠন, ত্বকের রং ও পরিচয় সম্পূর্ণ অপরিবর্তিত রাখুন।' : '';
+    const faceEn = face ? 'Keep facial features, skin tone and identity completely unchanged.' : '';
+    if (lang === 'bn') {
+      $('#aj-out').value = 'দুটি আলাদা ছবির দুই ব্যক্তিকে পাশাপাশি বসিয়ে একটি প্রফেশনাল জয়েন্ট পাসপোর্ট ফটো তৈরি করুন। আউটপুট অনুপাত ৫:৪ (১.৯ × ১.৫ ইঞ্চি ব্যাংক স্ট্যান্ডার্ড)। ব্যাকগ্রাউন্ড ' + bgMap[bg].bn + '। ' + dressBn[dress] + '। ' + faceBn + ' স্টুডিও লাইটিং, তীক্ষ্ণ ফোকাস, কাঁধ পর্যন্ত ফ্রেম। কোনো টেক্সট বা ওয়াটারমার্ক যোগ করবেন না।';
+    } else {
+      $('#aj-out').value = 'Create a professional joint passport photo by placing the two people from the two separate images side by side. Output aspect ratio 5:4 (bank standard 1.9 × 1.5 inch). Background: ' + bgMap[bg].en + '. ' + dressEn[dress] + '. ' + faceEn + ' Studio lighting, sharp focus, frame from shoulders up. No text or watermark.';
+    }
+  }
+  build();
+  $('#aj-copy').onclick = async () => {
+    const ok = await copyText($('#aj-out').value);
+    toast(ok ? 'প্রম্পট কপি হয়েছে! Google খুলছে…' : 'কপি হয়নি', ok ? 'ok' : 'err');
+    if (ok) window.open('https://google.com', '_blank', 'noopener');
+  };
+}
+
+/* ========== 2 AI Passport ========== */
+function initAIPassport() {
+  let size = 'passport', dress = 'keep', bg = 'white';
+  const getSize = wireChips($('#ap-size'), v => { size = v; build(); });
+  const getDress = wireChips($('#ap-dress'), v => { dress = v; build(); });
+  const getBg = wireChips($('#ap-bg'), v => { bg = v; build(); });
+  function build() {
+    size = getSize(); dress = getDress(); bg = getBg();
+    const sizeTxt = size === 'passport' ? '1.5 × 1.9 inches (passport photo)' : '22 × 27 mm (stamp size photo)';
+    const bgMap = { white: 'pure white', blue: 'light blue', gray: 'light gray' };
+    const dressMap = {
+      keep: 'keep the original clothing unchanged',
+      coat: 'change clothing to formal coat and tie or blazer',
+      shirt: 'change clothing to a clean formal shirt',
+      saree: 'change clothing to formal saree or salwar kameez'
+    };
+    $('#ap-out').value = 'Create a professional studio ' + sizeTxt + ' from this portrait. Background: ' + bgMap[bg] + '. ' + dressMap[dress] + '. Keep the face, skin tone and identity natural and unchanged. Neutral expression, sharp focus, even studio lighting, head and shoulders only. No text, no watermark, correct aspect ratio.';
+  }
+  build();
+  $('#ap-copy').onclick = async () => {
+    const ok = await copyText($('#ap-out').value);
+    toast(ok ? 'প্রম্পট কপি হয়েছে! Google খুলছে…' : 'কপি হয়নি', ok ? 'ok' : 'err');
+    if (ok) window.open('https://google.com', '_blank', 'noopener');
+  };
+}
+
+/* ========== 3 Manual Joint ========== */
+function initManualJoint() {
+  const JOINT_W = Math.round(1.9 * DPI), JOINT_H = Math.round(1.5 * DPI);
+  const sides = {
+    left: { src: null, rot: 0, flip: false, ox: 0, oy: 0 },
+    right: { src: null, rot: 0, flip: false, ox: 0, oy: 0 }
+  };
+  function setupSide(side) {
+    const pre = side === 'left' ? 'mj-l' : 'mj-r';
+    const drop = $('#mj-' + side + '-drop');
+    drop.innerHTML = dzHTML(side === 'left' ? 'বাম ব্যক্তির ছবি' : 'ডান ব্যক্তির ছবি');
+    wireDZ(drop, f => fileToCanvas(f).then(c => {
+      sides[side].src = c; sides[side].rot = 0; sides[side].flip = false; sides[side].ox = 0; sides[side].oy = 0;
+      drop.classList.add('hidden');
+      $('#mj-' + side + '-ctrl').classList.remove('hidden');
+      renderSide(side); compose();
+    }).catch(loadErr));
+    $('#' + pre + '-rot').onclick = () => {
+      if (!sides[side].src) return;
+      sides[side].src = rotate90(sides[side].src);
+      renderSide(side); compose();
+    };
+    $('#' + pre + '-flip').onclick = () => {
+      if (!sides[side].src) return;
+      sides[side].src = flipH(sides[side].src);
+      renderSide(side); compose();
+    };
+    let tool = 'hand';
+    sides[side].path = [];
+    const handBtn = $('#' + pre + '-hand');
+    const penBtn = $('#' + pre + '-pen');
+    const applyCutBtn = $('#' + pre + '-applycut');
+    const clearPathBtn = $('#' + pre + '-clearpath');
+    function setTool(t) {
+      tool = t;
+      if (handBtn) handBtn.classList.toggle('on', t === 'hand');
+      if (penBtn) penBtn.classList.toggle('on', t === 'pen');
+      const cvEl = $('#mj-' + side + '-cv');
+      if (cvEl) cvEl.style.cursor = t === 'hand' ? 'grab' : 'crosshair';
+      if (applyCutBtn) applyCutBtn.style.display = (sides[side].path && sides[side].path.length >= 3) ? '' : 'none';
+      if (clearPathBtn) clearPathBtn.style.display = (sides[side].path && sides[side].path.length) ? '' : 'none';
+    }
+    function showBgFill() {
+      const fill = $('#' + pre + '-bgfill');
+      if (fill) fill.classList.remove('hidden');
+    }
+    if (handBtn) handBtn.onclick = () => setTool('hand');
+    if (penBtn) penBtn.onclick = () => {
+      if (!sides[side].src) return;
+      openPenModal(sides[side].src, cut => {
+        sides[side].src = cut;
+        sides[side].path = [];
+        setTool('hand');
+        showBgFill();
+        renderSide(side); compose();
+        toast('Photoshop cut প্রয়োগ হয়েছে');
+      });
+    };
+    const rmbgBtn = $('#' + pre + '-rmbg');
+    if (rmbgBtn) rmbgBtn.onclick = () => {
+      if (!sides[side].src) return;
+      sides[side].src = autoBgRemove(sides[side].src, 48);
+      sides[side].path = [];
+      setTool('hand');
+      showBgFill();
+      renderSide(side); compose();
+      toast('অটো BG রিমুভ — নতুন ব্যাকগ্রাউন্ড দিন');
+    };
+    if (applyCutBtn) applyCutBtn.onclick = () => {
+      if (!sides[side].src || !sides[side].path || sides[side].path.length < 3) {
+        toast('কমপক্ষে ৩টি পয়েন্ট দিন', 'warn'); return;
+      }
+      const cvEl = $('#mj-' + side + '-cv');
+      const sx = sides[side].src.width / cvEl.width;
+      const sy = sides[side].src.height / cvEl.height;
+      const srcPts = sides[side].path.map(p => [p[0] * sx, p[1] * sy]);
+      sides[side].src = cutByPath(sides[side].src, srcPts, { smooth: 40, closed: true });
+      sides[side].path = [];
+      setTool('hand');
+      showBgFill();
+      renderSide(side); compose();
+      toast('Pen cut সম্পন্ন — নতুন ব্যাকগ্রাউন্ড দিন');
+    };
+    if (clearPathBtn) clearPathBtn.onclick = () => {
+      sides[side].path = [];
+      setTool(tool);
+      renderSide(side);
+    };
+    function applySolidBg(hex) {
+      if (!sides[side].src) return;
+      const s = sides[side].src;
+      const cv = document.createElement('canvas');
+      cv.width = s.width; cv.height = s.height;
+      const x = cv.getContext('2d');
+      x.fillStyle = hex || '#ffffff';
+      x.fillRect(0, 0, cv.width, cv.height);
+      x.drawImage(s, 0, 0);
+      sides[side].src = cv;
+      renderSide(side); compose();
+      toast('নতুন ব্যাকগ্রাউন্ড প্রয়োগ হয়েছে');
+    }
+    const applyBgBtn = $('#' + pre + '-applybg');
+    if (applyBgBtn) applyBgBtn.onclick = () => {
+      const c = $('#' + pre + '-newbg');
+      applySolidBg(c ? c.value : '#ffffff');
+    };
+    document.querySelectorAll('.mj-' + (side === 'left' ? 'l' : 'r') + '-swatch').forEach(b => {
+      b.onclick = () => {
+        const hex = b.getAttribute('data-bg');
+        const c = $('#' + pre + '-newbg');
+        if (c) c.value = hex;
+        applySolidBg(hex);
+      };
+    });
+    const bumpZoom = (delta) => {
+      const z = $('#' + pre + '-z');
+      if (!z) return;
+      z.value = Math.min(250, Math.max(50, +z.value + delta));
+      $('#' + pre + '-z-v').textContent = (+z.value / 100).toFixed(2);
+      renderSide(side); compose();
+    };
+    const zin = $('#' + pre + '-zin'), zout = $('#' + pre + '-zout');
+    if (zin) zin.onclick = () => bumpZoom(10);
+    if (zout) zout.onclick = () => bumpZoom(-10);
+    $('#' + pre + '-del').onclick = () => {
+      sides[side].src = null;
+      sides[side].path = [];
+      drop.classList.remove('hidden');
+      $('#mj-' + side + '-ctrl').classList.add('hidden');
+      compose();
+    };
+    ['b','c','s','z','t','scale'].forEach(k => {
+      const el = $('#' + pre + '-' + k);
+      if (!el) return;
+      el.oninput = () => {
+        let v = el.value;
+        if (k === 'z') v = (+v / 100).toFixed(2);
+        if (k === 'scale') v = v;
+        $('#' + pre + '-' + k + '-v').textContent = v;
+        renderSide(side); compose();
+      };
+    });
+    const cv = $('#mj-' + side + '-cv');
+    let drag = false, lx = 0, ly = 0;
+    const pos = e => {
+      const r = cv.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return [(t.clientX - r.left) * (cv.width / r.width), (t.clientY - r.top) * (cv.height / r.height)];
+    };
+    cv.style.cursor = 'grab';
+    function canvasToSrc(px, py) {
+      /* points stored in display-canvas coords; cut maps via src size ratio in apply */
+      return [px, py];
+    }
+    cv.addEventListener('mousedown', e => {
+      if (!sides[side].src) return;
+      const p = pos(e);
+      if (tool === 'pen') {
+        if (!sides[side].path) sides[side].path = [];
+        if (sides[side].path.length > 2) {
+          const d = Math.hypot(p[0] - sides[side].path[0][0], p[1] - sides[side].path[0][1]);
+          if (d < 14) {
+            /* close path */
+            setTool('pen');
+            renderSide(side);
+            if (applyCutBtn) applyCutBtn.style.display = '';
+            toast('পাথ বন্ধ — Apply Cut চাপুন');
+            return;
+          }
+        }
+        sides[side].path.push(canvasToSrc(p[0], p[1]));
+        setTool('pen');
+        renderSide(side);
+        return;
+      }
+      if (tool !== 'hand') return;
+      drag = true; cv.style.cursor = 'grabbing';
+      lx = p[0]; ly = p[1];
+    });
+    window.addEventListener('mousemove', e => {
+      if (!drag || !sides[side].src || tool !== 'hand') return;
+      const p = pos(e);
+      sides[side].ox += p[0] - lx; sides[side].oy += p[1] - ly;
+      lx = p[0]; ly = p[1];
+      renderSide(side); compose();
+    });
+    window.addEventListener('mouseup', () => {
+      if (drag) { drag = false; if (tool === 'hand') cv.style.cursor = 'grab'; }
+    });
+    cv.addEventListener('touchstart', e => {
+      if (!sides[side].src) return;
+      const p = pos(e);
+      if (tool === 'pen') {
+        e.preventDefault();
+        if (!sides[side].path) sides[side].path = [];
+        sides[side].path.push(canvasToSrc(p[0], p[1]));
+        setTool('pen');
+        renderSide(side);
+        return;
+      }
+      if (tool !== 'hand') return;
+      drag = true; lx = p[0]; ly = p[1];
+    }, { passive: false });
+    cv.addEventListener('touchmove', e => {
+      if (!drag || !sides[side].src || tool !== 'hand') return;
+      e.preventDefault();
+      const p = pos(e);
+      sides[side].ox += p[0] - lx; sides[side].oy += p[1] - ly;
+      lx = p[0]; ly = p[1];
+      renderSide(side); compose();
+    }, { passive: false });
+    cv.addEventListener('touchend', () => { drag = false; });
+    cv.addEventListener('wheel', e => {
+      if (!sides[side].src) return;
+      e.preventDefault();
+      bumpZoom(e.deltaY > 0 ? -8 : 8);
+    }, { passive: false });
+  }
+  function getSideParams(side) {
+    const pre = side === 'left' ? 'mj-l' : 'mj-r';
+    return {
+      b: +$('#' + pre + '-b').value / 100,
+      c: +$('#' + pre + '-c').value / 100,
+      s: +$('#' + pre + '-s').value / 100,
+      z: +$('#' + pre + '-z').value / 100,
+      t: +$('#' + pre + '-t').value,
+      scale: +$('#' + pre + '-scale').value / 100
+    };
+  }
+  function processSide(side) {
+    const s = sides[side];
+    if (!s.src) return null;
+    const p = getSideParams(side);
+    let img = adjust(s.src, { b: p.b, c: p.c, s: p.s });
+    const tol = +$('#mj-tol').value;
+    if (tol > 0) img = replaceBG(img, $('#mj-bg').value, tol);
+    return { img, z: p.z * p.scale, t: p.t, ox: s.ox, oy: s.oy };
+  }
+  function renderSide(side) {
+    const data = processSide(side);
+    if (!data) return;
+    const cv = $('#mj-' + side + '-cv');
+    const maxW = 320;
+    const sc = Math.min(1, maxW / data.img.width);
+    cv.width = Math.round(data.img.width * sc);
+    cv.height = Math.round(data.img.height * sc);
+    const x = cv.getContext('2d');
+    x.fillStyle = $('#mj-bg').value;
+    x.fillRect(0, 0, cv.width, cv.height);
+    drawFitted(x, data.img, 0, 0, cv.width, cv.height, data.z, data.ox * sc, data.oy * sc, data.t);
+    const path = sides[side].path;
+    if (path && path.length) {
+      x.beginPath();
+      x.moveTo(path[0][0], path[0][1]);
+      for (let i = 1; i < path.length; i++) x.lineTo(path[i][0], path[i][1]);
+      if (path.length >= 3) {
+        x.closePath();
+        x.fillStyle = 'rgba(5,150,105,0.2)';
+        x.fill();
+      }
+      x.strokeStyle = '#10b981';
+      x.lineWidth = 2;
+      x.setLineDash([5, 4]);
+      x.stroke();
+      x.setLineDash([]);
+      path.forEach((p, i) => {
+        const r = i === 0 ? 7 : 5;
+        x.beginPath();
+        x.moveTo(p[0], p[1] - r); x.lineTo(p[0] + r, p[1]); x.lineTo(p[0], p[1] + r); x.lineTo(p[0] - r, p[1]);
+        x.closePath();
+        x.fillStyle = i === 0 ? '#fbbf24' : '#fff';
+        x.fill();
+        x.strokeStyle = '#0f172a';
+        x.lineWidth = 1.5;
+        x.stroke();
+      });
+    }
+  }
+  function composeOne() {
+    const L = processSide('left'), R = processSide('right');
+    const cv = document.createElement('canvas');
+    cv.width = JOINT_W; cv.height = JOINT_H;
+    const x = cv.getContext('2d');
+    x.fillStyle = $('#mj-bg').value;
+    x.fillRect(0, 0, cv.width, cv.height);
+    const half = JOINT_W / 2;
+    if (L) drawFitted(x, L.img, 0, 0, half, JOINT_H, L.z, L.ox, L.oy, L.t);
+    if (R) drawFitted(x, R.img, half, 0, half, JOINT_H, R.z, R.ox, R.oy, R.t);
+    const bw = +$('#mj-border').value;
+    if (bw > 0) {
+      x.strokeStyle = '#000'; x.lineWidth = bw * 2;
+      x.strokeRect(bw, bw, cv.width - bw * 2, cv.height - bw * 2);
+      x.beginPath(); x.moveTo(half, 0); x.lineTo(half, JOINT_H); x.stroke();
+    }
+    return cv;
+  }
+  function compose() {
+    const one = composeOne();
+    const prev = $('#mj-prev');
+    const sc = Math.min(1, 280 / one.width);
+    prev.width = Math.round(one.width * sc);
+    prev.height = Math.round(one.height * sc);
+    prev.getContext('2d').drawImage(one, 0, 0, prev.width, prev.height);
+  }
+  $('#mj-border').oninput = () => { $('#mj-border-v').textContent = $('#mj-border').value; compose(); };
+  $('#mj-tol').oninput = () => { $('#mj-tol-v').textContent = $('#mj-tol').value; if (sides.left.src) renderSide('left'); if (sides.right.src) renderSide('right'); compose(); };
+  $('#mj-bg').oninput = () => { if (sides.left.src) renderSide('left'); if (sides.right.src) renderSide('right'); compose(); };
+  setupSide('left'); setupSide('right');
+  const need = () => {
+    if (!sides.left.src && !sides.right.src) { toast('আগে ছবি আপলোড করুন', 'warn'); return false; }
+    return true;
+  };
+  $('#mj-jpg').onclick = () => { if (need()) saveCanvas(composeOne(), 'Joint-Photo'); };
+  $('#mj-pdf').onclick = () => {
+    if (!need()) return;
+    const rows = Math.min(7, Math.max(1, +$('#mj-rows').value || 4));
+    const cols = Math.min(4, Math.max(1, +$('#mj-cols').value || 2));
+    const one = composeOne();
+    const paper = makePaper(210, 297, DPI);
+    const gap = 3, margin = 8;
+    const cellW = (210 - margin * 2 - gap * (cols - 1)) / cols;
+    const cellH = cellW * (1.5 / 1.9);
+    let idx = 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = margin + c * (cellW + gap);
+      const y = margin + r * (cellH + gap);
+      if (y + cellH > 297 - margin) continue;
+      paper.x.drawImage(one, x * paper.k, y * paper.k, cellW * paper.k, cellH * paper.k);
+      idx++;
+    }
+    savePDFFromCanvas(paper, 'Joint-A4');
+  };
+  $('#mj-print').onclick = async () => {
+    if (!need()) return;
+    const rows = Math.min(7, Math.max(1, +$('#mj-rows').value || 4));
+    const cols = Math.min(4, Math.max(1, +$('#mj-cols').value || 2));
+    const one = composeOne();
+    const paper = makePaper(210, 297, 150);
+    const gap = 3, margin = 8;
+    const cellW = (210 - margin * 2 - gap * (cols - 1)) / cols;
+    const cellH = cellW * (1.5 / 1.9);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = margin + c * (cellW + gap);
+      const y = margin + r * (cellH + gap);
+      if (y + cellH > 297 - margin) continue;
+      paper.x.drawImage(one, x * paper.k, y * paper.k, cellW * paper.k, cellH * paper.k);
+    }
+    await printA4(paper.cv, 210, 297);
+  };
+  $('#mj-to-studio').onclick = () => {
+    if (!need()) return;
+    const one = composeOne();
+    pushToStudio(one.toDataURL('image/png'), 'joint');
+  };
+}
+
+/* ========== 4 Manual Passport ========== */
+function initManualPassport() {
+  let mode = 'passport';
+  let src = null, ox = 0, oy = 0;
+  const sizes = {
+    passport: { wIn: 1.5, hIn: 1.9 },
+    stamp: { wIn: 22 / MM, hIn: 27 / MM }
+  };
+  const getMode = wireChips($('#mp-size'), v => { mode = v; refresh(); });
+  const drop = $('#mp-drop');
+  drop.innerHTML = dzHTML('ছবি আপলোড করুন');
+  wireDZ(drop, f => fileToCanvas(f).then(c => {
+    src = c; ox = 0; oy = 0;
+    drop.classList.add('hidden'); $('#mp-ed').classList.remove('hidden');
+    refresh();
+  }).catch(loadErr));
+
+  function pxSize() {
+    mode = getMode();
+    const s = sizes[mode];
+    return { w: Math.round(s.wIn * DPI), h: Math.round(s.hIn * DPI), wIn: s.wIn, hIn: s.hIn };
+  }
+  function process() {
+    if (!src) return null;
+    let img = adjust(src, {
+      b: +$('#mp-b').value / 100,
+      c: +$('#mp-c').value / 100,
+      s: +$('#mp-s').value / 100
+    });
+    const tol = +$('#mp-tol').value;
+    if (tol > 0) img = replaceBG(img, $('#mp-bg').value, tol);
+    const sz = pxSize();
+    const out = document.createElement('canvas');
+    out.width = sz.w; out.height = sz.h;
+    const x = out.getContext('2d');
+    x.fillStyle = $('#mp-bg').value;
+    x.fillRect(0, 0, sz.w, sz.h);
+    const z = (+$('#mp-zoom').value / 100) * (+$('#mp-scale').value / 100);
+    const tilt = +$('#mp-tilt').value;
+    drawFitted(x, img, 0, 0, sz.w, sz.h, z, ox, oy, tilt);
+    const bw = +$('#mp-border').value;
+    if (bw > 0) {
+      x.strokeStyle = '#000'; x.lineWidth = bw * 2;
+      x.strokeRect(bw, bw, sz.w - bw * 2, sz.h - bw * 2);
+    }
+    return out;
+  }
+  function refresh() {
+    const out = process();
+    if (!out) return;
+    const prev = $('#mp-prev');
+    const sc = Math.min(1, 160 / out.width);
+    prev.width = Math.round(out.width * sc);
+    prev.height = Math.round(out.height * sc);
+    prev.getContext('2d').drawImage(out, 0, 0, prev.width, prev.height);
+    const cv = $('#mp-cv');
+    const maxW = 360;
+    const sc2 = Math.min(1, maxW / src.width);
+    cv.width = Math.round(src.width * sc2);
+    cv.height = Math.round(src.height * sc2);
+    const x = cv.getContext('2d');
+    x.drawImage(src, 0, 0, cv.width, cv.height);
+    const sz = pxSize();
+    const ratio = sz.w / sz.h;
+    let rw = cv.width * 0.7, rh = rw / ratio;
+    if (rh > cv.height * 0.7) { rh = cv.height * 0.7; rw = rh * ratio; }
+    x.strokeStyle = '#059669'; x.lineWidth = 2; x.setLineDash([5, 3]);
+    x.strokeRect((cv.width - rw) / 2, (cv.height - rh) / 2, rw, rh);
+    x.setLineDash([]);
+    if (mpPath && mpPath.length) {
+      x.beginPath();
+      x.moveTo(mpPath[0][0], mpPath[0][1]);
+      for (let i = 1; i < mpPath.length; i++) x.lineTo(mpPath[i][0], mpPath[i][1]);
+      if (mpPath.length >= 3) { x.closePath(); x.fillStyle = 'rgba(5,150,105,0.2)'; x.fill(); }
+      x.strokeStyle = '#10b981'; x.lineWidth = 2; x.setLineDash([5, 4]); x.stroke(); x.setLineDash([]);
+      mpPath.forEach((p, i) => {
+        const r = i === 0 ? 7 : 5;
+        x.beginPath();
+        x.moveTo(p[0], p[1] - r); x.lineTo(p[0] + r, p[1]); x.lineTo(p[0], p[1] + r); x.lineTo(p[0] - r, p[1]);
+        x.closePath();
+        x.fillStyle = i === 0 ? '#fbbf24' : '#fff'; x.fill();
+        x.strokeStyle = '#0f172a'; x.lineWidth = 1.5; x.stroke();
+      });
+    }
+  }
+  ['mp-b','mp-c','mp-s','mp-zoom','mp-tilt','mp-tol','mp-border','mp-scale'].forEach(id => {
+    const el = $('#' + id);
+    if (!el) return;
+    el.oninput = () => {
+      let v = el.value;
+      if (id === 'mp-zoom') v = (+v / 100).toFixed(2);
+      const vid = $('#' + id + '-v');
+      if (vid) vid.textContent = v;
+      refresh();
+    };
+  });
+  $('#mp-bg').oninput = refresh;
+  $('#mp-rot').onclick = () => { if (!src) return; src = rotate90(src); refresh(); };
+  let mpTool = 'hand';
+  let mpPath = [];
+  const mpHand = $('#mp-hand'), mpPen = $('#mp-pen');
+  const mpApplyCut = $('#mp-applycut'), mpClearPath = $('#mp-clearpath');
+  function setMpTool(t) {
+    mpTool = t;
+    if (mpHand) mpHand.classList.toggle('on', t === 'hand');
+    if (mpPen) mpPen.classList.toggle('on', t === 'pen');
+    const cvEl = $('#mp-cv');
+    if (cvEl) cvEl.style.cursor = t === 'hand' ? 'grab' : 'crosshair';
+    if (mpApplyCut) mpApplyCut.style.display = mpPath.length >= 3 ? '' : 'none';
+    if (mpClearPath) mpClearPath.style.display = mpPath.length ? '' : 'none';
+  }
+  function mpShowBgFill() {
+    const f = $('#mp-bgfill');
+    if (f) f.classList.remove('hidden');
+  }
+  if (mpHand) mpHand.onclick = () => setMpTool('hand');
+  if (mpPen) mpPen.onclick = () => {
+    if (!src) return;
+    openPenModal(src, cut => {
+      src = cut;
+      mpPath = [];
+      setMpTool('hand');
+      mpShowBgFill();
+      refresh();
+      toast('Photoshop cut প্রয়োগ হয়েছে');
+    });
+  };
+  if ($('#mp-rmbg')) $('#mp-rmbg').onclick = () => {
+    if (!src) return;
+    src = autoBgRemove(src, 48);
+    mpPath = [];
+    setMpTool('hand');
+    mpShowBgFill();
+    refresh();
+    toast('অটো BG রিমুভ — নতুন ব্যাকগ্রাউন্ড দিন');
+  };
+  if (mpApplyCut) mpApplyCut.onclick = () => {
+    if (!src || mpPath.length < 3) { toast('কমপক্ষে ৩টি পয়েন্ট দিন', 'warn'); return; }
+    const cvEl = $('#mp-cv');
+    const sx = src.width / cvEl.width, sy = src.height / cvEl.height;
+    const pts = mpPath.map(p => [p[0] * sx, p[1] * sy]);
+    src = cutByPath(src, pts, { smooth: 40, closed: true });
+    mpPath = [];
+    setMpTool('hand');
+    mpShowBgFill();
+    refresh();
+    toast('Pen cut সম্পন্ন — নতুন ব্যাকগ্রাউন্ড দিন');
+  };
+  if (mpClearPath) mpClearPath.onclick = () => { mpPath = []; setMpTool(mpTool); refresh(); };
+  function mpApplyBg(hex) {
+    if (!src) return;
+    const cv = document.createElement('canvas');
+    cv.width = src.width; cv.height = src.height;
+    const x = cv.getContext('2d');
+    x.fillStyle = hex || '#ffffff';
+    x.fillRect(0, 0, cv.width, cv.height);
+    x.drawImage(src, 0, 0);
+    src = cv;
+    refresh();
+    toast('নতুন ব্যাকগ্রাউন্ড প্রয়োগ হয়েছে');
+  }
+  if ($('#mp-applybg')) $('#mp-applybg').onclick = () => {
+    const c = $('#mp-newbg');
+    mpApplyBg(c ? c.value : '#ffffff');
+  };
+  document.querySelectorAll('.mp-swatch').forEach(b => {
+    b.onclick = () => {
+      const hex = b.getAttribute('data-bg');
+      const c = $('#mp-newbg');
+      if (c) c.value = hex;
+      mpApplyBg(hex);
+    };
+  });
+  function bumpMpZoom(delta) {
+    const z = $('#mp-zoom');
+    z.value = Math.min(300, Math.max(50, +z.value + delta));
+    $('#mp-zoom-v').textContent = (+z.value / 100).toFixed(2);
+    refresh();
+  }
+  if ($('#mp-zin')) $('#mp-zin').onclick = () => bumpMpZoom(12);
+  if ($('#mp-zout')) $('#mp-zout').onclick = () => bumpMpZoom(-12);
+  $('#mp-del').onclick = () => {
+    src = null; mpPath = [];
+    drop.classList.remove('hidden'); $('#mp-ed').classList.add('hidden');
+  };
+  const cv = $('#mp-cv');
+  let drag = false, lx = 0, ly = 0;
+  cv.style.cursor = 'grab';
+  const pos = e => {
+    const r = cv.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return [(t.clientX - r.left) * (cv.width / r.width), (t.clientY - r.top) * (cv.height / r.height)];
+  };
+  cv.addEventListener('mousedown', e => {
+    if (!src) return;
+    const p = pos(e);
+    if (mpTool === 'pen') {
+      if (mpPath.length > 2) {
+        const d = Math.hypot(p[0] - mpPath[0][0], p[1] - mpPath[0][1]);
+        if (d < 14) { setMpTool('pen'); refresh(); toast('পাথ বন্ধ — Apply Cut চাপুন'); return; }
+      }
+      mpPath.push(p);
+      setMpTool('pen');
+      refresh();
+      return;
+    }
+    if (mpTool !== 'hand') return;
+    drag = true; cv.style.cursor = 'grabbing';
+    lx = p[0]; ly = p[1];
+  });
+  window.addEventListener('mousemove', e => {
+    if (!drag || !src || mpTool !== 'hand') return;
+    const p = pos(e);
+    ox += (p[0] - lx) * 2; oy += (p[1] - ly) * 2;
+    lx = p[0]; ly = p[1]; refresh();
+  });
+  window.addEventListener('mouseup', () => {
+    if (drag) { drag = false; if (mpTool === 'hand') cv.style.cursor = 'grab'; }
+  });
+  cv.addEventListener('touchstart', e => {
+    if (!src) return;
+    const p = pos(e);
+    if (mpTool === 'pen') {
+      e.preventDefault();
+      mpPath.push(p);
+      setMpTool('pen');
+      refresh();
+      return;
+    }
+    if (mpTool !== 'hand') return;
+    drag = true; lx = p[0]; ly = p[1];
+  }, { passive: false });
+  cv.addEventListener('touchmove', e => {
+    if (!drag || !src || mpTool !== 'hand') return; e.preventDefault();
+    const p = pos(e);
+    ox += (p[0] - lx) * 2; oy += (p[1] - ly) * 2;
+    lx = p[0]; ly = p[1]; refresh();
+  }, { passive: false });
+  cv.addEventListener('touchend', () => { drag = false; });
+  cv.addEventListener('wheel', e => {
+    if (!src) return; e.preventDefault();
+    bumpMpZoom(e.deltaY > 0 ? -8 : 8);
+  }, { passive: false });
+
+  const need = () => { if (!src) { toast('আগে ছবি আপলোড করুন', 'warn'); return false; } return true; };
+  $('#mp-jpg').onclick = () => { if (need()) saveCanvas(process(), 'Passport-Photo'); };
+  $('#mp-pdf').onclick = () => {
+    if (!need()) return;
+    const one = process();
+    const rows = Math.min(6, Math.max(1, +$('#mp-rows').value || 3));
+    const cols = Math.min(5, Math.max(1, +$('#mp-cols').value || 4));
+    const sz = pxSize();
+    const paper = makePaper(210, 297, DPI);
+    const gap = 2.5, margin = 8;
+    const cellW = sz.wIn * MM, cellH = sz.hIn * MM;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = margin + c * (cellW + gap);
+      const y = margin + r * (cellH + gap);
+      if (x + cellW > 210 - margin || y + cellH > 297 - margin) continue;
+      paper.x.drawImage(one, x * paper.k, y * paper.k, cellW * paper.k, cellH * paper.k);
+    }
+    savePDFFromCanvas(paper, 'Passport-A4');
+  };
+  $('#mp-to-studio').onclick = () => {
+    if (!need()) return;
+    const one = process();
+    const fmt = getMode() === 'stamp' ? 'stamp' : 'passport';
+    pushToStudio(one.toDataURL('image/png'), fmt);
+  };
+}
+
+/* ========== 5 Studio Layout ========== */
+function initStudioLayout() {
+  const slots = [];
+  const formats = [
+    { id: 'passport', label: 'Passport 1.5×1.9 in', wIn: 1.5, hIn: 1.9 },
+    { id: 'stamp', label: 'Stamp 22×27 mm', wIn: 22 / MM, hIn: 27 / MM },
+    { id: 'joint', label: 'Joint 1.9×1.5 in', wIn: 1.9, hIn: 1.5 }
+  ];
+  const root = $('#sl-slots');
+  function fillSlot(slot, c, fmt) {
+    slot.src = c;
+    if (fmt) {
+      slot.fmt = fmt;
+      const sel = slot.el.querySelector('[data-fmt]');
+      if (sel) sel.value = fmt;
+    }
+    slot.el.querySelector('[data-drop]').classList.add('hidden');
+    slot.el.querySelector('[data-body]').classList.remove('hidden');
+    const th = slot.el.querySelector('[data-th]');
+    const sc = Math.min(1, 140 / c.width);
+    th.width = Math.round(c.width * sc); th.height = Math.round(c.height * sc);
+    th.getContext('2d').drawImage(c, 0, 0, th.width, th.height);
+    layout();
+  }
+  for (let i = 0; i < 10; i++) {
+    const card = document.createElement('div');
+    card.className = 'card space-y-2';
+    card.innerHTML =
+      '<div class="font-bold text-sm">ছবি ' + (i + 1) + '</div>' +
+      '<div data-drop></div>' +
+      '<div data-body class="hidden space-y-2">' +
+        '<canvas data-th class="w-full h-auto rounded border"></canvas>' +
+        '<select data-fmt class="inp !py-1.5 text-sm">' + formats.map(f => '<option value="' + f.id + '">' + f.label + '</option>').join('') + '</select>' +
+        '<div class="flex items-center gap-2 text-sm"><button data-minus class="btn btn-ghost !px-2">−</button><span data-n class="font-bold w-6 text-center">1</span><button data-plus class="btn btn-ghost !px-2">+</button><button data-del class="btn btn-danger !px-2 ml-auto">×</button></div>' +
+      '</div>';
+    root.appendChild(card);
+    const slot = { i, src: null, fmt: 'passport', copies: 1, el: card };
+    slots.push(slot);
+    const drop = card.querySelector('[data-drop]');
+    drop.innerHTML = dzHTML('আপলোড');
+    wireDZ(drop, f => fileToCanvas(f).then(c => fillSlot(slot, c)).catch(loadErr));
+    card.querySelector('[data-fmt]').onchange = e => { slot.fmt = e.target.value; layout(); };
+    card.querySelector('[data-minus]').onclick = () => { slot.copies = Math.max(1, slot.copies - 1); card.querySelector('[data-n]').textContent = slot.copies; layout(); };
+    card.querySelector('[data-plus]').onclick = () => { slot.copies = Math.min(20, slot.copies + 1); card.querySelector('[data-n]').textContent = slot.copies; layout(); };
+    card.querySelector('[data-del]').onclick = () => {
+      slot.src = null; slot.copies = 1;
+      drop.classList.remove('hidden');
+      card.querySelector('[data-body]').classList.add('hidden');
+      card.querySelector('[data-n]').textContent = '1';
+      layout();
+    };
+  }
+  function loadInbox() {
+    try {
+      const key = 'mcts_studio_inbox';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!list.length) return;
+      list.forEach(item => {
+        const empty = slots.find(s => !s.src);
+        if (!empty || !item.image) return;
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth; c.height = img.naturalHeight;
+          c.getContext('2d').drawImage(img, 0, 0);
+          fillSlot(empty, c, item.fmt || 'passport');
+        };
+        img.src = item.image;
+      });
+      localStorage.removeItem(key);
+    } catch (_) {}
+  }
+  window.addEventListener('hashchange', () => {
+    if ((location.hash || '').replace('#', '') === 'studio-layout') loadInbox();
+  });
+  loadInbox();
+  function items() {
+    const list = [];
+    slots.forEach(s => {
+      if (!s.src) return;
+      const f = formats.find(x => x.id === s.fmt) || formats[0];
+      for (let n = 0; n < s.copies; n++) list.push({ src: s.src, wIn: f.wIn, hIn: f.hIn });
+    });
+    return list;
+  }
+  function layout() {
+    const list = items();
+    const paper = makePaper(210, 297, 120);
+    const margin = 6, gap = 2;
+    let x = margin, y = margin, maxH = 0, overflow = false;
+    const border = $('#sl-border').checked;
+    list.forEach(it => {
+      const w = it.wIn * MM, h = it.hIn * MM;
+      if (x + w > 210 - margin) { x = margin; y += maxH + gap; maxH = 0; }
+      if (y + h > 297 - margin) { overflow = true; return; }
+      const pw = w * paper.k, ph = h * paper.k;
+      paper.x.fillStyle = '#fff';
+      paper.x.fillRect(x * paper.k, y * paper.k, pw, ph);
+      const sc = Math.min(pw / it.src.width, ph / it.src.height);
+      const dw = it.src.width * sc, dh = it.src.height * sc;
+      paper.x.drawImage(it.src, x * paper.k + (pw - dw) / 2, y * paper.k + (ph - dh) / 2, dw, dh);
+      if (border) {
+        paper.x.strokeStyle = '#000'; paper.x.lineWidth = 1.5;
+        paper.x.strokeRect(x * paper.k + 0.5, y * paper.k + 0.5, pw - 1, ph - 1);
+      }
+      x += w + gap; maxH = Math.max(maxH, h);
+    });
+    $('#sl-warn').classList.toggle('hidden', !overflow);
+    const prev = $('#sl-prev');
+    const sc = Math.min(1, 360 / paper.cv.width);
+    prev.width = Math.round(paper.cv.width * sc);
+    prev.height = Math.round(paper.cv.height * sc);
+    prev.getContext('2d').drawImage(paper.cv, 0, 0, prev.width, prev.height);
+    return { overflow, list };
+  }
+  $('#sl-border').onchange = layout;
+  function buildA4() {
+    const list = items();
+    if (!list.length) { toast('আগে ছবি যোগ করুন', 'warn'); return null; }
+    const paper = makePaper(210, 297, DPI);
+    const margin = 6, gap = 2;
+    let x = margin, y = margin, maxH = 0;
+    const border = $('#sl-border').checked;
+    list.forEach(it => {
+      const w = it.wIn * MM, h = it.hIn * MM;
+      if (x + w > 210 - margin) { x = margin; y += maxH + gap; maxH = 0; }
+      if (y + h > 297 - margin) return;
+      const pw = w * paper.k, ph = h * paper.k;
+      const sc = Math.min(pw / it.src.width, ph / it.src.height);
+      const dw = it.src.width * sc, dh = it.src.height * sc;
+      paper.x.drawImage(it.src, x * paper.k + (pw - dw) / 2, y * paper.k + (ph - dh) / 2, dw, dh);
+      if (border) {
+        paper.x.strokeStyle = '#000'; paper.x.lineWidth = 2;
+        paper.x.strokeRect(x * paper.k, y * paper.k, pw, ph);
+      }
+      x += w + gap; maxH = Math.max(maxH, h);
+    });
+    return paper;
+  }
+  $('#sl-pdf').onclick = () => { const p = buildA4(); if (p) savePDFFromCanvas(p, 'Studio-Layout-A4'); };
+  $('#sl-print').onclick = async () => { const p = buildA4(); if (p) await printA4(p.cv, 210, 297); };
+  $('#sl-clear').onclick = () => {
+    slots.forEach(s => {
+      s.src = null; s.copies = 1;
+      s.el.querySelector('[data-drop]').classList.remove('hidden');
+      s.el.querySelector('[data-body]').classList.add('hidden');
+      s.el.querySelector('[data-n]').textContent = '1';
+    });
+    layout();
+  };
+  layout();
+}
+
+/* ========== 6 Print Layout ========== */
+function initPrintLayout() {
+  const papers = {
+    a4: { wmm: 210, hmm: 297, label: 'A4' },
+    legal: { wmm: 216, hmm: 356, label: 'Legal' },
+    '4r': { wmm: 4 * MM, hmm: 6 * MM, label: '4R' }
+  };
+  const presets = [
+    { id: 'pp-bd', label: 'Passport BD (1.5×1.9 in)', wIn: 1.5, hIn: 1.9 },
+    { id: 'pp-us', label: 'Passport US/India (2×2 in)', wIn: 2, hIn: 2 },
+    { id: 'st-bd', label: 'Stamp BD (22×27 mm)', wIn: 22 / MM, hIn: 27 / MM },
+    { id: 'st', label: 'Stamp (1×1.25 in)', wIn: 1, hIn: 1.25 },
+    { id: 'joint', label: 'Joint (1.9×1.5 in)', wIn: 1.9, hIn: 1.5 },
+    { id: 'nid', label: 'Smart Card / NID (3.37×2.12 in)', wIn: 3.37, hIn: 2.12 },
+    { id: '3r', label: '3R (3.5×5 in)', wIn: 3.5, hIn: 5 },
+    { id: '4r', label: '4R (4×6 in)', wIn: 4, hIn: 6 },
+    { id: '5r', label: '5R (5×7 in)', wIn: 5, hIn: 7 },
+    { id: '6r', label: '6R (6×8 in)', wIn: 6, hIn: 8 },
+    { id: '8r', label: '8R (8×10 in)', wIn: 8, hIn: 10 },
+    { id: 'sq', label: 'Square (5×5 in)', wIn: 5, hIn: 5 },
+    { id: 'wallet', label: 'Wallet (2.5×3.5 in)', wIn: 2.5, hIn: 3.5 }
+  ];
+  const sel = $('#pl-preset');
+  sel.innerHTML = presets.map(p => '<option value="' + p.id + '">' + p.label + '</option>').join('');
+  let paperKey = 'a4', src = null, copies = 1, rot = 0;
+  wireChips($('#pl-paper'), v => { paperKey = v; layout(); });
+  const drop = $('#pl-drop');
+  drop.innerHTML = dzHTML('ছবি আপলোড করুন');
+  wireDZ(drop, f => fileToCanvas(f).then(c => {
+    src = c; rot = 0; drop.classList.add('hidden'); $('#pl-ed').classList.remove('hidden'); layout();
+  }).catch(loadErr));
+  sel.onchange = layout;
+  $('#pl-minus').onclick = () => { copies = Math.max(1, copies - 1); $('#pl-count').textContent = copies; layout(); };
+  $('#pl-plus').onclick = () => { copies = Math.min(40, copies + 1); $('#pl-count').textContent = copies; layout(); };
+  $('#pl-rot').onclick = () => {
+    if (!src) return;
+    src = rotate90(src);
+    rot = (rot + 90) % 360;
+    layout();
+    toast('৯০° ঘোরানো হয়েছে');
+  };
+  function orientedSrc() { return src; }
+  function currentPreset() {
+    return presets.find(p => p.id === sel.value) || presets[0];
+  }
+  function layout() {
+    if (!src) return null;
+    const paper = papers[paperKey];
+    const pr = currentPreset();
+    const preview = makePaper(paper.wmm, paper.hmm, 100);
+    const margin = 5, gap = 2;
+    let x = margin, y = margin, maxH = 0;
+    const w = pr.wIn * MM, h = pr.hIn * MM;
+    for (let i = 0; i < copies; i++) {
+      if (x + w > paper.wmm - margin) { x = margin; y += maxH + gap; maxH = 0; }
+      if (y + h > paper.hmm - margin) break;
+      const sc = Math.min((w * preview.k) / src.width, (h * preview.k) / src.height);
+      const dw = src.width * sc, dh = src.height * sc;
+      preview.x.drawImage(src, x * preview.k + (w * preview.k - dw) / 2, y * preview.k + (h * preview.k - dh) / 2, dw, dh);
+      preview.x.strokeStyle = '#cbd5e1'; preview.x.lineWidth = 1;
+      preview.x.strokeRect(x * preview.k, y * preview.k, w * preview.k, h * preview.k);
+      x += w + gap; maxH = Math.max(maxH, h);
+    }
+    const prev = $('#pl-prev');
+    const sc = Math.min(1, 400 / preview.cv.width);
+    prev.width = Math.round(preview.cv.width * sc);
+    prev.height = Math.round(preview.cv.height * sc);
+    prev.getContext('2d').drawImage(preview.cv, 0, 0, prev.width, prev.height);
+    return { paper, pr };
+  }
+  function build() {
+    if (!src) { toast('আগে ছবি আপলোড করুন', 'warn'); return null; }
+    const paper = papers[paperKey];
+    const pr = currentPreset();
+    const out = makePaper(paper.wmm, paper.hmm, DPI);
+    const margin = 5, gap = 2;
+    let x = margin, y = margin, maxH = 0;
+    const w = pr.wIn * MM, h = pr.hIn * MM;
+    for (let i = 0; i < copies; i++) {
+      if (x + w > paper.wmm - margin) { x = margin; y += maxH + gap; maxH = 0; }
+      if (y + h > paper.hmm - margin) break;
+      const sc = Math.min((w * out.k) / src.width, (h * out.k) / src.height);
+      const dw = src.width * sc, dh = src.height * sc;
+      out.x.drawImage(src, x * out.k + (w * out.k - dw) / 2, y * out.k + (h * out.k - dh) / 2, dw, dh);
+      x += w + gap; maxH = Math.max(maxH, h);
+    }
+    return out;
+  }
+  $('#pl-pdf').onclick = () => {
+    const p = build();
+    if (!p) return;
+    savePDFFromCanvas(p, 'Print-Layout');
+  };
+  $('#pl-print').onclick = async () => {
+    const p = build();
+    if (!p) return;
+    await printA4(p.cv, p.wmm, p.hmm);
+  };
+  $('#pl-clear').onclick = () => {
+    src = null; copies = 1; rot = 0; $('#pl-count').textContent = '1';
+    drop.classList.remove('hidden'); $('#pl-ed').classList.add('hidden');
+  };
+}
+
+/* ========== 7 Visa Crop ========== */
+function initVisa() {
+  const visas = [
+    { id: 'us', label: 'United States 2×2 in', wIn: 2, hIn: 2 },
+    { id: 'in', label: 'India 2×2 in', wIn: 2, hIn: 2 },
+    { id: 'sch', label: 'Schengen / Europe 35×45 mm', wIn: 35 / MM, hIn: 45 / MM },
+    { id: 'uk', label: 'United Kingdom 35×45 mm', wIn: 35 / MM, hIn: 45 / MM },
+    { id: 'ca', label: 'Canada 50×70 mm', wIn: 50 / MM, hIn: 70 / MM },
+    { id: 'my', label: 'Malaysia 35×50 mm', wIn: 35 / MM, hIn: 50 / MM },
+    { id: 'sa', label: 'Saudi Arabia 4×6 cm', wIn: 40 / MM, hIn: 60 / MM },
+    { id: 'ae', label: 'UAE 43×55 mm', wIn: 43 / MM, hIn: 55 / MM },
+    { id: 'bd', label: 'Bangladesh Passport 1.5×1.9 in', wIn: 1.5, hIn: 1.9 },
+    { id: 'cn', label: 'China 33×48 mm', wIn: 33 / MM, hIn: 48 / MM },
+    { id: 'jp', label: 'Japan 35×45 mm', wIn: 35 / MM, hIn: 45 / MM },
+    { id: 'au', label: 'Australia 35×45 mm', wIn: 35 / MM, hIn: 45 / MM }
+  ];
+  const sel = $('#vc-preset');
+  function fill(q) {
+    const qq = (q || '').toLowerCase();
+    const list = visas.filter(v => !qq || v.label.toLowerCase().includes(qq));
+    sel.innerHTML = list.map(v => '<option value="' + v.id + '">' + v.label + '</option>').join('');
+  }
+  fill();
+  $('#vc-search').oninput = () => fill($('#vc-search').value);
+  let src = null, ox = 0, oy = 0;
+  const drop = $('#vc-drop');
+  drop.innerHTML = dzHTML('ছবি আপলোড করুন');
+  wireDZ(drop, f => fileToCanvas(f).then(c => {
+    src = c; ox = 0; oy = 0;
+    drop.classList.add('hidden'); $('#vc-ed').classList.remove('hidden');
+    refresh();
+  }).catch(loadErr));
+  function current() {
+    return visas.find(v => v.id === sel.value) || visas[0];
+  }
+  function process() {
+    if (!src) return null;
+    const v = current();
+    const w = Math.round(v.wIn * DPI), h = Math.round(v.hIn * DPI);
+    const out = document.createElement('canvas');
+    out.width = w; out.height = h;
+    const x = out.getContext('2d');
+    x.fillStyle = $('#vc-bg').value;
+    x.fillRect(0, 0, w, h);
+    const z = +$('#vc-zoom').value / 100;
+    drawFitted(x, src, 0, 0, w, h, z, ox, oy, 0);
+    return out;
+  }
+  function refresh() {
+    const out = process();
+    if (!out) return;
+    const prev = $('#vc-prev');
+    const sc = Math.min(1, 160 / out.width);
+    prev.width = Math.round(out.width * sc);
+    prev.height = Math.round(out.height * sc);
+    prev.getContext('2d').drawImage(out, 0, 0, prev.width, prev.height);
+    const v = current();
+    $('#vc-info').textContent = v.label + ' · ' + Math.round(v.wIn * MM) + '×' + Math.round(v.hIn * MM) + ' মিমি';
+    const cv = $('#vc-cv');
+    const maxW = 360;
+    const sc2 = Math.min(1, maxW / src.width);
+    cv.width = Math.round(src.width * sc2);
+    cv.height = Math.round(src.height * sc2);
+    const x = cv.getContext('2d');
+    x.drawImage(src, 0, 0, cv.width, cv.height);
+    const ratio = v.wIn / v.hIn;
+    let rw = cv.width * 0.65, rh = rw / ratio;
+    if (rh > cv.height * 0.65) { rh = cv.height * 0.65; rw = rh * ratio; }
+    x.strokeStyle = '#059669'; x.lineWidth = 2; x.setLineDash([5, 3]);
+    x.strokeRect((cv.width - rw) / 2, (cv.height - rh) / 2, rw, rh);
+    x.setLineDash([]);
+  }
+  sel.onchange = refresh;
+  $('#vc-zoom').oninput = () => { $('#vc-zoom-v').textContent = (+$('#vc-zoom').value / 100).toFixed(2); refresh(); };
+  $('#vc-bg').oninput = refresh;
+  $('#vc-rot').onclick = () => { if (!src) return; src = rotate90(src); refresh(); };
+  $('#vc-del').onclick = () => { src = null; drop.classList.remove('hidden'); $('#vc-ed').classList.add('hidden'); };
+  const cv = $('#vc-cv');
+  let drag = false, lx = 0, ly = 0;
+  const pos = e => {
+    const r = cv.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return [t.clientX - r.left, t.clientY - r.top];
+  };
+  cv.addEventListener('mousedown', e => { drag = true; const p = pos(e); lx = p[0]; ly = p[1]; });
+  window.addEventListener('mousemove', e => {
+    if (!drag || !src) return;
+    const p = pos(e); ox += (p[0] - lx) * 2; oy += (p[1] - ly) * 2; lx = p[0]; ly = p[1]; refresh();
+  });
+  window.addEventListener('mouseup', () => { drag = false; });
+  cv.addEventListener('touchstart', e => { drag = true; const p = pos(e); lx = p[0]; ly = p[1]; }, { passive: true });
+  cv.addEventListener('touchmove', e => {
+    if (!drag || !src) return; e.preventDefault();
+    const p = pos(e); ox += (p[0] - lx) * 2; oy += (p[1] - ly) * 2; lx = p[0]; ly = p[1]; refresh();
+  }, { passive: false });
+  cv.addEventListener('touchend', () => { drag = false; });
+  const need = () => { if (!src) { toast('আগে ছবি আপলোড করুন', 'warn'); return false; } return true; };
+  $('#vc-jpg').onclick = () => { if (need()) saveCanvas(process(), 'Visa-Photo'); };
+  $('#vc-pdf').onclick = () => {
+    if (!need()) return;
+    const one = process();
+    const v = current();
+    const paper = makePaper(210, 297, DPI);
+    const w = v.wIn * MM, h = v.hIn * MM;
+    paper.x.drawImage(one, ((210 - w) / 2) * paper.k, ((297 - h) / 2) * paper.k, w * paper.k, h * paper.k);
+    savePDFFromCanvas(paper, 'Visa-A4');
+  };
+}
+
+/* ========== 8 Teletalk ========== */
+function initTeletalk() {
+  let mode = 'photo';
+  const specs = {
+    photo: { w: 300, h: 300, maxKB: 100 },
+    sig: { w: 300, h: 80, maxKB: 60 }
+  };
+  $$('[data-tt]').forEach(b => b.onclick = () => {
+    $$('[data-tt]').forEach(x => { x.classList.toggle('btn-primary', x === b); x.classList.toggle('btn-ghost', x !== b); });
+    mode = b.dataset.tt; if (src) refresh();
+  });
+  let src = null, ox = 0, oy = 0, outBlob = null;
+  const drop = $('#tt-drop');
+  drop.innerHTML = dzHTML('ছবি / স্বাক্ষর আপলোড');
+  wireDZ(drop, f => fileToCanvas(f).then(c => {
+    src = c; ox = 0; oy = 0;
+    drop.classList.add('hidden'); $('#tt-ed').classList.remove('hidden');
+    refresh();
+  }).catch(loadErr));
+  function process() {
+    if (!src) return null;
+    const sp = specs[mode];
+    const out = document.createElement('canvas');
+    out.width = sp.w; out.height = sp.h;
+    const x = out.getContext('2d');
+    x.fillStyle = '#fff';
+    x.fillRect(0, 0, sp.w, sp.h);
+    const z = +$('#tt-zoom').value / 100;
+    drawFitted(x, src, 0, 0, sp.w, sp.h, z, ox, oy, 0);
+    return out;
+  }
+  async function fitKB(cv) {
+    const sp = specs[mode];
+    let q = 0.92, blob = await canvasBlob(cv, 'image/jpeg', q);
+    while (blob.size > sp.maxKB * 1024 && q > 0.35) {
+      q -= 0.07;
+      blob = await canvasBlob(cv, 'image/jpeg', q);
+    }
+    return blob;
+  }
+  async function refresh() {
+    const out = process();
+    if (!out) return;
+    const prev = $('#tt-prev');
+    prev.width = out.width; prev.height = out.height;
+    prev.getContext('2d').drawImage(out, 0, 0);
+    outBlob = await fitKB(out);
+    const kb = (outBlob.size / 1024).toFixed(1);
+    const sp = specs[mode];
+    const ok = outBlob.size <= sp.maxKB * 1024;
+    $('#tt-meta').textContent = out.width + ' × ' + out.height + ' px · ' + kb + ' KB' + (ok ? ' ✓' : ' (সীমার উপরে)');
+    $('#tt-meta').style.color = ok ? '#047857' : '#b91c1c';
+    const cv = $('#tt-cv');
+    const maxW = 360;
+    const sc = Math.min(1, maxW / src.width);
+    cv.width = Math.round(src.width * sc);
+    cv.height = Math.round(src.height * sc);
+    const x = cv.getContext('2d');
+    x.drawImage(src, 0, 0, cv.width, cv.height);
+    const ratio = sp.w / sp.h;
+    let rw = cv.width * 0.7, rh = rw / ratio;
+    if (rh > cv.height * 0.7) { rh = cv.height * 0.7; rw = rh * ratio; }
+    x.strokeStyle = '#059669'; x.lineWidth = 2; x.setLineDash([5, 3]);
+    x.strokeRect((cv.width - rw) / 2, (cv.height - rh) / 2, rw, rh);
+    x.setLineDash([]);
+  }
+  $('#tt-zoom').oninput = () => { $('#tt-zoom-v').textContent = (+$('#tt-zoom').value / 100).toFixed(2); refresh(); };
+  $('#tt-rot').onclick = () => { if (!src) return; src = rotate90(src); refresh(); };
+  const del = () => { src = null; outBlob = null; drop.classList.remove('hidden'); $('#tt-ed').classList.add('hidden'); $('#tt-meta').textContent = '—'; };
+  $('#tt-del').onclick = del;
+  $('#tt-del2').onclick = del;
+  const cv = $('#tt-cv');
+  let drag = false, lx = 0, ly = 0;
+  const pos = e => {
+    const r = cv.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return [t.clientX - r.left, t.clientY - r.top];
+  };
+  cv.addEventListener('mousedown', e => { drag = true; const p = pos(e); lx = p[0]; ly = p[1]; });
+  window.addEventListener('mousemove', e => {
+    if (!drag || !src) return;
+    const p = pos(e); ox += (p[0] - lx) * 2; oy += (p[1] - ly) * 2; lx = p[0]; ly = p[1]; refresh();
+  });
+  window.addEventListener('mouseup', () => { drag = false; });
+  cv.addEventListener('touchstart', e => { drag = true; const p = pos(e); lx = p[0]; ly = p[1]; }, { passive: true });
+  cv.addEventListener('touchmove', e => {
+    if (!drag || !src) return; e.preventDefault();
+    const p = pos(e); ox += (p[0] - lx) * 2; oy += (p[1] - ly) * 2; lx = p[0]; ly = p[1]; refresh();
+  }, { passive: false });
+  cv.addEventListener('touchend', () => { drag = false; });
+  $('#tt-dl').onclick = () => {
+    if (!outBlob) { toast('আগে ছবি আপলোড করুন', 'warn'); return; }
+    saveBlob(outBlob, mode === 'photo' ? 'Teletalk-Photo' : 'Teletalk-Signature' + '.jpg');
+  };
+}
+
+/* ========== Router ========== */
+const TOOLS = ['ai-joint','ai-passport','manual-joint','manual-passport','studio-layout','print-layout','visa-crop','teletalk-resize'];
+function route() {
+  let h = (location.hash || '').replace('#', '');
+  if (TOOLS.indexOf(h) < 0) h = TOOLS[0];
+  $$('[data-tool]').forEach(s => {
+    const on = s.dataset.tool === h;
+    s.classList.toggle('hidden', !on);
+    if (on) { s.classList.remove('fade'); void s.offsetWidth; s.classList.add('fade'); }
+  });
+  $$('[data-tab]').forEach(b => {
+    const on = b.dataset.tab === h;
+    b.classList.toggle('tab-active', on);
+    if (on) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+window.addEventListener('hashchange', route);
+
+wirePenModal();
+initAIJoint();
+initAIPassport();
+initManualJoint();
+initManualPassport();
+initStudioLayout();
+initPrintLayout();
+initVisa();
+initTeletalk();
+route();
+})();
+</script>
+</body>
+</html>

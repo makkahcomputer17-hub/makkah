@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>আইডি ও ডকুমেন্ট টুলস | মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['"Hind Siliguri"', 'sans-serif'] },
+      colors: {
+        navy: { DEFAULT: '#0d3f66', dark: '#072640', light: '#17649a' },
+        gold: { DEFAULT: '#b98f2f', light: '#f1d68a', soft: '#faf0d4' },
+        teal: { DEFAULT: '#0f7c6b', light: '#17b39a' },
+        rose: { DEFAULT: '#ab3652' },
+        ivory: '#faf8f2'
+      }
+    }
+  }
+};
+</script>
+<style type="text/tailwindcss">
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-[0.97] select-none shadow-sm;
+  }
+  .btn-primary {
+    @apply bg-gradient-to-r from-teal to-teal-light text-white hover:shadow-lg hover:shadow-teal/25 hover:-translate-y-0.5;
+  }
+  .btn-dark {
+    @apply bg-gradient-to-r from-navy to-navy-light text-white hover:shadow-lg hover:shadow-navy/30 hover:-translate-y-0.5;
+  }
+  .btn-gold {
+    @apply bg-gradient-to-r from-gold-light to-gold text-navy-dark hover:shadow-lg hover:shadow-gold/30 hover:-translate-y-0.5;
+  }
+  .btn-ghost {
+    @apply bg-white/70 backdrop-blur text-navy border border-slate-200/80 hover:bg-white hover:border-gold/40;
+  }
+  .btn-danger {
+    @apply bg-white/80 text-rose border border-rose/20 hover:bg-rose/5;
+  }
+  .glass {
+    @apply bg-white/60 backdrop-blur-xl border border-white/50 shadow-[0_8px_32px_rgba(7,38,64,0.08)] rounded-2xl;
+  }
+  .glass-strong {
+    @apply bg-white/80 backdrop-blur-2xl border border-white/60 shadow-[0_12px_40px_rgba(7,38,64,0.12)] rounded-2xl;
+  }
+  .lbl { @apply block text-sm font-semibold text-navy mb-1.5; }
+  .inp {
+    @apply w-full rounded-xl border border-slate-200/90 bg-white/80 px-3.5 py-2.5 text-base
+           focus:outline-none focus:ring-2 focus:ring-teal/40 focus:border-teal transition;
+  }
+  .tab-link {
+    @apply px-4 py-3 text-sm md:text-base font-semibold text-white/60 border-b-[3px] border-transparent
+           whitespace-nowrap hover:text-white transition-colors;
+  }
+  .tab-active { @apply text-gold-light border-gold bg-white/5; }
+  .h2 { @apply text-xl md:text-2xl font-bold text-navy; }
+  .range-label { @apply text-xs font-medium text-teal; }
+}
+body {
+  font-family: 'Hind Siliguri', sans-serif;
+  background: linear-gradient(160deg, #faf8f2 0%, #eef4f8 40%, #f5f0e6 100%);
+  min-height: 100vh;
+}
+.fade { animation: fade .28s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+input[type=range] {
+  accent-color: #0f7c6b;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+canvas { max-width: 100%; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.icon { width: 1.15em; height: 1.15em; flex-shrink: 0; }
+.dropzone {
+  @apply block cursor-pointer border-2 border-dashed border-teal/40 hover:border-teal
+         bg-teal/5 hover:bg-teal/10 rounded-2xl p-7 text-center transition-all duration-200;
+}
+</style>
+</head>
+<body class="text-navy-dark">
+
+<!-- Sticky header + tabs -->
+<div class="sticky top-0 z-40 shadow-lg shadow-navy/10">
+  <header class="bg-gradient-to-r from-navy-dark via-navy to-navy-light text-white">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-light to-gold flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-navy-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-base md:text-lg leading-tight truncate">মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</div>
+          <div class="text-xs text-gold-light/90">ডিজিটাল স্টুডিও টুলস — ১০০% ব্রাউজারেই প্রসেস, কোনো আপলোড নয়</div>
+        </div>
+      </div>
+      <a href="index.html" class="btn btn-gold shrink-0 text-sm">
+        <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        হোমে ফিরে যান
+      </a>
+    </div>
+  </header>
+  <nav class="bg-navy-dark/95 backdrop-blur border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-2 flex overflow-x-auto no-scrollbar" id="tabbar">
+      <a data-tab="id-crop" href="#id-crop" class="tab-link">আইডি কার্ড ক্রপ</a>
+      <a data-tab="passport-crop" href="#passport-crop" class="tab-link">পাসপোর্ট ক্রপ</a>
+      <a data-tab="nid-joiner" href="#nid-joiner" class="tab-link">NID জোড়া</a>
+      <a data-tab="bdris-verify" href="#bdris-verify" class="tab-link">জন্ম/মৃত্যু যাচাই</a>
+      <a data-tab="spell-checker" href="#spell-checker" class="tab-link">ইংরেজি বানান</a>
+    </div>
+  </nav>
+</div>
+
+<main class="max-w-6xl mx-auto px-3 md:px-4 py-6">
+
+<!-- ================= TOOL 1: ID Card ================= -->
+<section data-tool="id-crop" class="hidden space-y-5">
+  <div class="glass p-5">
+    <h2 class="h2 flex items-center gap-2">
+      <svg class="w-7 h-7 text-teal" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/></svg>
+      আইডি কার্ড ক্রপ ➔ A4 PDF
+    </h2>
+    <p class="text-sm text-slate-600 mt-1.5">সামনে ও পেছনের ছবি আপলোড করুন, কোণা টেনে কার্ড সোজা করুন, তারপর স্মার্ট কার্ড সাইজে (৩.৩৭ × ২.১২ ইঞ্চি) A4 তে প্রিন্ট/সেভ করুন। পেছনের অংশ ঐচ্ছিক।</p>
+  </div>
+  <div class="grid md:grid-cols-2 gap-4" id="t1-sides"></div>
+
+  <div class="glass-strong p-5">
+    <h3 class="font-bold text-lg mb-4 flex items-center gap-2 text-navy">
+      <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      A4 শিট প্রিভিউ ও মার্জিন
+    </h3>
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div class="space-y-4 order-2 lg:order-1">
+        <div>
+          <label class="lbl">উপরের মার্জিন: <span id="t1-top-v" class="range-label">20</span> মিমি</label>
+          <input type="range" id="t1-top" min="0" max="200" step="0.5" value="20">
+        </div>
+        <div>
+          <label class="lbl">বামের মার্জিন: <span id="t1-left-v" class="range-label">62.2</span> মিমি</label>
+          <input type="range" id="t1-left" min="0" max="124" step="0.5" value="62.2">
+          <button id="t1-center" class="btn btn-ghost mt-2 text-xs">মাঝখানে আনুন</button>
+        </div>
+        <div>
+          <label class="lbl">সামনে-পেছনের মাঝের ফাঁক: <span id="t1-gap-v" class="range-label">10</span> মিমি</label>
+          <input type="range" id="t1-gap" min="0" max="60" step="0.5" value="10">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-3">
+          <button id="t1-png" class="btn btn-primary">Save as A4 PNG</button>
+          <button id="t1-jpg" class="btn btn-primary">Save as A4 JPG</button>
+          <button id="t1-pdf" class="btn btn-dark">Save as A4 PDF</button>
+          <button id="t1-print" class="btn btn-gold">Direct A4 Print</button>
+        </div>
+        <p class="text-xs text-slate-500">কার্ডের সাইজ: ৩.৩৭ × ২.১২ ইঞ্চি (৮৫.৬ × ৫৩.৮ মিমি)। এক্সপোর্ট ৩০০ DPI।</p>
+      </div>
+      <div class="order-1 lg:order-2">
+        <div class="relative max-w-sm mx-auto">
+          <canvas id="t1-preview" class="w-full h-auto bg-white border border-slate-200 shadow-xl rounded-lg"></canvas>
+          <div id="t1-empty" class="absolute inset-0 flex items-center justify-center text-slate-400 text-sm pointer-events-none">ছবি আপলোড করলে এখানে প্রিভিউ দেখা যাবে</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOL 2: Passport ================= -->
+<section data-tool="passport-crop" class="hidden space-y-5">
+  <div class="glass p-5">
+    <h2 class="h2 flex items-center gap-2">
+      <svg class="w-7 h-7 text-teal" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"/><path d="M8 10h8M8 14h5"/></svg>
+      পাসপোর্ট ক্রপ ➔ PDF
+    </h2>
+    <p class="text-sm text-slate-600 mt-1.5">পাসপোর্টের বায়ো-ডাটা পেজের ছবি আপলোড করুন, কোণা টেনে সোজা করুন, স্ক্যান এনহ্যান্স করে PNG/JPG/PDF সেভ বা সরাসরি প্রিন্ট করুন।</p>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-5">
+    <div class="glass-strong p-5 space-y-4">
+      <div id="p-drop"></div>
+      <div id="p-ed" class="hidden space-y-3">
+        <div>
+          <span class="lbl">ক্রপ প্রিসেট (Aspect Ratio)</span>
+          <div class="grid sm:grid-cols-3 gap-2 text-sm">
+            <label class="flex items-center gap-2 border border-slate-200 rounded-xl p-2.5 cursor-pointer has-[:checked]:border-teal has-[:checked]:bg-teal/5 transition">
+              <input type="radio" name="p-preset" value="bio" checked class="accent-teal"> Bio Page (125×88mm)
+            </label>
+            <label class="flex items-center gap-2 border border-slate-200 rounded-xl p-2.5 cursor-pointer has-[:checked]:border-teal has-[:checked]:bg-teal/5 transition">
+              <input type="radio" name="p-preset" value="a4" class="accent-teal"> A4 Full Page
+            </label>
+            <label class="flex items-center gap-2 border border-slate-200 rounded-xl p-2.5 cursor-pointer has-[:checked]:border-teal has-[:checked]:bg-teal/5 transition">
+              <input type="radio" name="p-preset" value="free" class="accent-teal"> Free Ratio
+            </label>
+          </div>
+        </div>
+        <canvas id="p-cv" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50"></canvas>
+        <p class="text-xs text-slate-500">চারটি কোণার বিন্দু টেনে পাসপোর্ট পেজের কোণায় বসান। ছবি বাঁকা হলেও সোজা হয়ে যাবে।</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="p-crop" class="btn btn-primary">Straighten &amp; Crop</button>
+          <button id="p-auto" class="btn btn-ghost">Auto Detect</button>
+          <button id="p-rot" class="btn btn-ghost">Rotate 90°</button>
+          <button id="p-reset" class="btn btn-ghost">Reset</button>
+          <button id="p-del" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+    <div class="glass-strong p-5 space-y-4">
+      <h3 class="font-bold text-lg text-navy flex items-center gap-2">
+        <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+        Document Enhance (Levels &amp; Curves)
+      </h3>
+      <div class="space-y-3 rounded-xl bg-slate-50/80 border border-slate-100 p-4">
+        <div>
+          <label class="lbl">Black Point (Levels): <span id="p-black-v" class="range-label">0</span></label>
+          <input type="range" id="p-black" min="0" max="80" value="0">
+        </div>
+        <div>
+          <label class="lbl">White Point (Levels): <span id="p-white-v" class="range-label">255</span></label>
+          <input type="range" id="p-white" min="175" max="255" value="255">
+        </div>
+        <div>
+          <label class="lbl">Midtones / Gamma (Curves): <span id="p-gamma-v" class="range-label">1.00</span></label>
+          <input type="range" id="p-gamma" min="40" max="200" value="100">
+        </div>
+        <div>
+          <label class="lbl">Brightness: <span id="p-bright-v" class="range-label">100</span>%</label>
+          <input type="range" id="p-bright" min="50" max="150" value="100">
+        </div>
+        <div>
+          <label class="lbl">Contrast: <span id="p-contrast-v" class="range-label">110</span>%</label>
+          <input type="range" id="p-contrast" min="50" max="180" value="110">
+        </div>
+        <div>
+          <label class="lbl">Text Darken / Sharpness: <span id="p-dark-v" class="range-label">25</span>%</label>
+          <input type="range" id="p-dark" min="0" max="100" value="25">
+          <p class="text-xs text-slate-500 mt-1">MRZ কোড ও ছোট লেখা স্পষ্ট করতে বাড়ান।</p>
+        </div>
+        <button id="p-auto-enhance" class="btn btn-ghost w-full text-sm">Auto Enhance (স্মার্ট লেভেল)</button>
+      </div>
+      <div>
+        <span class="lbl">ক্রপ করা পেজ (লাইভ প্রিভিউ)</span>
+        <div class="bg-slate-100/80 border border-slate-200 rounded-xl p-3 flex items-center justify-center min-h-[160px]">
+          <canvas id="p-prev" class="w-full h-auto bg-white shadow-md rounded hidden"></canvas>
+          <span id="p-prev-empty" class="text-sm text-slate-400">ছবি আপলোড করুন</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="p-png" class="btn btn-primary">Save PNG</button>
+        <button id="p-jpg" class="btn btn-primary">Save JPG</button>
+        <button id="p-pdf" class="btn btn-dark">Save A4 PDF</button>
+        <button id="p-print" class="btn btn-gold">Direct Print</button>
+      </div>
+      <p class="text-xs text-slate-500">PDF/প্রিন্টে Bio Page আরও ছোট সাইজে (≈৯২×৬৫ মিমি) A4 পাতার একদম মাঝখানে বসে — কাটা ও প্রিন্ট সহজ।</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOL 3: NID Joiner ================= -->
+<section data-tool="nid-joiner" class="hidden space-y-5">
+  <div class="glass p-5">
+    <h2 class="h2 flex items-center gap-2">
+      <svg class="w-7 h-7 text-teal" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M8 7h8M8 12h8M8 17h5"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+      NID সামনে-পেছনে জোড়া লাগান
+    </h2>
+    <p class="text-sm text-slate-600 mt-1.5">দুই পাশের ছবি আপলোড করে কোণা কেটে নিন, তারপর পাশাপাশি বা ওপর-নিচ করে এক ছবি/PDF বানান।</p>
+  </div>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="glass-strong p-4"><h3 class="font-bold mb-3 text-navy">Upload Front Side (সামনের অংশ)</h3><div id="n-front"></div></div>
+    <div class="glass-strong p-4"><h3 class="font-bold mb-3 text-navy">Upload Back Side (পেছনের অংশ)</h3><div id="n-back"></div></div>
+  </div>
+  <div class="glass-strong p-5">
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div class="space-y-4">
+        <div>
+          <span class="lbl">Orientation</span>
+          <div class="grid grid-cols-2 gap-2 text-sm">
+            <label class="flex items-center gap-2 border border-slate-200 rounded-xl p-2.5 cursor-pointer has-[:checked]:border-teal has-[:checked]:bg-teal/5">
+              <input type="radio" name="n-orient" value="h" checked class="accent-teal"> Horizontal (পাশাপাশি)
+            </label>
+            <label class="flex items-center gap-2 border border-slate-200 rounded-xl p-2.5 cursor-pointer has-[:checked]:border-teal has-[:checked]:bg-teal/5">
+              <input type="radio" name="n-orient" value="v" class="accent-teal"> Vertical (ওপর-নিচ)
+            </label>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 font-semibold text-sm">
+          <input type="checkbox" id="n-border" checked class="w-4 h-4 accent-teal rounded"> Black Border (কালো বর্ডার)
+        </label>
+        <div>
+          <label class="lbl">Color Boost: <span id="n-color-v" class="range-label">100</span>%</label>
+          <input type="range" id="n-color" min="50" max="150" value="100">
+        </div>
+        <div>
+          <label class="lbl">Text Darken: <span id="n-dark-v" class="range-label">100</span>%</label>
+          <input type="range" id="n-dark" min="50" max="150" value="100">
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button id="n-jpg" class="btn btn-primary">Save JPG</button>
+          <button id="n-pdf" class="btn btn-dark">Save A4 PDF</button>
+          <button id="n-clear" class="btn btn-danger">Clear All</button>
+        </div>
+        <p class="text-xs text-slate-500">PDF তে প্রতিটি পাশ ৩.৩৭ × ২.১২ ইঞ্চি সাইজে A4 পাতায় বসে। JPG তে শুধু জোড়া কার্ডের ছবি সেভ হয়।</p>
+      </div>
+      <div class="max-w-sm w-full mx-auto">
+        <canvas id="n-prev" class="w-full h-auto bg-white border border-slate-200 shadow-xl rounded-lg"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOL 4: BDRIS Verify ================= -->
+<section data-tool="bdris-verify" class="hidden space-y-5">
+  <div class="glass p-5">
+    <h2 class="h2 flex items-center gap-2">
+      <svg class="w-7 h-7 text-teal" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><path d="M12 3a9 9 0 110 18 9 9 0 010-18z"/></svg>
+      জন্ম ও মৃত্যু নিবন্ধন অনলাইন যাচাই
+    </h2>
+    <p class="text-sm text-slate-600 mt-1.5">নম্বর ও তারিখ ঠিকভাবে তৈরি করে এক ক্লিকে কপি করুন, তারপর সরকারি পোর্টালে গিয়ে যাচাই করুন।</p>
+  </div>
+  <div class="flex gap-2 flex-wrap">
+    <button data-btab="birth" class="btn btn-primary">জন্ম নিবন্ধন যাচাই</button>
+    <button data-btab="death" class="btn btn-ghost">মৃত্যু নিবন্ধন যাচাই</button>
+  </div>
+  <div id="b-panel-birth"></div>
+  <div id="b-panel-death" class="hidden"></div>
+  <div class="glass border-teal/20 p-5 bg-teal/5">
+    <h3 class="font-bold text-teal mb-2 flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      ৩ ধাপে যাচাই করার নিয়ম
+    </h3>
+    <ol class="list-decimal ml-5 space-y-1.5 text-sm text-slate-700">
+      <li>১৭ সংখ্যার নিবন্ধন নম্বর ও তারিখ লিখে <b>যাচাই করুন</b> চাপুন — নম্বর (ও তারিখ থাকলে) অটো কপি হবে, সরকারি সাইট <code class="bg-white/80 px-1 rounded text-xs">everify.bdris.gov.bd</code> খুলবে।</li>
+      <li>সরকারি পেজে <b>Birth Registration Number</b> ঘরে পেস্ট করুন (Ctrl+V / লং প্রেস)। তারিখ ঘরে <b>YYYY-MM-DD</b> দিন (কপি করা থাকলে পেস্ট করুন)।</li>
+      <li><b>Search</b> চাপুন — ক্যাপচা ছাড়াই চাপলে ভুল/খালি দেখাবে। তারপর গাণিতিক ক্যাপচা পূরণ করে আবার <b>Search</b> চাপুন। মিললে তথ্য দেখাবে, প্রিন্ট নিন।</li>
+    </ol>
+    <p class="text-xs text-slate-500 mt-2">নোট: ব্রাউজার নিরাপত্তার কারণে অন্য সাইটের Search বাটনে সরাসরি অটো-ক্লিক করা যায় না। কপি + পেস্ট করে এক ক্লিকে Search চাপলেই ক্যাপচা ধাপে পৌঁছাবেন।</p>
+  </div>
+</section>
+
+<!-- ================= TOOL 5: Spell Checker ================= -->
+<section data-tool="spell-checker" class="hidden space-y-5">
+  <div class="glass p-5">
+    <h2 class="h2 flex items-center gap-2">
+      <svg class="w-7 h-7 text-teal" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h14"/></svg>
+      নাম ও ঠিকানার প্রমিত ইংরেজি বানান চেকার
+    </h2>
+    <p class="text-sm text-slate-600 mt-1.5">NID, পাসপোর্ট ও জন্ম নিবন্ধন ফরমের জন্য বাংলা নাম/ঠিকানা থেকে প্রমিত ইংরেজি বানান তৈরি করুন।</p>
+  </div>
+  <div class="flex gap-2 flex-wrap">
+    <button data-stab="translit" class="btn btn-primary">বাংলা নাম/ঠিকানা ➔ প্রমিত ইংরেজি</button>
+    <button data-stab="dict" class="btn btn-ghost">সাধারণ বানান গাইড</button>
+  </div>
+
+  <div id="s-translit" class="glass-strong p-5 space-y-4">
+    <div>
+      <label class="lbl" for="s-in">বাংলা নাম / ঠিকানা লিখুন (প্রতি লাইনে একটি)</label>
+      <textarea id="s-in" rows="4" class="inp" placeholder="যেমন: মোঃ আব্দুর রহমান&#10;গ্রাম: রামগতি, ডাকঘর: রামগতি, উপজেলা: রামগতি, জেলা: লক্ষ্মীপুর"></textarea>
+      <button id="s-example" class="text-xs text-teal underline mt-1.5">উদাহরণ দিন</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 text-sm">
+      <span class="font-semibold">ফরম্যাট:</span>
+      <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl px-3 py-1.5 cursor-pointer has-[:checked]:border-teal has-[:checked]:bg-teal/5">
+        <input type="radio" name="s-case" value="title" checked class="accent-teal"> Title Case
+      </label>
+      <label class="flex items-center gap-1.5 border border-slate-200 rounded-xl px-3 py-1.5 cursor-pointer has-[:checked]:border-teal has-[:checked]:bg-teal/5">
+        <input type="radio" name="s-case" value="caps" class="accent-teal"> ALL CAPS
+      </label>
+    </div>
+    <div>
+      <label class="lbl" for="s-out">English Output</label>
+      <textarea id="s-out" rows="4" readonly class="inp bg-slate-50/80 font-semibold text-lg"></textarea>
+      <div class="flex gap-2 mt-2"><button id="s-copy" class="btn btn-primary">Copy English</button></div>
+    </div>
+    <div id="s-guess" class="hidden rounded-xl bg-amber-50/90 border border-amber-200 p-3">
+      <div class="text-sm font-semibold text-amber-800 mb-1">নিচের শব্দগুলো ধ্বনি-অনুমানে তৈরি — আসল কাগজের সাথে মিলিয়ে নিন:</div>
+      <div id="s-chips" class="flex flex-wrap gap-1.5"></div>
+    </div>
+  </div>
+
+  <div id="s-dict" class="glass-strong p-5 hidden space-y-3">
+    <input id="s-search" type="search" class="inp" placeholder="বাংলা বা ইংরেজি লিখে খুঁজুন (যেমন Chattogram, কুমিল্লা)">
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+      <table class="w-full text-sm">
+        <thead><tr class="bg-navy text-white text-left"><th class="p-2.5">বাংলা</th><th class="p-2.5">প্রমিত ইংরেজি</th><th class="p-2.5">ধরন</th><th class="p-2.5">যে বানান এড়াবেন</th></tr></thead>
+        <tbody id="s-table"></tbody>
+      </table>
+    </div>
+    <p id="s-count" class="text-xs text-slate-500"></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="text-center text-xs text-slate-500 py-8 px-4">
+  <div class="inline-flex items-center gap-1.5 mb-1">
+    <svg class="w-3.5 h-3.5 text-teal" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    আপনার সব ছবি শুধু আপনার ডিভাইসের ব্রাউজারেই প্রসেস হয়, কোনো সার্ভারে আপলোড হয় না।
+  </div>
+  <div>© মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</div>
+</footer>
+
+<!-- Crop modal (NID joiner) -->
+<div id="crop-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-dark/80 backdrop-blur-sm p-3">
+  <div class="glass-strong w-full max-w-3xl p-5 max-h-[95vh] overflow-auto">
+    <h3 class="font-bold text-navy text-lg">Drag corners to select the card area</h3>
+    <p class="text-xs text-slate-500 mb-3">কার্ডের চার কোণার বিন্দু টেনে কার্ডের ওপর বসান</p>
+    <div class="flex justify-center bg-slate-100 rounded-xl p-2"><canvas id="modal-cv" style="max-width:100%;max-height:58vh"></canvas></div>
+    <div class="flex flex-wrap gap-2 mt-4 justify-between">
+      <div class="flex gap-2">
+        <button id="m-rot" class="btn btn-ghost">Rotate 90°</button>
+        <button id="m-auto" class="btn btn-ghost">Auto Detect</button>
+      </div>
+      <div class="flex gap-2">
+        <button id="m-cancel" class="btn btn-ghost">Cancel</button>
+        <button id="m-save" class="btn btn-primary">Crop &amp; Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-2xl text-white text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-opacity max-w-[92vw] text-center backdrop-blur"></div>
+
+<script>
+(function () {
+'use strict';
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const MM = 25.4;
+const CARD_W_MM = 3.37 * MM, CARD_H_MM = 2.12 * MM;
+const CARD_PX_W = 1011, CARD_PX_H = 636;
+const CARD_RATIO = 3.37 / 2.12;
+const BDRIS_URL = 'https://everify.bdris.gov.bd/';
+/* Passport print: smaller centered on A4 for easy print & cut */
+const PASS_PRINT_W = 92, PASS_PRINT_H = 64.7;
+
+function toast(msg, type) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.style.background = type === 'warn' ? '#b45309' : type === 'err' ? '#b91c1c' : '#0f7c6b';
+  t.classList.remove('opacity-0');
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.add('opacity-0'), 3000);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+    return ok;
+  }
+}
+const debounce = (fn, ms) => { let h; return (...a) => { clearTimeout(h); h = setTimeout(() => fn(...a), ms); }; };
+const toAscii = s => String(s).replace(/[০-৯]/g, d => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+
+function cloneCanvas(c) {
+  const n = document.createElement('canvas');
+  n.width = c.width; n.height = c.height;
+  n.getContext('2d').drawImage(c, 0, 0);
+  return n;
+}
+function rotate90(c) {
+  const n = document.createElement('canvas');
+  n.width = c.height; n.height = c.width;
+  const x = n.getContext('2d');
+  x.translate(n.width, 0); x.rotate(Math.PI / 2); x.drawImage(c, 0, 0);
+  return n;
+}
+function fileToCanvas(file) {
+  return new Promise((res, rej) => {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) { rej(new Error('not image')); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 3200 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(2, Math.round(img.naturalWidth * s));
+      c.height = Math.max(2, Math.round(img.naturalHeight * s));
+      const x = c.getContext('2d');
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('load')); };
+    img.src = url;
+  });
+}
+function dzHTML(label, sub) {
+  return '<label class="dropzone">' +
+    '<input type="file" accept="image/*" class="hidden">' +
+    '<div class="flex justify-center mb-2"><svg class="w-10 h-10 text-teal/70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg></div>' +
+    '<div class="font-semibold text-navy">' + label + '</div>' +
+    '<div class="text-xs text-slate-500 mt-1">' + (sub || 'ক্লিক করুন অথবা ছবি টেনে এনে ছাড়ুন') + '</div></label>';
+}
+function wireDZ(root, onFile) {
+  const lab = root.querySelector('.dropzone') || root.querySelector('label'), inp = lab && lab.querySelector('input[type=file]');
+  if (!lab || !inp) return;
+  inp.addEventListener('change', () => { if (inp.files[0]) onFile(inp.files[0]); inp.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); lab.classList.add('bg-teal/15', 'border-teal'); }));
+  ['dragleave', 'drop'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); lab.classList.remove('bg-teal/15', 'border-teal'); }));
+  lab.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) onFile(f); });
+}
+const loadErr = () => toast('ছবি লোড করা যায়নি। JPG/PNG ছবি দিন।', 'err');
+
+const canvasBlob = (cv, type, q) => new Promise(r => cv.toBlob(r, type, q));
+function saveBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function saveCanvas(cv, fmt, name) {
+  const b = await canvasBlob(cv, fmt === 'png' ? 'image/png' : 'image/jpeg', 0.94);
+  saveBlob(b, name + '.' + fmt);
+}
+function savePDF(a4canvas, name) {
+  if (!window.jspdf) { toast('jsPDF লোড হয়নি — ইন্টারনেট সংযোগ দেখুন', 'err'); return; }
+  const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  pdf.addImage(a4canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+  pdf.save(name + '.pdf');
+}
+async function printCanvas(cv) {
+  const blob = await canvasBlob(cv, 'image/png');
+  const url = URL.createObjectURL(blob);
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  document.body.appendChild(f);
+  const d = f.contentWindow.document;
+  d.open();
+  d.write('<!doctype html><html><head><title>Print</title><style>@page{size:A4;margin:0}html,body{margin:0;padding:0}img{display:block;width:210mm;height:297mm}</style></head><body><img id="i" src="' + url + '"></body></html>');
+  d.close();
+  const img = d.getElementById('i');
+  const go = () => setTimeout(() => {
+    f.contentWindow.focus(); f.contentWindow.print();
+    setTimeout(() => { f.remove(); URL.revokeObjectURL(url); }, 60000);
+  }, 250);
+  if (img.complete) go(); else img.onload = go;
+}
+function renderA4(cv, dpi, items) {
+  const W = Math.round(210 / MM * dpi), H = Math.round(297 / MM * dpi);
+  cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  x.imageSmoothingQuality = 'high';
+  const k = dpi / MM;
+  items.forEach(it => x.drawImage(it.cv, Math.round(it.x * k), Math.round(it.y * k), Math.round(it.w * k), Math.round(it.h * k)));
+  return cv;
+}
+
+/* ---------------- Image processing ---------------- */
+function homography(d, s) {
+  const A = [];
+  for (let i = 0; i < 4; i++) {
+    const x = d[i][0], y = d[i][1], u = s[i][0], v = s[i][1];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]);
+  }
+  for (let c = 0; c < 8; c++) {
+    let p = c;
+    for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    const tmp = A[c]; A[c] = A[p]; A[p] = tmp;
+    const pv = A[c][c];
+    if (Math.abs(pv) < 1e-12) return [1, 0, 0, 0, 1, 0, 0, 0];
+    for (let k = c; k < 9; k++) A[c][k] /= pv;
+    for (let r = 0; r < 8; r++) {
+      if (r === c) continue;
+      const f = A[r][c];
+      if (f) for (let k = c; k < 9; k++) A[r][k] -= f * A[c][k];
+    }
+  }
+  return A.map(r => r[8]);
+}
+function warpQuad(src, pts, W, H) {
+  const h = homography([[0, 0], [W, 0], [W, H], [0, H]], pts);
+  const sw = src.width, sh = src.height;
+  const sd = src.getContext('2d').getImageData(0, 0, sw, sh).data;
+  const out = document.createElement('canvas');
+  out.width = W; out.height = H;
+  const ox = out.getContext('2d');
+  const od = ox.createImageData(W, H), o = od.data;
+  const topLen = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
+  const ss = topLen / W > 1.5 ? 2 : 1, n = ss * ss;
+  const h0 = h[0], h1 = h[1], h2 = h[2], h3 = h[3], h4 = h[4], h5 = h[5], h6 = h[6], h7 = h[7];
+  const maxU = sw - 1.001, maxV = sh - 1.001;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      let r = 0, g = 0, b = 0;
+      for (let sy = 0; sy < ss; sy++) {
+        for (let sx = 0; sx < ss; sx++) {
+          const X = x + (sx + 0.5) / ss, Y = y + (sy + 0.5) / ss;
+          const den = h6 * X + h7 * Y + 1;
+          let u = (h0 * X + h1 * Y + h2) / den - 0.5, v = (h3 * X + h4 * Y + h5) / den - 0.5;
+          if (u < 0) u = 0; else if (u > maxU) u = maxU;
+          if (v < 0) v = 0; else if (v > maxV) v = maxV;
+          const x0 = u | 0, y0 = v | 0, fx = u - x0, fy = v - y0;
+          const i00 = (y0 * sw + x0) * 4, i10 = i00 + 4, i01 = i00 + sw * 4, i11 = i01 + 4;
+          const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+          r += sd[i00] * w00 + sd[i10] * w10 + sd[i01] * w01 + sd[i11] * w11;
+          g += sd[i00 + 1] * w00 + sd[i10 + 1] * w10 + sd[i01 + 1] * w01 + sd[i11 + 1] * w11;
+          b += sd[i00 + 2] * w00 + sd[i10 + 2] * w10 + sd[i01 + 2] * w01 + sd[i11 + 2] * w11;
+        }
+      }
+      const oi = (y * W + x) * 4;
+      o[oi] = r / n; o[oi + 1] = g / n; o[oi + 2] = b / n; o[oi + 3] = 255;
+    }
+  }
+  ox.putImageData(od, 0, 0);
+  return out;
+}
+function sharpen(cv, a) {
+  if (a <= 0.01) return;
+  const x = cv.getContext('2d'), w = cv.width, h = cv.height;
+  const im = x.getImageData(0, 0, w, h), s = im.data, o = new Uint8ClampedArray(s.length), w4 = w * 4;
+  for (let y = 0; y < h; y++) {
+    for (let xx = 0; xx < w; xx++) {
+      const i = y * w4 + xx * 4;
+      if (y === 0 || xx === 0 || y === h - 1 || xx === w - 1) { o[i] = s[i]; o[i + 1] = s[i + 1]; o[i + 2] = s[i + 2]; o[i + 3] = 255; continue; }
+      for (let c = 0; c < 3; c++) {
+        const j = i + c;
+        o[j] = s[j] * (1 + 4 * a) - a * (s[j - 4] + s[j + 4] + s[j - w4] + s[j + w4]);
+      }
+      o[i + 3] = 255;
+    }
+  }
+  im.data.set(o);
+  x.putImageData(im, 0, 0);
+}
+
+/* Levels + Curves style adjust */
+function levelsAndCurves(src, opts) {
+  const cv = cloneCanvas(src), x = cv.getContext('2d'), w = cv.width, h = cv.height;
+  const d = x.getImageData(0, 0, w, h), p = d.data;
+  const black = opts.black | 0, white = opts.white != null ? opts.white : 255;
+  const gamma = opts.gamma != null ? opts.gamma : 1;
+  const bright = opts.b != null ? opts.b : 1;
+  const contrast = opts.c != null ? opts.c : 1;
+  const sat = opts.s != null ? opts.s : 1;
+  const range = Math.max(1, white - black);
+  const lut = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++) {
+    let v = (i - black) / range;
+    v = v < 0 ? 0 : v > 1 ? 1 : v;
+    v = Math.pow(v, 1 / gamma);
+    v = (v * 255 * bright - 128) * contrast + 128;
+    lut[i] = v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+  }
+  const cl = v => v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+  for (let i = 0; i < p.length; i += 4) {
+    let r = p[i], g = p[i + 1], b = p[i + 2];
+    if (sat !== 1) {
+      const l = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = l + (r - l) * sat; g = l + (g - l) * sat; b = l + (b - l) * sat;
+    }
+    p[i] = lut[cl(r)]; p[i + 1] = lut[cl(g)]; p[i + 2] = lut[cl(b)];
+  }
+  x.putImageData(d, 0, 0);
+  if (opts.sharp) sharpen(cv, opts.sharp);
+  return cv;
+}
+function adjust(src, o) {
+  return levelsAndCurves(src, {
+    black: 0, white: 255, gamma: o.g != null ? o.g : 1,
+    b: o.b, c: o.c, s: o.s, sharp: o.sharp
+  });
+}
+function magicScan(src, level, bw) {
+  const cv = cloneCanvas(src), w = cv.width, h = cv.height, ctx = cv.getContext('2d');
+  const sw = Math.max(8, Math.round(w / 14)), sh = Math.max(8, Math.round(h / 14));
+  const sm = document.createElement('canvas'); sm.width = sw; sm.height = sh;
+  const sx = sm.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(cv, 0, 0, sw, sh);
+  const bg = document.createElement('canvas'); bg.width = w; bg.height = h;
+  const bx = bg.getContext('2d'); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high'; bx.drawImage(sm, 0, 0, w, h);
+  const d = ctx.getImageData(0, 0, w, h), p = d.data, B = bx.getImageData(0, 0, w, h).data;
+  const L = Math.min(5, Math.max(1, level)) - 1;
+  const k = [0.18, 0.3, 0.42, 0.54, 0.66][L];
+  const white = [250, 244, 238, 232, 226][L];
+  const contrast = bw ? [1.25, 1.4, 1.55, 1.7, 1.9][L] : [1.05, 1.1, 1.16, 1.22, 1.3][L];
+  const sat = [1.05, 1.12, 1.2, 1.28, 1.36][L];
+  const wk = 255 / white;
+  for (let i = 0; i < p.length; i += 4) {
+    let v0 = p[i], v1 = p[i + 1], v2 = p[i + 2];
+    const b0 = Math.max(70, B[i]), b1 = Math.max(70, B[i + 1]), b2 = Math.max(70, B[i + 2]);
+    v0 *= 1 + k * (255 / b0 - 1); v1 *= 1 + k * (255 / b1 - 1); v2 *= 1 + k * (255 / b2 - 1);
+    v0 *= wk; v1 *= wk; v2 *= wk;
+    if (bw) {
+      const g = 0.299 * v0 + 0.587 * v1 + 0.114 * v2;
+      v0 = v1 = v2 = g;
+    } else {
+      const g = 0.299 * v0 + 0.587 * v1 + 0.114 * v2;
+      v0 = g + (v0 - g) * sat; v1 = g + (v1 - g) * sat; v2 = g + (v2 - g) * sat;
+    }
+    v0 = (v0 - 128) * contrast + 128; v1 = (v1 - 128) * contrast + 128; v2 = (v2 - 128) * contrast + 128;
+    p[i] = v0; p[i + 1] = v1; p[i + 2] = v2; p[i + 3] = 255;
+  }
+  ctx.putImageData(d, 0, 0);
+  sharpen(cv, (bw ? 0.15 : 0.12) * (L + 1));
+  return cv;
+}
+
+/* Auto levels from histogram */
+function autoLevelsParams(src) {
+  const x = src.getContext('2d'), w = src.width, h = src.height;
+  const d = x.getImageData(0, 0, w, h).data;
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < d.length; i += 4) {
+    const y = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) | 0;
+    hist[y]++;
+  }
+  const total = w * h;
+  let black = 0, white = 255, cum = 0;
+  const lo = total * 0.01, hi = total * 0.99;
+  for (let i = 0; i < 256; i++) { cum += hist[i]; if (cum >= lo) { black = i; break; } }
+  cum = 0;
+  for (let i = 255; i >= 0; i--) { cum += hist[i]; if (cum >= total - hi) { white = i; break; } }
+  if (white - black < 30) { black = Math.max(0, black - 10); white = Math.min(255, white + 10); }
+  return { black, white, gamma: 1.05 };
+}
+
+/* ---------------- 4-corner Cropper ---------------- */
+class QuadCropper {
+  constructor(canvas, onChange) {
+    this.cv = canvas; this.ctx = canvas.getContext('2d');
+    this.onChange = onChange || function () {};
+    this.src = null; this.pts = []; this.drag = -1; this.s = 1;
+    canvas.style.cursor = 'crosshair';
+    const start = (e, touch) => {
+      if (!this.src) return;
+      const p = this.pos(e), r = this.cv.getBoundingClientRect();
+      const k = (this.cv.width / (r.width || this.cv.width)) / this.s;
+      const rad = (touch ? 36 : 22) * k;
+      let best = -1, bd = 1e12;
+      this.pts.forEach((q, i) => { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]); if (dd < bd) { bd = dd; best = i; } });
+      if (bd <= rad) { this.drag = best; e.preventDefault(); }
+    };
+    const move = e => {
+      if (this.drag < 0) return;
+      e.preventDefault();
+      const p = this.pos(e);
+      p[0] = Math.min(this.src.width, Math.max(0, p[0]));
+      p[1] = Math.min(this.src.height, Math.max(0, p[1]));
+      this.pts[this.drag] = p;
+      this.draw();
+    };
+    const end = () => { if (this.drag >= 0) { this.drag = -1; this.onChange(); } };
+    canvas.addEventListener('mousedown', e => start(e, false));
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', e => start(e, true), { passive: false });
+    canvas.addEventListener('touchmove', move, { passive: false });
+    canvas.addEventListener('touchend', end);
+    canvas.addEventListener('touchcancel', end);
+  }
+  pos(e) {
+    const r = this.cv.getBoundingClientRect();
+    const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+    return [(t.clientX - r.left) * (this.cv.width / r.width) / this.s, (t.clientY - r.top) * (this.cv.height / r.height) / this.s];
+  }
+  setSource(c, ratio) {
+    this.src = c;
+    this.s = Math.min(1, 1100 / Math.max(c.width, c.height));
+    this.cv.width = Math.round(c.width * this.s);
+    this.cv.height = Math.round(c.height * this.s);
+    this.resetPoints(ratio);
+  }
+  resetPoints(ratio) {
+    if (!this.src) return;
+    const w = this.src.width, h = this.src.height;
+    let rw = w * 0.88, rh = h * 0.88;
+    if (ratio) { if (rw / rh > ratio) rw = rh * ratio; else rh = rw / ratio; }
+    const x0 = (w - rw) / 2, y0 = (h - rh) / 2;
+    this.pts = [[x0, y0], [x0 + rw, y0], [x0 + rw, y0 + rh], [x0, y0 + rh]];
+    this.draw();
+  }
+  autoDetect() {
+    if (!this.src) return false;
+    const w = this.src.width, h = this.src.height, sc = 220 / Math.max(w, h);
+    const sw = Math.max(8, Math.round(w * sc)), sh = Math.max(8, Math.round(h * sc));
+    const t = document.createElement('canvas'); t.width = sw; t.height = sh;
+    const x = t.getContext('2d'); x.drawImage(this.src, 0, 0, sw, sh);
+    const d = x.getImageData(0, 0, sw, sh).data;
+    let br = 0, bg = 0, bb = 0, bn = 0;
+    const ring = 3;
+    for (let yy = 0; yy < sh; yy++) for (let xx = 0; xx < sw; xx++) {
+      if (xx < ring || yy < ring || xx >= sw - ring || yy >= sh - ring) {
+        const i = (yy * sw + xx) * 4; br += d[i]; bg += d[i + 1]; bb += d[i + 2]; bn++;
+      }
+    }
+    br /= bn; bg /= bn; bb /= bn;
+    const rows = new Array(sh).fill(0), cols = new Array(sw).fill(0);
+    for (let yy = 0; yy < sh; yy++) for (let xx = 0; xx < sw; xx++) {
+      const i = (yy * sw + xx) * 4;
+      if (Math.abs(d[i] - br) + Math.abs(d[i + 1] - bg) + Math.abs(d[i + 2] - bb) > 70) { rows[yy]++; cols[xx]++; }
+    }
+    const first = (arr, th) => { for (let i = 0; i < arr.length; i++) if (arr[i] > th) return i; return 0; };
+    const last = (arr, th) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] > th) return i; return arr.length - 1; };
+    const thR = sw * 0.08, thC = sh * 0.08;
+    let y0 = first(rows, thR), y1 = last(rows, thR), x0 = first(cols, thC), x1 = last(cols, thC);
+    if (y1 - y0 < sh * 0.2 || x1 - x0 < sw * 0.2) return false;
+    const sx = this.src.width / sw, sy = this.src.height / sh;
+    this.pts = [[x0 * sx, y0 * sy], [x1 * sx, y0 * sy], [x1 * sx, y1 * sy], [x0 * sx, y1 * sy]];
+    this.draw();
+    return true;
+  }
+  draw() {
+    if (!this.src) return;
+    const ctx = this.ctx, s = this.s;
+    ctx.clearRect(0, 0, this.cv.width, this.cv.height);
+    ctx.drawImage(this.src, 0, 0, this.cv.width, this.cv.height);
+    const pts = this.pts.map(p => [p[0] * s, p[1] * s]);
+    /* path outline */
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < 4; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(15, 124, 107, 0.10)';
+    ctx.fill();
+    ctx.strokeStyle = '#0f7c6b';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    /* Pen-tool style corner handles (diamond + tip) */
+    pts.forEach((p) => {
+      const x = p[0], y = p[1], r = 8;
+      /* outer diamond */
+      ctx.beginPath();
+      ctx.moveTo(x, y - r);
+      ctx.lineTo(x + r, y);
+      ctx.lineTo(x, y + r);
+      ctx.lineTo(x - r, y);
+      ctx.closePath();
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.strokeStyle = '#0d3f66';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      /* inner gold diamond */
+      const ir = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y - ir);
+      ctx.lineTo(x + ir, y);
+      ctx.lineTo(x, y + ir);
+      ctx.lineTo(x - ir, y);
+      ctx.closePath();
+      ctx.fillStyle = '#b98f2f';
+      ctx.fill();
+      /* small pen-tip notch at bottom-right of handle */
+      ctx.beginPath();
+      ctx.moveTo(x + r - 1, y + 1);
+      ctx.lineTo(x + r + 5, y + 7);
+      ctx.lineTo(x + r - 2, y + 5);
+      ctx.closePath();
+      ctx.fillStyle = '#0d3f66';
+      ctx.fill();
+    });
+  }
+}
+
+/* ================= TOOL 1 ================= */
+function sideEditor(root, label, optional, onUpdate) {
+  root.innerHTML =
+    '<div data-drop>' + dzHTML(label) + '</div>' +
+    '<div data-ed class="hidden space-y-3 mt-3">' +
+      '<canvas data-cv class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50"></canvas>' +
+      '<p class="text-xs text-slate-500">কোণা টেনে কার্ড সোজা করুন। ক্রপ আপনা-আপনি আপডেট হবে।</p>' +
+      '<div class="flex flex-wrap gap-2">' +
+        '<button data-crop class="btn btn-primary">Straighten &amp; Crop</button>' +
+        '<button data-auto class="btn btn-ghost">Auto Detect</button>' +
+        '<button data-rot class="btn btn-ghost">Rotate 90°</button>' +
+        '<button data-reset class="btn btn-ghost">Reset</button>' +
+        '<button data-del class="btn btn-danger">Delete</button>' +
+      '</div>' +
+      '<div class="rounded-xl bg-slate-50/90 border border-slate-100 p-3">' +
+        '<div class="flex items-center justify-between"><span class="font-semibold text-sm text-navy">Magic Filter (সাদা ব্যাকগ্রাউন্ড, ছায়া মুছে, লেখা শার্প)</span>' +
+        '<label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" data-magic class="sr-only peer"><div class="w-11 h-6 bg-slate-300 rounded-full peer-checked:bg-teal after:content-[\'\'] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div></label></div>' +
+        '<div data-mg class="mt-3 space-y-2 opacity-50 pointer-events-none">' +
+          '<select data-mode class="inp !py-1.5 text-sm"><option value="color">Color Boost</option><option value="bw">Black &amp; White Scan Mode</option></select>' +
+          '<label class="lbl !mb-0 text-xs">Level <span data-lv class="text-teal">3</span> / 5</label>' +
+          '<input type="range" data-level min="1" max="5" step="1" value="3">' +
+        '</div>' +
+      '</div>' +
+      '<div><div class="text-xs font-semibold text-slate-600 mb-1">ক্রপ করা কার্ড</div><canvas data-prev class="w-full h-auto rounded-lg border bg-white shadow-sm"></canvas></div>' +
+    '</div>';
+  const q = s => $(s, root);
+  const drop = q('[data-drop]'), ed = q('[data-ed]'), prev = q('[data-prev]');
+  const magic = q('[data-magic]'), mg = q('[data-mg]'), mode = q('[data-mode]'), level = q('[data-level]'), lv = q('[data-lv]');
+  let src = null, raw = null, fin = null;
+
+  function refresh() {
+    if (!raw) return;
+    fin = magic.checked ? magicScan(raw, +level.value, mode.value === 'bw') : raw;
+    prev.width = fin.width; prev.height = fin.height;
+    prev.getContext('2d').drawImage(fin, 0, 0);
+    onUpdate();
+  }
+  function doCrop() {
+    if (!src) return;
+    raw = warpQuad(src, cropper.pts, CARD_PX_W, CARD_PX_H);
+    refresh();
+  }
+  const cropper = new QuadCropper(q('[data-cv]'), doCrop);
+
+  wireDZ(drop, f => {
+    fileToCanvas(f).then(c => {
+      src = c;
+      drop.classList.add('hidden'); ed.classList.remove('hidden');
+      cropper.setSource(c, CARD_RATIO);
+      doCrop();
+    }).catch(loadErr);
+  });
+  q('[data-crop]').onclick = () => { doCrop(); toast('ক্রপ ও সোজা করা হয়েছে'); };
+  q('[data-auto]').onclick = () => { if (cropper.autoDetect()) { doCrop(); } else toast('কার্ড অটো খুঁজে পাওয়া যায়নি, হাতে কোণা টানুন', 'warn'); };
+  q('[data-rot]').onclick = () => { if (!src) return; src = rotate90(src); cropper.setSource(src, CARD_RATIO); doCrop(); };
+  q('[data-reset]').onclick = () => { cropper.resetPoints(CARD_RATIO); doCrop(); };
+  q('[data-del]').onclick = () => {
+    src = raw = fin = null;
+    ed.classList.add('hidden'); drop.classList.remove('hidden');
+    onUpdate();
+  };
+  magic.onchange = () => {
+    mg.classList.toggle('opacity-50', !magic.checked);
+    mg.classList.toggle('pointer-events-none', !magic.checked);
+    refresh();
+  };
+  mode.onchange = refresh;
+  const dRefresh = debounce(refresh, 120);
+  level.oninput = () => { lv.textContent = level.value; dRefresh(); };
+  return { get: () => (src ? fin : null) };
+}
+
+function initT1() {
+  const root = $('#t1-sides');
+  const mk = (label, opt) => { const d = document.createElement('div'); d.className = 'glass-strong p-4'; root.appendChild(d); return sideEditor(d, label, opt, update); };
+  const front = mk('Front Image (সামনের অংশ)', false), back = mk('Back Image (পেছনের অংশ)', true);
+  const pv = $('#t1-preview');
+  const sl = { top: $('#t1-top'), left: $('#t1-left'), gap: $('#t1-gap') };
+  function items() {
+    const list = [front.get(), back.get()].filter(Boolean);
+    const top = +sl.top.value, left = +sl.left.value, gap = +sl.gap.value;
+    let y = top;
+    return list.map(c => { const it = { cv: c, x: left, y: y, w: CARD_W_MM, h: CARD_H_MM }; y += CARD_H_MM + gap; return it; });
+  }
+  function update() {
+    renderA4(pv, 100, items());
+    $('#t1-empty').classList.toggle('hidden', !!(front.get() || back.get()));
+  }
+  Object.keys(sl).forEach(k => sl[k].addEventListener('input', () => { $('#t1-' + k + '-v').textContent = sl[k].value; update(); }));
+  $('#t1-center').onclick = () => { sl.left.value = ((210 - CARD_W_MM) / 2).toFixed(1); $('#t1-left-v').textContent = sl.left.value; update(); };
+  const full = () => { const c = document.createElement('canvas'); renderA4(c, 300, items()); return c; };
+  const need = () => { if (!front.get() && !back.get()) { toast('আগে ছবি আপলোড করুন', 'warn'); return false; } return true; };
+  $('#t1-png').onclick = () => { if (need()) saveCanvas(full(), 'png', 'ID-Card-A4'); };
+  $('#t1-jpg').onclick = () => { if (need()) saveCanvas(full(), 'jpg', 'ID-Card-A4'); };
+  $('#t1-pdf').onclick = () => { if (need()) savePDF(full(), 'ID-Card-A4'); };
+  $('#t1-print').onclick = () => { if (need()) printCanvas(full()); };
+  update();
+}
+
+/* ================= TOOL 2 ================= */
+function initT2() {
+  const PRESETS = {
+    bio: { mmW: 125, mmH: 88, w: 1476, h: 1039, ratio: 125 / 88 },
+    a4: { mmW: 210, mmH: 297, w: 1654, h: 2339, ratio: 210 / 297 },
+    free: { ratio: null }
+  };
+  let src = null, raw = null, fin = null, preset = 'bio';
+  const drop = $('#p-drop'), ed = $('#p-ed'), prev = $('#p-prev');
+  drop.innerHTML = dzHTML('পাসপোর্ট বায়ো-ডাটা পেজের ছবি আপলোড করুন');
+
+  function getEnhanceOpts() {
+    const black = +$('#p-black').value;
+    const white = +$('#p-white').value;
+    const gamma = +$('#p-gamma').value / 100;
+    const b = +$('#p-bright').value / 100;
+    const c = +$('#p-contrast').value / 100;
+    const t = +$('#p-dark').value / 100;
+    return { black, white, gamma: gamma * (1 + t * 0.15), b, c, s: 1, sharp: t * 0.85 };
+  }
+  function refresh() {
+    if (!raw) return;
+    fin = levelsAndCurves(raw, getEnhanceOpts());
+    prev.width = fin.width; prev.height = fin.height;
+    prev.getContext('2d').drawImage(fin, 0, 0);
+    prev.classList.remove('hidden'); $('#p-prev-empty').classList.add('hidden');
+  }
+  function doCrop() {
+    if (!src) return;
+    const P = PRESETS[preset], pts = cropper.pts;
+    let W, H;
+    if (P.ratio) { W = P.w; H = P.h; }
+    else {
+      const wq = Math.max(Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), Math.hypot(pts[2][0] - pts[3][0], pts[2][1] - pts[3][1]));
+      const hq = Math.max(Math.hypot(pts[3][0] - pts[0][0], pts[3][1] - pts[0][1]), Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]));
+      const s = Math.min(1, 2600 / Math.max(wq, hq));
+      W = Math.max(50, Math.round(wq * s)); H = Math.max(50, Math.round(hq * s));
+    }
+    raw = warpQuad(src, pts, W, H);
+    refresh();
+  }
+  const cropper = new QuadCropper($('#p-cv'), doCrop);
+  wireDZ(drop, f => {
+    fileToCanvas(f).then(c => {
+      src = c; drop.classList.add('hidden'); ed.classList.remove('hidden');
+      cropper.setSource(c, PRESETS[preset].ratio); doCrop();
+    }).catch(loadErr);
+  });
+  $$('input[name=p-preset]').forEach(r => r.onchange = () => {
+    preset = r.value;
+    if (src) { cropper.resetPoints(PRESETS[preset].ratio); doCrop(); }
+  });
+  $('#p-crop').onclick = () => { doCrop(); toast('ক্রপ ও সোজা করা হয়েছে'); };
+  $('#p-auto').onclick = () => { if (cropper.autoDetect()) doCrop(); else toast('পেজ অটো খুঁজে পাওয়া যায়নি, হাতে কোণা টানুন', 'warn'); };
+  $('#p-rot').onclick = () => { if (!src) return; src = rotate90(src); cropper.setSource(src, PRESETS[preset].ratio); doCrop(); };
+  $('#p-reset').onclick = () => { cropper.resetPoints(PRESETS[preset].ratio); doCrop(); };
+  $('#p-del').onclick = () => {
+    src = raw = fin = null; ed.classList.add('hidden'); drop.classList.remove('hidden');
+    prev.classList.add('hidden'); $('#p-prev-empty').classList.remove('hidden');
+  };
+  const dRef = debounce(refresh, 80);
+  [['p-black', 'p-black-v'], ['p-white', 'p-white-v'], ['p-gamma', 'p-gamma-v'], ['p-bright', 'p-bright-v'], ['p-contrast', 'p-contrast-v'], ['p-dark', 'p-dark-v']].forEach(([id, vid]) => {
+    const el = $('#' + id);
+    el.addEventListener('input', () => {
+      let v = el.value;
+      if (id === 'p-gamma') v = (+v / 100).toFixed(2);
+      $('#' + vid).textContent = v;
+      dRef();
+    });
+  });
+  $('#p-auto-enhance').onclick = () => {
+    if (!raw) { toast('আগে ক্রপ করুন', 'warn'); return; }
+    const p = autoLevelsParams(raw);
+    $('#p-black').value = p.black; $('#p-black-v').textContent = p.black;
+    $('#p-white').value = p.white; $('#p-white-v').textContent = p.white;
+    $('#p-gamma').value = Math.round(p.gamma * 100); $('#p-gamma-v').textContent = p.gamma.toFixed(2);
+    $('#p-bright').value = 105; $('#p-bright-v').textContent = 105;
+    $('#p-contrast').value = 115; $('#p-contrast-v').textContent = 115;
+    $('#p-dark').value = 30; $('#p-dark-v').textContent = 30;
+    refresh();
+    toast('Auto Levels প্রয়োগ হয়েছে');
+  };
+  const need = () => { if (!fin) { toast('আগে পাসপোর্টের ছবি আপলোড করুন', 'warn'); return false; } return true; };
+  function makeA4() {
+    let w, h;
+    if (preset === 'bio') { w = PASS_PRINT_W; h = PASS_PRINT_H; }
+    else if (preset === 'a4') { w = 210; h = 297; }
+    else { const s = Math.min(190 / fin.width, 277 / fin.height); w = fin.width * s; h = fin.height * s; }
+    const c = document.createElement('canvas');
+    renderA4(c, 300, [{ cv: fin, x: (210 - w) / 2, y: (297 - h) / 2, w: w, h: h }]);
+    return c;
+  }
+  $('#p-png').onclick = () => { if (need()) saveCanvas(fin, 'png', 'Passport'); };
+  $('#p-jpg').onclick = () => { if (need()) saveCanvas(fin, 'jpg', 'Passport'); };
+  $('#p-pdf').onclick = () => { if (need()) savePDF(makeA4(), 'Passport-A4'); };
+  $('#p-print').onclick = () => { if (need()) printCanvas(makeA4()); };
+}
+
+/* ================= TOOL 3 ================= */
+function initT3() {
+  const slots = {};
+  const modal = $('#crop-modal'), mcv = $('#modal-cv');
+  let mSide = null, mSrc = null;
+  const mCrop = new QuadCropper(mcv, function () {});
+
+  function openModal(side, c) {
+    mSide = side; mSrc = c;
+    modal.classList.remove('hidden'); modal.classList.add('flex');
+    mCrop.setSource(c, CARD_RATIO);
+  }
+  function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); mSide = null; mSrc = null; }
+  $('#m-cancel').onclick = closeModal;
+  $('#m-rot').onclick = () => { if (!mSrc) return; mSrc = rotate90(mSrc); mCrop.setSource(mSrc, CARD_RATIO); };
+  $('#m-auto').onclick = () => { if (!mCrop.autoDetect()) toast('কার্ড অটো খুঁজে পাওয়া যায়নি, হাতে কোণা টানুন', 'warn'); };
+  $('#m-save').onclick = () => {
+    if (!mSrc) return;
+    const s = slots[mSide];
+    s.src = mSrc;
+    s.raw = warpQuad(mSrc, mCrop.pts, CARD_PX_W, CARD_PX_H);
+    closeModal(); update();
+  };
+
+  ['front', 'back'].forEach(side => {
+    const root = $('#n-' + side);
+    root.innerHTML = '<div data-drop>' + dzHTML(side === 'front' ? 'সামনের অংশ আপলোড করুন' : 'পেছনের অংশ আপলোড করুন') + '</div>' +
+      '<div data-res class="hidden"><canvas data-th class="w-full h-auto rounded-lg border bg-white shadow-sm"></canvas>' +
+      '<div class="flex gap-2 mt-2"><button data-edit class="btn btn-ghost">আবার ক্রপ</button><button data-del class="btn btn-danger">মুছুন</button></div></div>';
+    const s = slots[side] = { src: null, raw: null, out: null, root: root };
+    wireDZ($('[data-drop]', root), f => fileToCanvas(f).then(c => openModal(side, c)).catch(loadErr));
+    $('[data-edit]', root).onclick = () => { if (s.src) openModal(side, s.src); };
+    $('[data-del]', root).onclick = () => { s.src = s.raw = s.out = null; update(); };
+  });
+
+  const orient = () => $('input[name=n-orient]:checked').value;
+  function process(raw) {
+    const cs = +$('#n-color').value / 100, ds = +$('#n-dark').value / 100;
+    const out = adjust(raw, { b: 1 + (cs - 1) * 0.1, c: 1 + (cs - 1) * 0.35, s: cs, g: ds, sharp: ds > 1 ? (ds - 1) * 1.2 : 0 });
+    if ($('#n-border').checked) {
+      const x = out.getContext('2d'), bw = 5;
+      x.strokeStyle = '#000'; x.lineWidth = bw;
+      x.strokeRect(bw / 2, bw / 2, out.width - bw, out.height - bw);
+    }
+    return out;
+  }
+  function list() { return ['front', 'back'].map(k => slots[k].out).filter(Boolean); }
+  function update() {
+    ['front', 'back'].forEach(k => {
+      const s = slots[k];
+      s.out = s.raw ? process(s.raw) : null;
+      $('[data-drop]', s.root).classList.toggle('hidden', !!s.raw);
+      $('[data-res]', s.root).classList.toggle('hidden', !s.raw);
+      if (s.out) { const th = $('[data-th]', s.root); th.width = s.out.width; th.height = s.out.height; th.getContext('2d').drawImage(s.out, 0, 0); }
+    });
+    renderA4($('#n-prev'), 100, layout());
+  }
+  function layout() {
+    const l = list(), gap = 4, o = orient(), items = [];
+    if (!l.length) return items;
+    if (o === 'h') {
+      const total = l.length * CARD_W_MM + (l.length - 1) * gap;
+      let x = (210 - total) / 2;
+      l.forEach(c => { items.push({ cv: c, x: x, y: 25, w: CARD_W_MM, h: CARD_H_MM }); x += CARD_W_MM + gap; });
+    } else {
+      const x = (210 - CARD_W_MM) / 2; let y = 25;
+      l.forEach(c => { items.push({ cv: c, x: x, y: y, w: CARD_W_MM, h: CARD_H_MM }); y += CARD_H_MM + gap; });
+    }
+    return items;
+  }
+  const dUp = debounce(update, 90);
+  $('#n-color').addEventListener('input', () => { $('#n-color-v').textContent = $('#n-color').value; dUp(); });
+  $('#n-dark').addEventListener('input', () => { $('#n-dark-v').textContent = $('#n-dark').value; dUp(); });
+  $('#n-border').onchange = update;
+  $$('input[name=n-orient]').forEach(r => r.onchange = update);
+
+  $('#n-jpg').onclick = () => {
+    const l = list();
+    if (!l.length) { toast('আগে ছবি আপলোড ও ক্রপ করুন', 'warn'); return; }
+    const gap = 24, h = orient() === 'h';
+    const c = document.createElement('canvas');
+    c.width = h ? l.length * CARD_PX_W + (l.length - 1) * gap : CARD_PX_W;
+    c.height = h ? CARD_PX_H : l.length * CARD_PX_H + (l.length - 1) * gap;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    l.forEach((cd, i) => x.drawImage(cd, h ? i * (CARD_PX_W + gap) : 0, h ? 0 : i * (CARD_PX_H + gap)));
+    saveCanvas(c, 'jpg', 'NID-Joined');
+  };
+  $('#n-pdf').onclick = () => {
+    const it = layout();
+    if (!it.length) { toast('আগে ছবি আপলোড ও ক্রপ করুন', 'warn'); return; }
+    const c = document.createElement('canvas'); renderA4(c, 300, it); savePDF(c, 'NID-A4');
+  };
+  $('#n-clear').onclick = () => {
+    ['front', 'back'].forEach(k => { slots[k].src = slots[k].raw = slots[k].out = null; });
+    $('#n-color').value = 100; $('#n-dark').value = 100;
+    $('#n-color-v').textContent = '100'; $('#n-dark-v').textContent = '100';
+    $('#n-border').checked = true;
+    update(); toast('সব মুছে ফেলা হয়েছে');
+  };
+  update();
+}
+
+/* ================= TOOL 4 ================= */
+function initT4() {
+  function parseDate(raw) {
+    const d = toAscii(raw).replace(/\D/g, '');
+    if (d.length !== 8) return null;
+    let y, m, dd;
+    const a = +d.slice(0, 4), mm = +d.slice(4, 6);
+    if (a >= 1800 && a <= 2100 && mm >= 1 && mm <= 12) { y = d.slice(0, 4); m = d.slice(4, 6); dd = d.slice(6, 8); }
+    else { dd = d.slice(0, 2); m = d.slice(2, 4); y = d.slice(4, 8); }
+    const dt = new Date(+y, +m - 1, +dd);
+    if (dt.getFullYear() !== +y || dt.getMonth() !== +m - 1 || dt.getDate() !== +dd) return { bad: true };
+    return { iso: y + '-' + m + '-' + dd };
+  }
+  function panel(type) {
+    const isB = type === 'birth';
+    const L = isB
+      ? { reg: 'জন্ম নিবন্ধন নম্বর (১৭ সংখ্যা)', date: 'জন্ম তারিখ', btn: 'সরকারি সাইটে যাচাই করুন ↗', ph: '19951234567890123' }
+      : { reg: 'মৃত্যু নিবন্ধন নম্বর (১৭ সংখ্যা)', date: 'মৃত্যু তারিখ', btn: 'সরকারি সাইটে যাচাই করুন ↗', ph: '20201234567890123' };
+    const root = $('#b-panel-' + type);
+    root.innerHTML =
+      '<div class="glass-strong p-5 space-y-4">' +
+        '<div><div class="flex items-center justify-between flex-wrap gap-2 mb-1"><label class="lbl !mb-0">' + L.reg + '</label>' +
+        '<span data-badge class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-600">0 / 17 সংখ্যা</span></div>' +
+        '<input data-reg inputmode="numeric" autocomplete="off" maxlength="17" class="inp tracking-widest font-semibold text-lg" placeholder="' + L.ph + '">' +
+        '<button data-copyreg class="btn btn-ghost mt-2">১৭ সংখ্যা কপি করুন</button></div>' +
+        '<div><label class="lbl">' + L.date + ' (YYYY-MM-DD)</label>' +
+        '<div class="flex gap-2"><input data-date inputmode="numeric" autocomplete="off" class="inp font-semibold text-lg" placeholder="যেমন 31121995 → 1995-12-31">' +
+        '<input data-picker type="date" class="inp !w-auto" title="ক্যালেন্ডার থেকে বাছুন"></div>' +
+        '<div data-dmsg class="text-xs mt-1 text-slate-500">৮ সংখ্যা লিখলেই অটো YYYY-MM-DD হয়ে যাবে (দিন-মাস-বছর অথবা বছর-মাস-দিন)।</div>' +
+        '<button data-copydate class="btn btn-ghost mt-2">তারিখ কপি করুন</button></div>' +
+        '<button data-go class="btn btn-primary w-full !py-3.5 !text-base">' + L.btn + '</button>' +
+        '<p class="text-xs text-slate-500 text-center">বাটন চাপলে নম্বর কপি + সরকারি সাইট খুলবে। পেজে পেস্ট করে Search চাপুন → ক্যাপচা পূরণ করে আবার Search।</p>' +
+      '</div>';
+    const q = s => $(s, root);
+    const reg = q('[data-reg]'), badge = q('[data-badge]'), date = q('[data-date]'), picker = q('[data-picker]'), dmsg = q('[data-dmsg]');
+    let iso = '';
+    function updBadge() {
+      const n = reg.value.length;
+      badge.textContent = n + ' / 17 সংখ্যা';
+      badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full ' + (n === 17 ? 'bg-teal text-white' : 'bg-slate-200 text-slate-600');
+    }
+    reg.addEventListener('input', () => { reg.value = toAscii(reg.value).replace(/\D/g, '').slice(0, 17); updBadge(); });
+    date.addEventListener('input', () => {
+      date.value = toAscii(date.value).replace(/[^\d\-\/.]/g, '');
+      const r = parseDate(date.value);
+      iso = '';
+      if (r && r.iso) { iso = r.iso; date.value = iso; picker.value = iso; dmsg.textContent = '✔ তারিখ ঠিক আছে: ' + iso; dmsg.className = 'text-xs mt-1 text-teal font-semibold'; }
+      else if (r && r.bad) { dmsg.textContent = '✖ তারিখটি সঠিক নয়, আবার দেখুন'; dmsg.className = 'text-xs mt-1 text-rose font-semibold'; }
+      else { dmsg.textContent = '৮ সংখ্যা লিখলেই অটো YYYY-MM-DD হয়ে যাবে।'; dmsg.className = 'text-xs mt-1 text-slate-500'; }
+    });
+    picker.addEventListener('change', () => {
+      if (!picker.value) return;
+      iso = picker.value; date.value = iso;
+      dmsg.textContent = '✔ তারিখ ঠিক আছে: ' + iso; dmsg.className = 'text-xs mt-1 text-teal font-semibold';
+    });
+    q('[data-copyreg]').onclick = async () => {
+      if (reg.value.length !== 17) { toast('১৭ সংখ্যা পূর্ণ করুন (এখন ' + reg.value.length + ')', 'warn'); return; }
+      toast((await copyText(reg.value)) ? 'নম্বর কপি হয়েছে!' : 'কপি করা যায়নি', 'ok');
+    };
+    q('[data-copydate]').onclick = async () => {
+      if (!iso) { toast('আগে সঠিক তারিখ দিন', 'warn'); return; }
+      toast((await copyText(iso)) ? 'তারিখ কপি হয়েছে: ' + iso : 'কপি করা যায়নি', 'ok');
+    };
+    q('[data-go]').onclick = async () => {
+      if (reg.value.length !== 17) { toast('নিবন্ধন নম্বর ঠিক ১৭ সংখ্যার হতে হবে (এখন ' + reg.value.length + ')', 'warn'); return; }
+      /* Open official site first (inside user gesture), then copy */
+      window.open(BDRIS_URL, '_blank', 'noopener');
+      const okNum = await copyText(reg.value);
+      if (iso) {
+        /* brief delay then copy date so user can paste number first, then date */
+        setTimeout(() => { copyText(iso); }, 1200);
+      }
+      toast(
+        okNum
+          ? (iso
+            ? 'নম্বর কপি হয়েছে! পেস্ট করুন → ১ সেকেন্ড পর তারিখও কপি হবে → Search চাপুন → ক্যাপচা দিয়ে আবার Search'
+            : 'নম্বর কপি হয়েছে! পেজে পেস্ট করুন → Search চাপুন → ক্যাপচা পূরণ করে আবার Search')
+          : 'কপি হয়নি — নম্বর হাতে লিখুন। সাইট খুলেছে: everify.bdris.gov.bd',
+        okNum ? 'ok' : 'warn'
+      );
+    };
+  }
+  panel('birth'); panel('death');
+  $$('[data-btab]').forEach(b => b.onclick = () => {
+    $$('[data-btab]').forEach(x => { const on = x === b; x.classList.toggle('btn-primary', on); x.classList.toggle('btn-ghost', !on); });
+    $('#b-panel-birth').classList.toggle('hidden', b.dataset.btab !== 'birth');
+    $('#b-panel-death').classList.toggle('hidden', b.dataset.btab !== 'death');
+  });
+}
+
+/* ================= TOOL 5 (kept logic) ================= */
+const DICT = [
+  ['মোঃ|মো:|মো.|মোহাঃ|মুহাঃ', 'Md.', 'উপাধি', 'Mohd., Muhammad (ফরমে সংক্ষেপে)'],
+  ['মোসাঃ|মোছাঃ|মোসাম্মৎ|মোছাম্মৎ|মোসাম্মাৎ|মোছাম্মাৎ', 'Mst.', 'উপাধি', 'Musammat, Mosa.'],
+  ['মোহাম্মদ|মোহাম্মাদ', 'Mohammad', 'নাম', 'Mohammed, Muhammed'],
+  ['মুহাম্মদ|মুহাম্মাদ', 'Muhammad', 'নাম', 'Mohamed, Muhammed'],
+  ['সৈয়দ|সাইয়েদ', 'Syed', 'উপাধি', 'Sayed, Saiyed'],
+  ['শেখ|শেক', 'Sheikh', 'উপাধি', 'Shaikh, Shaik, Shekh'],
+  ['চৌধুরী|চৌধুরি|চৌধূরী', 'Chowdhury', 'পদবি', 'Choudhury, Chaudhury, Chowdhuri'],
+  ['ভূঁইয়া|ভূইয়া|ভুঁইয়া|ভুইয়া|ভূঁইঞা', 'Bhuiyan', 'পদবি', 'Bhuiyan, Bhuyan, Bhuiya'],
+  ['পাটোয়ারী|পাটওয়ারী|পাটোয়ারি|পাটওয়ারি', 'Patwary', 'পদবি', 'Patwari, Patoary'],
+  ['মজুমদার', 'Majumder', 'পদবি', 'Majumdar, Mozumdar'],
+  ['তালুকদার', 'Talukder', 'পদবি', 'Talukdar, Taluqdar'],
+  ['হোসেন|হোসাইন|হুসাইন|হুসেন', 'Hossain', 'নাম/পদবি', 'Hossen, Hosen, Hussain'],
+  ['রহমান', 'Rahman', 'নাম/পদবি', 'Rohman, Rahaman'],
+  ['ইসলাম', 'Islam', 'নাম/পদবি', 'Eslam, Islaam'],
+  ['আহমেদ|আহমদ|আহমাদ|আহাম্মদ', 'Ahmed', 'নাম/পদবি', 'Ahmad, Ahamed, Ahmmed'],
+  ['বেগম', 'Begum', 'নাম', 'Begom, Begam'],
+  ['খাতুন', 'Khatun', 'নাম', 'Khatoon, Katun'],
+  ['আক্তার|আখতার|আকতার|আক্তর', 'Akter', 'নাম', 'Akhter, Akther, Aktar'],
+  ['সরকার', 'Sarker', 'পদবি', 'Sarkar, Sorkar'],
+  ['মন্ডল|মণ্ডল', 'Mondal', 'পদবি', 'Mondol, Mandal'],
+  ['বিশ্বাস', 'Biswas', 'পদবি', 'Bishwas, Bisshas'],
+  ['খান', 'Khan', 'পদবি', 'Kahn'],
+  ['মিয়া|মিঞা', 'Miah', 'পদবি', 'Mia, Miyah, Mian'],
+  ['উদ্দিন|উদ্দীন', 'Uddin', 'নাম', 'Uddin, Udin, Uddeen'],
+  ['আলী|আলি', 'Ali', 'নাম', 'Aly'],
+  ['আব্দুল|আবদুল', 'Abdul', 'নাম', 'Abdool, Abdull'],
+  ['আব্দুর|আবদুর', 'Abdur', 'নাম', 'Abdoor'],
+  ['কবির|কবীর', 'Kabir', 'নাম', 'Kobir'],
+  ['করিম|করীম', 'Karim', 'নাম', 'Korim'],
+  ['রহিম|রহীম', 'Rahim', 'নাম', 'Rohim'],
+  ['হক', 'Haque', 'নাম/পদবি', 'Hoque, Huq, Haq'],
+  ['হাওলাদার', 'Howlader', 'পদবি', 'Hawlader, Haolader'],
+  ['দেওয়ান', 'Dewan', 'পদবি', 'Dewaan, Diwan'],
+  ['সিকদার|শিকদার', 'Sikder', 'পদবি', 'Shikder, Sikdar'],
+  ['ব্যাপারী|বেপারী', 'Bepari', 'পদবি', 'Beparee, Byapari'],
+  ['ফকির', 'Fakir', 'পদবি', 'Fakeer, Fokir'],
+  ['মুন্সী|মুন্সি', 'Munshi', 'পদবি', 'Munsi, Munshee'],
+  ['মোল্লা', 'Mollah', 'পদবি', 'Molla, Mulla'],
+  ['গাজী|গাজি', 'Gazi', 'পদবি', 'Ghazi, Gaji'],
+  ['শাহ', 'Shah', 'পদবি', 'Sah'],
+  ['দাস', 'Das', 'পদবি', 'Dash'],
+  ['রায়', 'Roy', 'পদবি', 'Rai'],
+  ['ঘোষ', 'Ghosh', 'পদবি', 'Ghos'],
+  ['পাল', 'Pal', 'পদবি', 'Paul'],
+  ['সাহা', 'Saha', 'পদবি', 'Shaha'],
+  ['ভট্টাচার্য', 'Bhattacharya', 'পদবি', 'Bhattacharjee'],
+  ['বণিক|বনিক', 'Banik', 'পদবি', 'Baniq'],
+  ['সুলতানা', 'Sultana', 'নাম', 'Soltana'],
+  ['আয়েশা', 'Ayesha', 'নাম', 'Aisha, Ayesa'],
+  ['ফাতেমা', 'Fatema', 'নাম', 'Fatima, Fatema (একই ব্যক্তির সব দলিলে এক বানান রাখুন)'],
+  ['ফাতিমা', 'Fatima', 'নাম', 'Fatema'],
+  ['রোকেয়া', 'Rokeya', 'নাম', 'Rokaya, Roqeya'],
+  ['পারভীন|পারভিন', 'Parvin', 'নাম', 'Parveen, Porvin'],
+  ['নাসরিন|নাছরিন|নাসরীন', 'Nasrin', 'নাম', 'Nasreen'],
+  ['ইয়াসমিন|ইয়াছমিন|ইয়াসমীন', 'Yasmin', 'নাম', 'Yasmeen, Jesmin'],
+  ['জান্নাত', 'Jannat', 'নাম', 'Jannet'],
+  ['রহিমা', 'Rahima', 'নাম', 'Rohima'],
+  ['সালমা', 'Salma', 'নাম', 'Selma'],
+  ['শাহিনা|শাহীনা', 'Shahina', 'নাম', 'Shaheena'],
+  ['নাজমা', 'Nazma', 'নাম', 'Najma'],
+  ['হাসিনা', 'Hasina', 'নাম', 'Haseena'],
+  ['নুসরাত|নুসরত', 'Nusrat', 'নাম', 'Nosrat'],
+  ['নাহার', 'Nahar', 'নাম', 'Naher'],
+  ['জাহান', 'Jahan', 'নাম', 'Zahan'],
+  ['বানু', 'Banu', 'নাম', 'Bonu'],
+  ['জামাল', 'Jamal', 'নাম', 'Zamal'],
+  ['কামাল', 'Kamal', 'নাম', 'Komal'],
+  ['হাসান', 'Hasan', 'নাম', 'Hassan'],
+  ['মাহমুদ', 'Mahmud', 'নাম', 'Mahmood'],
+  ['ইব্রাহিম|ইবরাহিম|ইব্রাহীম', 'Ibrahim', 'নাম', 'Ebrahim'],
+  ['ইসমাইল', 'Ismail', 'নাম', 'Ishmail'],
+  ['ইউসুফ', 'Yusuf', 'নাম', 'Yousuf, Yusup'],
+  ['ইউনুস', 'Yunus', 'নাম', 'Younus'],
+  ['ওসমান', 'Osman', 'নাম', 'Usman'],
+  ['উসমান', 'Usman', 'নাম', 'Osman'],
+  ['আলম', 'Alam', 'নাম', 'Aalam'],
+  ['নূর|নুর', 'Nur', 'নাম', 'Noor, Nour'],
+  ['শরীফ|শরিফ', 'Sharif', 'নাম', 'Shorif, Shariff'],
+  ['রফিক', 'Rafiq', 'নাম', 'Rofik, Rafique'],
+  ['নজরুল', 'Nazrul', 'নাম', 'Nojrul'],
+  ['মোস্তফা|মুস্তফা', 'Mostafa', 'নাম', 'Mustafa, Mostofa'],
+  ['ইকবাল', 'Iqbal', 'নাম', 'Ekbal'],
+  ['আবু', 'Abu', 'নাম', 'Aboo'],
+  ['গ্রাম', 'Village', 'ঠিকানা', 'Gram, Grame'],
+  ['সাং', 'Vill.', 'ঠিকানা', 'Sang'],
+  ['ডাকঘর|পোঃ', 'Post Office', 'ঠিকানা', 'Dakghor, Postoffice'],
+  ['উপজেলা', 'Upazila', 'ঠিকানা', 'Upazilla, Upozila'],
+  ['জেলা', 'District', 'ঠিকানা', 'Zela, Jela'],
+  ['থানা', 'Thana', 'ঠিকানা', 'Tana'],
+  ['ইউনিয়ন', 'Union', 'ঠিকানা', 'Unian'],
+  ['ওয়ার্ড', 'Ward', 'ঠিকানা', 'Word'],
+  ['পৌরসভা', 'Pourashava', 'ঠিকানা', 'Paurasava, Pouroshova'],
+  ['বিভাগ', 'Division', 'ঠিকানা', 'Bibhag'],
+  ['পাড়া', 'Para', 'ঠিকানা', 'Para/Para'],
+  ['মহল্লা', 'Mohalla', 'ঠিকানা', 'Mohollah'],
+  ['মৌজা', 'Mouza', 'ঠিকানা', 'Mouja, Moza'],
+  ['বাজার', 'Bazar', 'ঠিকানা', 'Bazaar'],
+  ['সদর', 'Sadar', 'ঠিকানা', 'Sodor'],
+  ['রোড', 'Road', 'ঠিকানা', 'Rd'],
+  ['বাসা', 'House', 'ঠিকানা', 'Basha'],
+  ['হোল্ডিং', 'Holding', 'ঠিকানা', 'Holdin'],
+  ['ব্লক', 'Block', 'ঠিকানা', 'Blok'],
+  ['সেক্টর', 'Sector', 'ঠিকানা', 'Sektor'],
+  ['পূর্ব', 'East', 'ঠিকানা', 'Purbo'],
+  ['পশ্চিম', 'West', 'ঠিকানা', 'Poschim'],
+  ['উত্তর', 'North', 'ঠিকানা', 'Uttor'],
+  ['দক্ষিণ', 'South', 'ঠিকানা', 'Dakkhin'],
+  ['বাংলাদেশ', 'Bangladesh', 'ঠিকানা', 'Bangaladesh'],
+  ['লক্ষ্মীপুর|লক্ষীপুর', 'Lakshmipur', 'জেলা', 'Laxmipur, Lakhipur, Laksmipur'],
+  ['রামগতি', 'Ramgati', 'উপজেলা', 'Ramgoti, Romgati'],
+  ['রামগঞ্জ', 'Ramganj', 'উপজেলা', 'Ramgonj'],
+  ['রায়পুর', 'Raipur', 'উপজেলা', 'Rayapur'],
+  ['কমলনগর', 'Kamalnagar', 'উপজেলা', 'Komolnagar'],
+  ['চট্টগ্রাম', 'Chattogram', 'জেলা', 'Chittagong, Chottogram, Chatogram'],
+  ['কুমিল্লা', 'Cumilla', 'জেলা', 'Comilla, Kumilla'],
+  ['ময়মনসিংহ', 'Mymensingh', 'জেলা', 'Mymensing, Moymonsingh'],
+  ['ব্রাহ্মণবাড়িয়া', 'Brahmanbaria', 'জেলা', 'Brahamanbaria, Brahmonbaria'],
+  ['ঢাকা', 'Dhaka', 'জেলা', 'Dacca'],
+  ['রাজশাহী', 'Rajshahi', 'জেলা', 'Rajshai'],
+  ['খুলনা', 'Khulna', 'জেলা', 'Kulna'],
+  ['বরিশাল', 'Barishal', 'জেলা', 'Barisal'],
+  ['সিলেট', 'Sylhet', 'জেলা', 'Silet, Sileth'],
+  ['রংপুর', 'Rangpur', 'জেলা', 'Ronpur'],
+  ['নোয়াখালী|নোয়াখালি', 'Noakhali', 'জেলা', 'Noakhalli, Noyakhali'],
+  ['ফেনী', 'Feni', 'জেলা', 'Fenny'],
+  ['কক্সবাজার', "Cox's Bazar", 'জেলা', 'Coxs Bazar, Coxbazar'],
+  ['বগুড়া', 'Bogura', 'জেলা', 'Bogra'],
+  ['যশোর', 'Jashore', 'জেলা', 'Jessore'],
+  ['নারায়ণগঞ্জ', 'Narayanganj', 'জেলা', 'Narayangonj, Narayangong'],
+  ['গাজীপুর', 'Gazipur', 'জেলা', 'Gajipur'],
+  ['টাঙ্গাইল', 'Tangail', 'জেলা', 'Tangael'],
+  ['ফরিদপুর', 'Faridpur', 'জেলা', 'Foridpur'],
+  ['কিশোরগঞ্জ', 'Kishoreganj', 'জেলা', 'Kishorgonj'],
+  ['পটুয়াখালী', 'Patuakhali', 'জেলা', 'Potuakhali'],
+  ['জামালপুর', 'Jamalpur', 'জেলা', 'Zamalpur'],
+  ['চাঁদপুর', 'Chandpur', 'জেলা', 'Chadpur'],
+  ['হবিগঞ্জ', 'Habiganj', 'জেলা', 'Hobiganj'],
+  ['মৌলভীবাজার', 'Moulvibazar', 'জেলা', 'Maulvibazar'],
+  ['সুনামগঞ্জ', 'Sunamganj', 'জেলা', 'Sunamgonj'],
+  ['বান্দরবান', 'Bandarban', 'জেলা', 'Bandorban'],
+  ['রাঙ্গামাটি|রাঙামাটি', 'Rangamati', 'জেলা', 'Rangamati/Rangamatti'],
+  ['খাগড়াছড়ি', 'Khagrachhari', 'জেলা', 'Khagrachari'],
+  ['সন্দ্বীপ', 'Sandwip', 'উপজেলা', 'Sandip'],
+  ['সীতাকুণ্ড', 'Sitakunda', 'উপজেলা', 'Sitakundu'],
+  ['হাটহাজারী', 'Hathazari', 'উপজেলা', 'Hathazary'],
+  ['রাউজান', 'Raozan', 'উপজেলা', 'Rawjan'],
+  ['ফটিকছড়ি', 'Fatikchhari', 'উপজেলা', 'Fatikchari'],
+  ['মাইজদী|মাইজদি', 'Maijdee', 'এলাকা', 'Maijdi, Maizdi']
+];
+const BN = {
+  cons: { 'ক':'k','খ':'kh','গ':'g','ঘ':'gh','ঙ':'ng','চ':'ch','ছ':'chh','জ':'j','ঝ':'jh','ঞ':'n','ট':'t','ঠ':'th','ড':'d','ঢ':'dh','ণ':'n','ত':'t','থ':'th','দ':'d','ধ':'dh','ন':'n','প':'p','ফ':'f','ব':'b','ভ':'bh','ম':'m','য':'j','র':'r','ল':'l','শ':'sh','ষ':'sh','স':'s','হ':'h','ড়':'r','ঢ়':'rh','য়':'y','\uE000':'w','\uE001':'gy' },
+  iv: { 'অ':'a','আ':'a','ই':'i','ঈ':'i','উ':'u','ঊ':'u','ঋ':'ri','এ':'e','ঐ':'oi','ও':'o','ঔ':'ou' },
+  dv: { 'া':'a','ি':'i','ী':'i','ু':'u','ূ':'u','ৃ':'ri','ে':'e','ৈ':'oi','ো':'o','ৌ':'ou' }
+};
+function normBn(s) {
+  return s.replace(/[\u200c\u200d:.ঃ]/g, '').replace(/ড\u09BC/g, 'ড়').replace(/ঢ\u09BC/g, 'ঢ়').replace(/য\u09BC/g, 'য়').trim();
+}
+const DMAP = {};
+DICT.forEach(e => e[0].split('|').forEach(v => { DMAP[normBn(v)] = e[1]; }));
+
+function translitWord(w) {
+  w = w.replace(/[\u200c\u200d]/g, '').replace(/ড\u09BC/g, 'ড়').replace(/ঢ\u09BC/g, 'ঢ়').replace(/য\u09BC/g, 'য়')
+       .replace(/ওয়/g, '\uE000').replace(/জ্ঞ/g, '\uE001');
+  const ch = Array.from(w);
+  let out = '', prevHalant = false, lastDV = false;
+  const isLetter = c => c && (BN.cons[c] !== undefined || BN.iv[c] !== undefined || BN.dv[c] !== undefined || c === 'ং' || c === 'ঃ' || c === 'ৎ');
+  for (let i = 0; i < ch.length; i++) {
+    const c = ch[i];
+    if (c === 'ং') { out += 'ng'; prevHalant = false; continue; }
+    if (c === 'ঃ') { if (i < ch.length - 1) out += 'h'; continue; }
+    if (c === 'ৎ') { out += 't'; prevHalant = false; continue; }
+    if (c === 'ঁ' || c === '়' || c === '্') continue;
+    if (BN.cons[c] !== undefined) {
+      const afterDV = lastDV; lastDV = false;
+      let e = BN.cons[c];
+      if (prevHalant && c === 'য') e = 'y';
+      else if (prevHalant && c === 'ব') e = out.slice(-1) === 'm' ? 'b' : 'w';
+      out += e;
+      let j = i + 1;
+      while (ch[j] === 'ঁ') j++;
+      const nx = ch[j];
+      if (nx === '্') { prevHalant = true; i = j; continue; }
+      prevHalant = false;
+      if (nx && BN.dv[nx] !== undefined) { out += BN.dv[nx]; lastDV = (nx === 'া'); i = j; continue; }
+      if (nx && isLetter(nx) && nx !== 'ঃ') {
+        const skip = afterDV && BN.cons[nx] !== undefined && ch[j + 1] !== undefined;
+        if (!skip) out += 'a';
+      }
+      continue;
+    }
+    prevHalant = false; lastDV = false;
+    if (BN.iv[c] !== undefined) out += BN.iv[c];
+    else if (BN.dv[c] !== undefined) out += BN.dv[c];
+    else out += c;
+  }
+  return out.replace(/chchh/g, 'chh').replace(/ngg/g, 'ng').replace(/ngk/g, 'nk').replace(/aa+/g, 'a');
+}
+function convertBangla(text, caps, guesses) {
+  const lines = text.split(/\r?\n/);
+  const wordFn = w => {
+    if (!w) return w;
+    if (w.indexOf('-') > 0) return w.split('-').map(wordFn).join('-');
+    const key = normBn(w);
+    if (!key) return w;
+    const colon = /:$/.test(w);
+    let r;
+    if (DMAP[key] !== undefined) r = DMAP[key];
+    else if (!/[\u0980-\u09FF]/.test(key)) return w;
+    else {
+      r = translitWord(key);
+      if (guesses && guesses.indexOf(key) < 0) guesses.push(key);
+      if (guesses) guesses[key] = r;
+    }
+    return colon && !/\.$/.test(r) ? r + ':' : r;
+  };
+  const res = lines.map(line => line.split(/(\s+|,|;|\/|\(|\)|\u0964)/).map(p => {
+    if (p === '\u0964') return '.';
+    if (/^(\s+|,|;|\/|\(|\))$/.test(p)) return p;
+    return wordFn(p);
+  }).join('')).join('\n');
+  if (caps) return res.toUpperCase();
+  return res.replace(/(^|[\s\-(\/])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+}
+function initT5() {
+  const inp = $('#s-in'), out = $('#s-out');
+  function run() {
+    const guesses = [];
+    const caps = $('input[name=s-case]:checked').value === 'caps';
+    out.value = convertBangla(inp.value, caps, guesses);
+    const chips = $('#s-chips'); chips.innerHTML = '';
+    guesses.forEach(k => {
+      const sp = document.createElement('span');
+      sp.className = 'px-2 py-1 rounded-full bg-white border border-amber-300 text-xs font-semibold';
+      let en = guesses[k] || '';
+      en = caps ? en.toUpperCase() : en.charAt(0).toUpperCase() + en.slice(1);
+      sp.textContent = k + ' → ' + en;
+      chips.appendChild(sp);
+    });
+    $('#s-guess').classList.toggle('hidden', !guesses.length);
+  }
+  inp.addEventListener('input', run);
+  $$('input[name=s-case]').forEach(r => r.onchange = run);
+  $('#s-example').onclick = () => {
+    inp.value = 'মোঃ আব্দুর রহমান ভূঁইয়া\nমোসাঃ ফাতেমা বেগম\nগ্রাম: রামগতি, ডাকঘর: রামগতি, উপজেলা: রামগতি, জেলা: লক্ষ্মীপুর';
+    run();
+  };
+  $('#s-copy').onclick = async () => {
+    if (!out.value.trim()) { toast('আগে বাংলা লিখুন', 'warn'); return; }
+    toast((await copyText(out.value)) ? 'English কপি হয়েছে!' : 'কপি করা যায়নি', 'ok');
+  };
+  $$('[data-stab]').forEach(b => b.onclick = () => {
+    $$('[data-stab]').forEach(x => { const on = x === b; x.classList.toggle('btn-primary', on); x.classList.toggle('btn-ghost', !on); });
+    $('#s-translit').classList.toggle('hidden', b.dataset.stab !== 'translit');
+    $('#s-dict').classList.toggle('hidden', b.dataset.stab !== 'dict');
+  });
+  const tb = $('#s-table');
+  function renderTable() {
+    const q = $('#s-search').value.trim().toLowerCase(), qn = normBn($('#s-search').value);
+    const rows = DICT.filter(e => !q || e[0].toLowerCase().indexOf(q) >= 0 || normBn(e[0]).indexOf(qn) >= 0 || e[1].toLowerCase().indexOf(q) >= 0 || e[2].indexOf(q) >= 0 || e[3].toLowerCase().indexOf(q) >= 0);
+    tb.innerHTML = rows.map(e =>
+      '<tr class="border-b hover:bg-teal/5"><td class="p-2.5 font-semibold">' + e[0].split('|')[0] + '</td>' +
+      '<td class="p-2.5 font-bold text-teal">' + e[1] + '</td>' +
+      '<td class="p-2.5 text-slate-500">' + e[2] + '</td>' +
+      '<td class="p-2.5 text-rose text-xs">' + e[3] + '</td></tr>').join('');
+    $('#s-count').textContent = rows.length + 'টি এন্ট্রি';
+  }
+  $('#s-search').addEventListener('input', renderTable);
+  renderTable();
+}
+
+/* ================= Router ================= */
+const TOOLS = ['id-crop', 'passport-crop', 'nid-joiner', 'bdris-verify', 'spell-checker'];
+function route() {
+  let h = (location.hash || '').replace('#', '');
+  if (TOOLS.indexOf(h) < 0) h = TOOLS[0];
+  $$('[data-tool]').forEach(s => {
+    const on = s.dataset.tool === h;
+    s.classList.toggle('hidden', !on);
+    if (on) { s.classList.remove('fade'); void s.offsetWidth; s.classList.add('fade'); }
+  });
+  $$('[data-tab]').forEach(b => {
+    const on = b.dataset.tab === h;
+    b.classList.toggle('tab-active', on);
+    if (on) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+window.addEventListener('hashchange', route);
+
+initT1(); initT2(); initT3(); initT4(); initT5();
+route();
+})();
+</script>
+</body>
+</html>

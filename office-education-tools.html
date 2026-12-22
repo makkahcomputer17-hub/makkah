@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>অফিস ও শিক্ষা টুলস | মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;600;700&family=Tiro+Bangla&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Baloo+Da+2:wght@400;500;600;700&family=Anek+Bangla:wght@400;500;600;700&family=Galada&family=Mina:wght@400;700&family=Atma:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;600;700&family=Merriweather:wght@400;700&family=Playfair+Display:wght@400;600;700&family=Lora:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['"Hind Siliguri"', 'sans-serif'],
+        inter: ['Inter', 'sans-serif'],
+        roboto: ['Roboto', 'sans-serif'],
+        opensans: ['"Open Sans"', 'sans-serif'],
+        merri: ['Merriweather', 'serif'],
+        playfair: ['"Playfair Display"', 'serif'],
+        lora: ['Lora', 'serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+        serifBn: ['"Noto Serif Bengali"', 'serif'],
+        tiro: ['"Tiro Bangla"', 'serif'],
+        notoSans: ['"Noto Sans Bengali"', 'sans-serif'],
+        baloo: ['"Baloo Da 2"', 'cursive'],
+        anek: ['"Anek Bangla"', 'sans-serif'],
+        galada: ['Galada', 'cursive'],
+        mina: ['Mina', 'sans-serif'],
+        atma: ['Atma', 'cursive']
+      },
+      colors: {
+        navy: { DEFAULT: '#1e293b', dark: '#0f172a', light: '#334155' },
+        emerald: { DEFAULT: '#059669', light: '#10b981', soft: '#d1fae5' },
+        gold: { DEFAULT: '#b98f2f', light: '#f1d68a' },
+        rose: { DEFAULT: '#ab3652' },
+        word: { ribbon: '#f3f2f1', border: '#e1dfdd', active: '#c7e0f4' }
+      }
+    }
+  }
+};
+</script>
+<style type="text/tailwindcss">
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-sm font-semibold transition-all duration-150 active:scale-[0.97] select-none;
+  }
+  .btn-primary { @apply bg-gradient-to-r from-emerald to-emerald-light text-white hover:shadow-md; }
+  .btn-dark { @apply bg-gradient-to-r from-navy to-navy-light text-white hover:shadow-md; }
+  .btn-gold { @apply bg-gradient-to-r from-gold-light to-gold text-navy-dark hover:shadow-md; }
+  .btn-ghost { @apply bg-white/80 text-navy border border-slate-200 hover:bg-white hover:border-emerald/40; }
+  .btn-danger { @apply bg-white text-rose border border-rose/20 hover:bg-rose/5; }
+  .btn-ribbon {
+    @apply px-2 py-1 rounded text-xs font-medium text-navy hover:bg-slate-200/80 transition flex flex-col items-center gap-0.5 min-w-[42px];
+  }
+  .btn-ribbon.active, .btn-ribbon:active { @apply bg-word-active; }
+  .glass { @apply bg-white/70 backdrop-blur-xl border border-white/50 shadow-[0_8px_32px_rgba(15,23,42,0.08)] rounded-2xl; }
+  .glass-strong { @apply bg-white/85 backdrop-blur-2xl border border-white/60 shadow-[0_12px_40px_rgba(15,23,42,0.12)] rounded-2xl; }
+  .lbl { @apply block text-sm font-semibold text-navy mb-1; }
+  .inp { @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald/40 focus:border-emerald; }
+  .tab-link {
+    @apply px-4 py-3 text-sm md:text-base font-semibold text-white/60 border-b-[3px] border-transparent whitespace-nowrap hover:text-white transition-colors;
+  }
+  .tab-active { @apply text-emerald-light border-emerald bg-white/5; }
+  .h2 { @apply text-xl md:text-2xl font-bold text-navy; }
+  .ribbon-group { @apply flex flex-col items-center border-r border-slate-300/70 px-2 py-1; }
+  .ribbon-label { @apply text-[10px] text-slate-500 mt-0.5 text-center; }
+  .page-paper {
+    @apply bg-white shadow-xl relative mx-auto;
+    box-shadow: 0 0 0 1px #e5e7eb, 0 10px 30px rgba(0,0,0,0.12);
+  }
+  .page-content {
+    outline: none; min-height: 100%;
+    font-family: 'Calibri', 'Hind Siliguri', sans-serif;
+    font-size: 11pt; line-height: 1.15; color: #000;
+  }
+  .page-content:focus { outline: none; }
+  .stamp-guide {
+    border-bottom: 2px dashed #f59e0b;
+    background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(245,158,11,0.06) 8px, rgba(245,158,11,0.06) 16px);
+  }
+  .status-bar { @apply flex items-center gap-4 text-xs text-slate-600 bg-word-ribbon border-t border-slate-300 px-3 py-1; }
+}
+body {
+  font-family: 'Hind Siliguri', sans-serif;
+  background: linear-gradient(160deg, #faf8f2 0%, #eef4f8 40%, #f5f0e6 100%);
+  min-height: 100vh;
+}
+.fade { animation: fade .25s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+input[type=range] { accent-color: #059669; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.ruler {
+  background: linear-gradient(to right, #f8fafc 0%, #f1f5f9 100%);
+  border-bottom: 1px solid #cbd5e1;
+  height: 22px;
+  position: relative;
+  overflow: hidden;
+}
+.ruler-tick {
+  position: absolute; bottom: 0; width: 1px; background: #94a3b8;
+}
+@media print {
+  .no-print, header, nav, footer, .ribbon-bar, .ruler, .status-bar, [data-controls], .tab-link { display: none !important; }
+  body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+  .page-paper {
+    box-shadow: none !important; margin: 0 !important; page-break-after: always;
+    width: 210mm !important; min-height: 297mm !important;
+  }
+  .page-paper.legal-size { width: 215mm !important; min-height: 345mm !important; }
+  .stamp-guide { border: none !important; background: none !important; height: 0 !important; overflow: hidden !important; }
+  .page-content { min-height: auto !important; }
+  #omr-preview-wrap, #omr-sheet { box-shadow: none !important; }
+}
+</style>
+</head>
+<body class="text-navy-dark">
+
+<!-- Sticky header -->
+<div class="sticky top-0 z-50 shadow-lg shadow-navy/10 no-print">
+  <header class="bg-gradient-to-r from-navy-dark via-navy to-navy-light text-white">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-light to-emerald flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-base leading-tight truncate">মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</div>
+          <div class="text-[11px] text-emerald-light/90">অফিস ও শিক্ষা টুলস — ১০০% ব্রাউজারেই</div>
+        </div>
+      </div>
+      <a href="index.html" class="btn btn-gold shrink-0 text-sm">← হোমে ফিরে যান</a>
+    </div>
+  </header>
+  <nav class="bg-navy-dark/95 backdrop-blur border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-2 flex overflow-x-auto no-scrollbar" id="tabbar">
+      <a data-tab="a4-stamp-writer" href="#a4-stamp-writer" class="tab-link">A4 / স্ট্যাম্প রাইটার</a>
+      <a data-tab="omr-generator" href="#omr-generator" class="tab-link">OMR জেনারেটর</a>
+      <a data-tab="bangla-font-converter" href="#bangla-font-converter" class="tab-link">বাংলা ফন্ট কনভার্টার</a>
+    </div>
+  </nav>
+</div>
+
+<main class="max-w-7xl mx-auto px-2 md:px-4 py-4">
+
+<!-- ================= 1. A4 / Stamp Writer ================= -->
+<section data-tool="a4-stamp-writer" class="hidden space-y-0">
+  <div class="ribbon-bar bg-word-ribbon border border-slate-300 rounded-t-xl overflow-hidden no-print" data-controls>
+    <div class="flex border-b border-slate-300 bg-white/60 text-sm">
+      <button data-rtab="file" class="px-4 py-1.5 font-semibold border-b-2 border-emerald text-emerald">File</button>
+      <button data-rtab="home" class="px-4 py-1.5 font-semibold border-b-2 border-transparent hover:bg-slate-100">Home</button>
+      <button data-rtab="insert" class="px-4 py-1.5 font-semibold border-b-2 border-transparent hover:bg-slate-100">Insert</button>
+      <button data-rtab="layout" class="px-4 py-1.5 font-semibold border-b-2 border-transparent hover:bg-slate-100">Page Layout</button>
+    </div>
+
+    <div data-rpanel="file" class="flex flex-wrap gap-1 p-2 bg-word-ribbon">
+      <button class="btn-ribbon" id="w-new"><span>📄</span><span>নতুন</span></button>
+      <button class="btn-ribbon" id="w-add-a4"><span>➕</span><span>A4 পেজ</span></button>
+      <button class="btn-ribbon" id="w-add-legal"><span>➕</span><span>Legal/স্ট্যাম্প</span></button>
+      <button class="btn-ribbon" id="w-save-html"><span>💾</span><span>HTML সেভ</span></button>
+      <button class="btn-ribbon" id="w-open-html"><span>📂</span><span>HTML ওপেন</span></button>
+      <button class="btn-ribbon" id="w-doc"><span>📝</span><span>.doc ডাউনলোড</span></button>
+      <button class="btn-ribbon" id="w-pdf"><span>📕</span><span>PDF</span></button>
+      <button class="btn-ribbon" id="w-print"><span>🖨️</span><span>Print</span></button>
+      <div class="border-l border-slate-300 mx-1"></div>
+      <button class="btn-ribbon" id="w-stamp-add" title="স্ট্যাম্প এলাকা যোগ করুন"><span>📌</span><span>স্ট্যাম্প যোগ</span></button>
+      <button class="btn-ribbon" id="w-stamp-remove" title="স্ট্যাম্প এলাকা সরান"><span>🚫</span><span>স্ট্যাম্প সরান</span></button>
+      <div class="border-l border-slate-300 mx-1"></div>
+      <select id="w-template" class="text-xs border rounded px-2 py-1 bg-white">
+        <option value="">টেমপ্লেট বেছে নিন...</option>
+        <option value="dorkhasto">সাধারণ দরখাস্ত</option>
+        <option value="prottayon">প্রত্যয়নপত্র</option>
+        <option value="bhara">ভাড়াটিয়া চুক্তি</option>
+        <option value="ongikar">অঙ্গীকারনামা</option>
+        <option value="holof">হলফনামা</option>
+      </select>
+    </div>
+
+    <div data-rpanel="home" class="hidden flex flex-wrap items-end gap-0 p-1.5 bg-word-ribbon">
+      <div class="ribbon-group">
+        <div class="flex gap-0.5">
+          <button class="btn-ribbon" data-cmd="cut" title="Cut"><span>✂️</span></button>
+          <button class="btn-ribbon" data-cmd="copy" title="Copy"><span>📋</span></button>
+          <button class="btn-ribbon" data-cmd="paste" title="Paste"><span>📌</span></button>
+          <button class="btn-ribbon" id="w-undo" title="Undo"><span>↩️</span></button>
+          <button class="btn-ribbon" id="w-redo" title="Redo"><span>↪️</span></button>
+        </div>
+        <span class="ribbon-label">Clipboard</span>
+      </div>
+      <div class="ribbon-group">
+        <div class="flex flex-wrap gap-1 items-center">
+          <select id="w-font" class="text-xs border rounded px-1 py-0.5 w-28 bg-white">
+            <option value="Calibri">Calibri</option>
+            <option value="Arial">Arial</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Verdana">Verdana</option>
+            <option value="Hind Siliguri">Hind Siliguri</option>
+            <option value="Noto Serif Bengali">Noto Serif Bengali</option>
+            <option value="Tiro Bangla">Tiro Bangla</option>
+            <option value="Noto Sans Bengali">Noto Sans Bengali</option>
+            <option value="Baloo Da 2">Baloo Da 2</option>
+            <option value="Anek Bangla">Anek Bangla</option>
+            <option value="Inter">Inter</option>
+            <option value="Roboto">Roboto</option>
+            <option value="Merriweather">Merriweather</option>
+            <option value="Playfair Display">Playfair Display</option>
+            <option value="Lora">Lora</option>
+            <option value="JetBrains Mono">JetBrains Mono</option>
+          </select>
+          <select id="w-size" class="text-xs border rounded px-1 py-0.5 w-14 bg-white">
+            <option>8</option><option>9</option><option>10</option><option selected>11</option>
+            <option>12</option><option>14</option><option>16</option><option>18</option>
+            <option>20</option><option>22</option><option>24</option><option>28</option>
+            <option>32</option><option>36</option><option>48</option><option>72</option>
+          </select>
+          <button class="btn-ribbon" id="w-grow" title="Grow">A▲</button>
+          <button class="btn-ribbon" id="w-shrink" title="Shrink">A▼</button>
+          <button class="btn-ribbon font-bold" data-cmd="bold" title="Bold">B</button>
+          <button class="btn-ribbon italic" data-cmd="italic" title="Italic">I</button>
+          <button class="btn-ribbon underline" data-cmd="underline" title="Underline">U</button>
+          <button class="btn-ribbon" data-cmd="strikeThrough" title="Strikethrough">S̶</button>
+          <button class="btn-ribbon" data-cmd="subscript" title="Subscript">x₂</button>
+          <button class="btn-ribbon" data-cmd="superscript" title="Superscript">x²</button>
+          <input type="color" id="w-color" value="#000000" class="w-7 h-7 rounded border cursor-pointer p-0" title="Font Color">
+          <input type="color" id="w-highlight" value="#ffff00" class="w-7 h-7 rounded border cursor-pointer p-0" title="Highlight">
+          <button class="btn-ribbon" data-cmd="removeFormat" title="Clear Format">⨉</button>
+          <select id="w-case" class="text-xs border rounded px-1 py-0.5 bg-white">
+            <option value="">Case</option>
+            <option value="upper">UPPERCASE</option>
+            <option value="lower">lowercase</option>
+            <option value="title">Title Case</option>
+          </select>
+        </div>
+        <span class="ribbon-label">Font</span>
+      </div>
+      <div class="ribbon-group">
+        <div class="flex gap-0.5">
+          <button class="btn-ribbon" data-cmd="insertUnorderedList" title="Bullet">•≡</button>
+          <button class="btn-ribbon" data-cmd="insertOrderedList" title="Number">1.</button>
+          <button class="btn-ribbon" data-cmd="outdent" title="Decrease Indent">⇤</button>
+          <button class="btn-ribbon" data-cmd="indent" title="Increase Indent">⇥</button>
+          <button class="btn-ribbon" data-cmd="justifyLeft" title="Align Left">☰</button>
+          <button class="btn-ribbon" data-cmd="justifyCenter" title="Center">≡</button>
+          <button class="btn-ribbon" data-cmd="justifyRight" title="Align Right">☰</button>
+          <button class="btn-ribbon" data-cmd="justifyFull" title="Justify">≣</button>
+          <select id="w-line" class="text-xs border rounded px-1 py-0.5 bg-white">
+            <option value="1">1.0</option><option value="1.15" selected>1.15</option>
+            <option value="1.5">1.5</option><option value="2">2.0</option><option value="3">3.0</option>
+          </select>
+        </div>
+        <span class="ribbon-label">Paragraph</span>
+      </div>
+      <div class="ribbon-group">
+        <div class="flex gap-0.5">
+          <button class="btn-ribbon style-btn" data-style="normal">Normal</button>
+          <button class="btn-ribbon style-btn" data-style="h1">H1</button>
+          <button class="btn-ribbon style-btn" data-style="h2">H2</button>
+          <button class="btn-ribbon style-btn" data-style="title">Title</button>
+          <button class="btn-ribbon style-btn" data-style="quote">Quote</button>
+        </div>
+        <span class="ribbon-label">Styles</span>
+      </div>
+      <div class="ribbon-group">
+        <div class="flex gap-1 items-center">
+          <input id="w-find" type="text" placeholder="খুঁজুন..." class="text-xs border rounded px-2 py-1 w-24">
+          <input id="w-replace" type="text" placeholder="বদলান..." class="text-xs border rounded px-2 py-1 w-24">
+          <button class="btn-ribbon text-[10px]" id="w-find-btn">Find</button>
+          <button class="btn-ribbon text-[10px]" id="w-replace-btn">Replace All</button>
+        </div>
+        <span class="ribbon-label">Editing</span>
+      </div>
+    </div>
+
+    <div data-rpanel="insert" class="hidden flex flex-wrap items-end gap-1 p-1.5 bg-word-ribbon">
+      <div class="ribbon-group">
+        <div class="flex gap-1 items-center">
+          <input id="w-tbl-r" type="number" min="1" max="20" value="3" class="w-10 text-xs border rounded px-1 py-0.5">
+          <span class="text-xs">×</span>
+          <input id="w-tbl-c" type="number" min="1" max="12" value="3" class="w-10 text-xs border rounded px-1 py-0.5">
+          <button class="btn-ribbon" id="w-table">টেবিল</button>
+        </div>
+        <span class="ribbon-label">Table</span>
+      </div>
+      <div class="ribbon-group">
+        <div class="flex gap-0.5">
+          <label class="btn-ribbon cursor-pointer"><input type="file" id="w-img" accept="image/*" class="hidden">🖼️ ছবি</label>
+          <button class="btn-ribbon" id="w-hr">─ রেখা</button>
+          <button class="btn-ribbon" id="w-date">📅 তারিখ</button>
+          <button class="btn-ribbon" id="w-pagebreak">📄 পেজ ব্রেক</button>
+        </div>
+        <span class="ribbon-label">Insert</span>
+      </div>
+      <div class="ribbon-group">
+        <div class="flex gap-0.5">
+          <button class="btn-ribbon" id="w-stamp-add2" title="স্ট্যাম্প এলাকা যোগ"><span>📌</span><span>স্ট্যাম্প যোগ</span></button>
+          <button class="btn-ribbon" id="w-stamp-remove2" title="স্ট্যাম্প এলাকা সরান"><span>🚫</span><span>স্ট্যাম্প সরান</span></button>
+        </div>
+        <span class="ribbon-label">Stamp Area</span>
+      </div>
+      <div class="ribbon-group">
+        <div class="flex flex-wrap gap-0.5 max-w-[200px]">
+          <button class="btn-ribbon text-sm" data-sym="৳">৳</button>
+          <button class="btn-ribbon text-sm" data-sym="©">©</button>
+          <button class="btn-ribbon text-sm" data-sym="®">®</button>
+          <button class="btn-ribbon text-sm" data-sym="°">°</button>
+          <button class="btn-ribbon text-sm" data-sym="±">±</button>
+          <button class="btn-ribbon text-sm" data-sym="×">×</button>
+          <button class="btn-ribbon text-sm" data-sym="÷">÷</button>
+          <button class="btn-ribbon text-sm" data-sym="√">√</button>
+          <button class="btn-ribbon text-sm" data-sym="✓">✓</button>
+          <button class="btn-ribbon text-sm" data-sym="★">★</button>
+        </div>
+        <span class="ribbon-label">Symbols</span>
+      </div>
+      <div class="ribbon-group">
+        <div class="flex gap-1">
+          <button class="btn-ribbon" id="w-header">হেডার</button>
+          <button class="btn-ribbon" id="w-footer">ফুটার</button>
+        </div>
+        <span class="ribbon-label">Header/Footer</span>
+      </div>
+    </div>
+
+    <div data-rpanel="layout" class="hidden flex flex-wrap items-end gap-1 p-1.5 bg-word-ribbon">
+      <div class="ribbon-group">
+        <select id="w-pagesize" class="text-xs border rounded px-2 py-1 bg-white">
+          <option value="a4">A4 (210×297mm)</option>
+          <option value="legal">Legal/Stamp (215×345mm)</option>
+          <option value="letter">Letter (216×279mm)</option>
+        </select>
+        <span class="ribbon-label">Size</span>
+      </div>
+      <div class="ribbon-group">
+        <div class="flex gap-0.5">
+          <button class="btn-ribbon" id="w-portrait">Portrait</button>
+          <button class="btn-ribbon" id="w-landscape">Landscape</button>
+        </div>
+        <span class="ribbon-label">Orientation</span>
+      </div>
+      <div class="ribbon-group">
+        <select id="w-margin" class="text-xs border rounded px-2 py-1 bg-white">
+          <option value="normal">Normal</option>
+          <option value="narrow">Narrow</option>
+          <option value="wide">Wide</option>
+          <option value="custom">Custom</option>
+        </select>
+        <span class="ribbon-label">Margin</span>
+      </div>
+      <div class="ribbon-group">
+        <div class="flex items-center gap-1">
+          <label class="text-[10px]">স্ট্যাম্প টপ:</label>
+          <input type="range" id="w-stamp" min="0" max="60" value="42" class="w-20">
+          <span id="w-stamp-v" class="text-[10px] w-10">4.2"</span>
+        </div>
+        <span class="ribbon-label">Stamp Space</span>
+      </div>
+      <div class="ribbon-group">
+        <select id="w-border" class="text-xs border rounded px-2 py-1 bg-white">
+          <option value="none">None</option>
+          <option value="thin">Single Thin</option>
+          <option value="thick">Thick Solid</option>
+          <option value="double">Double Line</option>
+          <option value="dashed">Dashed</option>
+          <option value="dotted">Dotted</option>
+          <option value="frame">Classic Corner Frame</option>
+        </select>
+        <input type="color" id="w-border-color" value="#000000" class="w-6 h-6 rounded border p-0">
+        <span class="ribbon-label">Page Border</span>
+      </div>
+      <div class="ribbon-group">
+        <input type="color" id="w-pagecolor" value="#ffffff" class="w-7 h-7 rounded border p-0" title="Page Color">
+        <input id="w-watermark" type="text" placeholder="Watermark..." class="text-xs border rounded px-2 py-1 w-28">
+        <input type="range" id="w-wm-opacity" min="5" max="40" value="15" class="w-16" title="Opacity">
+        <span class="ribbon-label">Color / Watermark</span>
+      </div>
+      <div class="ribbon-group">
+        <select id="w-cols" class="text-xs border rounded px-2 py-1 bg-white">
+          <option value="1">1 Column</option>
+          <option value="2">2 Columns</option>
+          <option value="3">3 Columns</option>
+        </select>
+        <span class="ribbon-label">Columns</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ruler no-print relative" id="w-ruler"></div>
+
+  <div class="bg-slate-300/80 py-6 overflow-auto" id="w-workspace" style="min-height:70vh">
+    <div id="w-pages" class="space-y-8"></div>
+  </div>
+
+  <div class="status-bar no-print rounded-b-xl flex-wrap">
+    <span id="w-pageinfo">Page: 1 of 1</span>
+    <span id="w-words">Words: 0</span>
+    <span id="w-chars">Characters: 0</span>
+    <div class="flex-1"></div>
+    <button class="btn btn-primary text-xs py-1" id="w-pdf2">PDF ডাউনলোড</button>
+    <button class="btn btn-gold text-xs py-1" id="w-print2">Print</button>
+    <label class="flex items-center gap-1 text-xs">Zoom
+      <input type="range" id="w-zoom" min="50" max="150" value="100" class="w-20">
+      <span id="w-zoom-v">100%</span>
+    </label>
+  </div>
+</section>
+
+<!-- ================= 2. OMR Generator ================= -->
+<section data-tool="omr-generator" class="hidden space-y-4">
+  <div class="glass p-4">
+    <h2 class="h2">OMR Sheet Generator — রিয়েল-টাইম</h2>
+    <p class="text-sm text-slate-600 mt-1">প্রতিটি পরিবর্তনের সাথে সাথেই A4 OMR শিট আপডেট হবে।</p>
+  </div>
+  <div class="grid lg:grid-cols-3 gap-4">
+    <div class="glass-strong p-4 space-y-3 no-print" data-controls>
+      <div>
+        <label class="lbl">প্রতিষ্ঠানের নাম</label>
+        <input id="omr-org" class="inp" value="মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার">
+      </div>
+      <div>
+        <label class="lbl">পরীক্ষার শিরোনাম</label>
+        <input id="omr-title" class="inp" value="মধ্যবর্তী পরীক্ষা ২০২৬">
+      </div>
+      <div>
+        <label class="lbl">বিষয় / শ্রেণি</label>
+        <input id="omr-subject" class="inp" value="কম্পিউটার অফিস অ্যাপ্লিকেশন">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="lbl">তারিখ</label>
+          <input id="omr-date" type="date" class="inp">
+        </div>
+        <div>
+          <label class="lbl">সময়</label>
+          <input id="omr-time" class="inp" value="১০:০০ – ১২:০০">
+        </div>
+      </div>
+      <div>
+        <label class="lbl">প্রশ্ন সংখ্যা</label>
+        <div class="flex gap-2 flex-wrap">
+          <label class="flex items-center gap-1 text-sm"><input type="radio" name="omr-q" value="25" checked class="accent-emerald"> 25</label>
+          <label class="flex items-center gap-1 text-sm"><input type="radio" name="omr-q" value="30" class="accent-emerald"> 30</label>
+          <label class="flex items-center gap-1 text-sm"><input type="radio" name="omr-q" value="50" class="accent-emerald"> 50</label>
+          <label class="flex items-center gap-1 text-sm"><input type="radio" name="omr-q" value="100" class="accent-emerald"> 100</label>
+        </div>
+      </div>
+      <div>
+        <label class="lbl">অপশন</label>
+        <div class="flex gap-3">
+          <label class="flex items-center gap-1 text-sm"><input type="radio" name="omr-opt" value="4" checked class="accent-emerald"> 4 (A–D)</label>
+          <label class="flex items-center gap-1 text-sm"><input type="radio" name="omr-opt" value="5" class="accent-emerald"> 5 (A–E)</label>
+        </div>
+      </div>
+      <div>
+        <label class="lbl">লেবেল ভাষা</label>
+        <div class="flex gap-3">
+          <label class="flex items-center gap-1 text-sm"><input type="radio" name="omr-lang" value="en" checked class="accent-emerald"> English</label>
+          <label class="flex items-center gap-1 text-sm"><input type="radio" name="omr-lang" value="bn" class="accent-emerald"> বাংলা</label>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="lbl">হেডার ব্লক</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="omr-name" checked class="accent-emerald"> শিক্ষার্থীর নাম</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="omr-roll" checked class="accent-emerald"> রোল (বাবল গ্রিড)</label>
+        <select id="omr-roll-digits" class="inp text-xs ml-6 w-24">
+          <option value="6">6 ডিজিট</option>
+          <option value="8">8 ডিজিট</option>
+        </select>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="omr-reg" class="accent-emerald"> রেজিস্ট্রেশন নম্বর</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="omr-set" checked class="accent-emerald"> সেট কোড</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="omr-sign" checked class="accent-emerald"> স্বাক্ষর ঘর</label>
+      </div>
+      <div class="grid grid-cols-1 gap-2 pt-2">
+        <button id="omr-print" class="btn btn-gold w-full">Print OMR (A4)</button>
+        <button id="omr-png" class="btn btn-primary w-full">Download PNG (300 DPI)</button>
+        <button id="omr-pdf" class="btn btn-dark w-full">Download A4 PDF</button>
+      </div>
+    </div>
+    <div class="lg:col-span-2 flex justify-center">
+      <div id="omr-preview-wrap" class="bg-white shadow-xl" style="width:210mm;min-height:297mm">
+        <div id="omr-sheet"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. Bangla Font Converter ================= -->
+<section data-tool="bangla-font-converter" class="hidden space-y-4">
+  <div class="glass p-4">
+    <h2 class="h2">বাংলা ফন্ট কনভার্টার</h2>
+    <p class="text-sm text-slate-600 mt-1">ইউনিকোড ⇄ বিজয় আন্সি (SutonnyMJ) এবং ভাঙা যুক্তাক্ষর মেরামত — সম্পূর্ণ ক্লায়েন্ট-সাইড।</p>
+  </div>
+  <div class="flex gap-2 flex-wrap no-print" data-controls>
+    <button data-cmode="u2b" class="btn btn-primary">ইউনিকোড ➔ বিজয় আন্সি</button>
+    <button data-cmode="b2u" class="btn btn-ghost">বিজয় আন্সি ➔ ইউনিকোড</button>
+    <button data-cmode="fix" class="btn btn-ghost">আন্সি ফিক্স / যুক্তাক্ষর মেরামত</button>
+  </div>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="glass-strong p-4 space-y-2">
+      <div class="flex justify-between items-center">
+        <label class="lbl !mb-0" id="c-left-label">ইনপুট (ইউনিকোড)</label>
+        <div class="flex gap-1">
+          <button id="c-left-copy" class="btn btn-ghost text-xs">কপি</button>
+          <button id="c-left-clear" class="btn btn-danger text-xs">মুছুন</button>
+        </div>
+      </div>
+      <textarea id="c-left" rows="12" class="inp font-medium text-base leading-relaxed" placeholder="এখানে লিখুন..."></textarea>
+      <div class="text-xs text-slate-500"><span id="c-left-words">০</span> শব্দ · <span id="c-left-chars">০</span> অক্ষর</div>
+    </div>
+    <div class="glass-strong p-4 space-y-2">
+      <div class="flex justify-between items-center">
+        <label class="lbl !mb-0" id="c-right-label">আউটপুট (বিজয় আন্সি)</label>
+        <div class="flex gap-1">
+          <button id="c-right-copy" class="btn btn-ghost text-xs">কপি</button>
+          <button id="c-right-clear" class="btn btn-danger text-xs">মুছুন</button>
+        </div>
+      </div>
+      <textarea id="c-right" rows="12" class="inp font-medium text-base leading-relaxed" placeholder="ফলাফল..."></textarea>
+      <div class="text-xs text-slate-500"><span id="c-right-words">০</span> শব্দ · <span id="c-right-chars">০</span> অক্ষর</div>
+    </div>
+  </div>
+  <div class="flex flex-wrap gap-2 no-print" data-controls>
+    <label class="flex items-center gap-2 text-sm font-semibold">
+      <input type="checkbox" id="c-live" checked class="accent-emerald"> রিয়েল-টাইম কনভার্সন
+    </label>
+    <button id="c-convert" class="btn btn-primary">কনভার্ট করুন</button>
+    <button id="c-txt" class="btn btn-dark">.txt ডাউনলোড</button>
+    <button id="c-print" class="btn btn-gold">Print</button>
+    <button id="c-clear-all" class="btn btn-danger">ক্লিয়ার অল</button>
+  </div>
+</section>
+
+</main>
+
+<footer class="text-center text-xs text-slate-500 py-6 no-print">
+  <div>আপনার সব ডেটা শুধু আপনার ডিভাইসেই প্রসেস হয়। © মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</div>
+</footer>
+
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-xl text-white text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-opacity no-print"></div>
+
+<script>
+(function(){
+'use strict';
+const $ = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const debounce = (fn,ms)=>{ let h; return (...a)=>{ clearTimeout(h); h=setTimeout(()=>fn(...a),ms); }; };
+
+function toast(msg,type){
+  const t=$('#toast');
+  t.textContent=msg;
+  t.style.background = type==='warn'?'#b45309':type==='err'?'#b91c1c':'#059669';
+  t.classList.remove('opacity-0');
+  clearTimeout(toast.h);
+  toast.h=setTimeout(()=>t.classList.add('opacity-0'),2800);
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand('copy');}catch(_){} ta.remove(); return ok; }
+}
+function saveBlob(blob,name){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+}
+function bnNum(n){ return String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]); }
+
+const TOOLS=['a4-stamp-writer','omr-generator','bangla-font-converter'];
+function route(){
+  let h=(location.hash||'').replace('#','');
+  if(TOOLS.indexOf(h)<0) h=TOOLS[0];
+  $$('[data-tool]').forEach(s=>{
+    const on=s.dataset.tool===h;
+    s.classList.toggle('hidden',!on);
+    if(on){ s.classList.remove('fade'); void s.offsetWidth; s.classList.add('fade'); }
+  });
+  $$('[data-tab]').forEach(b=>{
+    const on=b.dataset.tab===h;
+    b.classList.toggle('tab-active',on);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+window.addEventListener('hashchange',route);
+
+const TEMPLATES = {
+  dorkhasto: `<p style="text-align:center;font-size:16pt;font-weight:bold">বরাবর</p>
+<p style="text-align:center">অধ্যক্ষ / পরিচালক<br>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</p>
+<p style="margin-top:12pt"><b>বিষয়:</b> ................................................ সম্পর্কে দরখাস্ত।</p>
+<p style="margin-top:10pt">জনাব,<br>সবিনয় নিবেদন এই যে, আমি ........................................। আমার আবেদন বিবেচনাপূর্বক প্রয়োজনীয় ব্যবস্থা গ্রহণের জন্য আপনার সদয় মর্জি হয়।</p>
+<p style="margin-top:16pt">বিনীত<br>নাম: ........................<br>ঠিকানা: ......................<br>তারিখ: ......................</p>`,
+  prottayon: `<p style="text-align:center;font-size:18pt;font-weight:bold;text-decoration:underline">প্রত্যয়ন পত্র</p>
+<p style="margin-top:14pt">এই মর্মে প্রত্যয়ন করা যাইতেছে যে, ........................................ পিতা ........................................, গ্রাম/রাস্তা ........................................, উপজেলা ........................................, জেলা ........................................। তিনি/তিনি আমাদের প্রতিষ্ঠানের একজন নিয়মিত শিক্ষার্থী/কর্মচারী।</p>
+<p style="margin-top:12pt">তাকে/তাকে সৎ, যোগ্য ও কর্তব্যপরায়ণ হিসাবে পাওয়া গিয়াছে।</p>
+<p style="margin-top:20pt;text-align:right">........................................<br>অধ্যক্ষ / পরিচালক<br>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</p>`,
+  bhara: `<p style="text-align:center;font-size:16pt;font-weight:bold">ভাড়াটিয়া চুক্তিপত্র</p>
+<p style="margin-top:12pt">আজ .................... তারিখে এক পক্ষ বাড়িওয়ালা ........................................ এবং অপর পক্ষ ভাড়াটিয়া ........................................ এর মধ্যে নিম্নলিখিত শর্তে চুক্তি সম্পাদিত হইল:</p>
+<ol><li>বাড়ির ঠিকানা: ........................................</li><li>মাসিক ভাড়া: ৳ ............ টাকা।</li><li>অগ্রিম: ৳ ............ টাকা।</li><li>চুক্তির মেয়াদ: ............ মাস/বছর।</li></ol>
+<p style="margin-top:16pt">উভয় পক্ষ সম্মত হইয়া স্বাক্ষর করিলাম।</p>
+<p style="margin-top:20pt">বাড়িওয়ালার স্বাক্ষর: .................... &nbsp;&nbsp;&nbsp; ভাড়াটিয়ার স্বাক্ষর: ....................</p>`,
+  ongikar: `<p style="text-align:center;font-size:16pt;font-weight:bold">অঙ্গীকারনামা</p>
+<p style="margin-top:14pt">আমি ........................................, পিতা ........................................, এই মর্মে অঙ্গীকার করিতেছি যে, ........................................। উক্ত অঙ্গীকার ভঙ্গ করিলে আইনানুগ যেকোনো ব্যবস্থা গ্রহণে আমার কোনো আপত্তি থাকিবে না।</p>
+<p style="margin-top:20pt">অঙ্গীকারকারীর স্বাক্ষর: ........................<br>তারিখ: ........................</p>`,
+  holof: `<p style="text-align:center;font-size:16pt;font-weight:bold">হলফনামা</p>
+<p style="margin-top:12pt">বরাবর<br>........................................</p>
+<p style="margin-top:10pt">আমি ........................................, ধর্মীয় বিশ্বাস অনুসারে শপথপূর্বক ঘোষণা করিতেছি যে, নিম্নলিখিত বিষয়সমূহ সত্য:</p>
+<ol><li>........................................</li><li>........................................</li></ol>
+<p style="margin-top:12pt">উপরোক্ত বিষয়ে কোনো মিথ্যা বর্ণনা করিলে আইনানুগ শাস্তি ভোগ করিতে বাধ্য থাকিব।</p>
+<p style="margin-top:18pt">হলফকারীর স্বাক্ষর: ........................<br>তারিখ: ........................</p>`
+};
+
+function initWriter(){
+  let pages=[], activePage=0, stampIn=4.2, stampEnabled=true, pageSize='a4', orient='portrait', zoom=1;
+  const pagesEl=$('#w-pages');
+
+  function refreshStampGuides(){
+    pages.forEach(p=>{
+      const old=p.querySelector('.stamp-guide'); if(old) old.remove();
+      if(stampEnabled && stampIn>0.05){
+        const guide=document.createElement('div');
+        guide.className='stamp-guide no-print';
+        guide.style.height=(stampIn*25.4)+'mm';
+        guide.style.display='flex'; guide.style.alignItems='center'; guide.style.justifyContent='center';
+        guide.innerHTML='<span style="font-size:11px;color:#b45309;font-weight:600">স্ট্যাম্পের অংশ — প্রিন্টে আসবে না ('+stampIn.toFixed(1)+' in)</span>';
+        const content=p.querySelector('.page-content');
+        if(content) p.insertBefore(guide, content);
+        else p.appendChild(guide);
+      }
+    });
+  }
+  function enableStamp(on){
+    stampEnabled=!!on;
+    if(stampEnabled && stampIn<0.1){
+      stampIn=4.2;
+      $('#w-stamp').value=42;
+      $('#w-stamp-v').textContent='4.2"';
+    }
+    if(!stampEnabled){
+      /* keep slider value but hide guide */
+    }
+    refreshStampGuides();
+    toast(stampEnabled ? 'স্ট্যাম্প এলাকা যোগ করা হয়েছে' : 'স্ট্যাম্প এলাকা সরানো হয়েছে');
+  }
+
+  function pageDims(){
+    if(pageSize==='legal') return orient==='portrait'?{w:215,h:345}:{w:345,h:215};
+    if(pageSize==='letter') return orient==='portrait'?{w:216,h:279}:{w:279,h:216};
+    return orient==='portrait'?{w:210,h:297}:{w:297,h:210};
+  }
+  function marginPad(){
+    const m=$('#w-margin').value;
+    if(m==='narrow') return '12mm 12mm 12mm 12mm';
+    if(m==='wide') return '30mm 30mm 30mm 30mm';
+    if(m==='custom') return '20mm 20mm 20mm 20mm';
+    return '25.4mm 25.4mm 25.4mm 25.4mm';
+  }
+
+  function createPage(html, isLegal){
+    const dim=pageDims();
+    const wrap=document.createElement('div');
+    wrap.className='page-paper'+(isLegal||pageSize==='legal'?' legal-size':'');
+    wrap.style.width=dim.w+'mm';
+    wrap.style.minHeight=dim.h+'mm';
+    wrap.style.padding=marginPad();
+    wrap.style.boxSizing='border-box';
+    wrap.style.transform='scale('+zoom+')';
+    wrap.style.transformOrigin='top center';
+    wrap.style.background=$('#w-pagecolor').value||'#fff';
+
+    if(stampEnabled && stampIn>0.05){
+      const guide=document.createElement('div');
+      guide.className='stamp-guide no-print';
+      guide.style.height=(stampIn*25.4)+'mm';
+      guide.style.display='flex'; guide.style.alignItems='center'; guide.style.justifyContent='center';
+      guide.innerHTML='<span style="font-size:11px;color:#b45309;font-weight:600">স্ট্যাম্পের অংশ — প্রিন্টে আসবে না ('+stampIn.toFixed(1)+' in)</span>';
+      wrap.appendChild(guide);
+    }
+
+    const wmText=$('#w-watermark').value.trim();
+    if(wmText){
+      const wm=document.createElement('div');
+      wm.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0;overflow:hidden';
+      const op=(+$('#w-wm-opacity').value)/100;
+      wm.innerHTML='<div style="font-size:48pt;font-weight:700;color:rgba(0,0,0,'+op+');transform:rotate(-35deg);white-space:nowrap;font-family:Arial,sans-serif">'+wmText+'</div>';
+      wrap.appendChild(wm);
+    }
+
+    applyBorder(wrap);
+
+    const content=document.createElement('div');
+    content.className='page-content';
+    content.contentEditable='true';
+    content.spellcheck=true;
+    content.innerHTML=html||'<p><br></p>';
+    content.style.position='relative'; content.style.zIndex='1';
+    content.addEventListener('input',()=>{ updateStatus(); autoSave(); });
+    content.addEventListener('focus',()=>{ activePage=pages.indexOf(wrap); updateStatus(); });
+    wrap.appendChild(content);
+    return wrap;
+  }
+
+  function applyBorder(el){
+    const b=$('#w-border').value;
+    const c=$('#w-border-color').value;
+    el.style.boxShadow='0 0 0 1px #e5e7eb, 0 10px 30px rgba(0,0,0,0.12)';
+    el.style.outline='none';
+    if(b==='thin') el.style.outline='1px solid '+c;
+    else if(b==='thick') el.style.outline='3px solid '+c;
+    else if(b==='double') el.style.outline='3px double '+c;
+    else if(b==='dashed') el.style.outline='2px dashed '+c;
+    else if(b==='dotted') el.style.outline='2px dotted '+c;
+    else if(b==='frame'){
+      el.style.outline='2px solid '+c;
+      el.style.outlineOffset='4px';
+    }
+  }
+
+  function renderPages(){
+    pagesEl.innerHTML='';
+    pages.forEach(p=>pagesEl.appendChild(p));
+    updateStatus();
+    drawRuler();
+  }
+
+  function addPage(html, legal){
+    const p=createPage(html, legal);
+    pages.push(p);
+    renderPages();
+    p.querySelector('.page-content').focus();
+  }
+
+  function updateStatus(){
+    const contents=$$('.page-content');
+    let words=0, chars=0;
+    contents.forEach(c=>{
+      const t=c.innerText||'';
+      chars+=t.replace(/\s/g,'').length;
+      words+=t.trim()?t.trim().split(/\s+/).length:0;
+    });
+    $('#w-pageinfo').textContent='Page: '+(activePage+1)+' of '+pages.length;
+    $('#w-words').textContent='Words: '+words;
+    $('#w-chars').textContent='Characters: '+chars;
+  }
+
+  function drawRuler(){
+    const r=$('#w-ruler');
+    r.innerHTML='';
+    const dim=pageDims();
+    const mmToPx=96/25.4;
+    const w=dim.w*mmToPx*zoom;
+    r.style.width=w+'px';
+    r.style.margin='0 auto';
+    for(let i=0;i<=Math.ceil(dim.w/25.4);i++){
+      const tick=document.createElement('div');
+      tick.className='ruler-tick';
+      tick.style.left=(i*25.4*mmToPx*zoom)+'px';
+      tick.style.height=i%1===0?'14px':'8px';
+      r.appendChild(tick);
+      if(i%1===0){
+        const lab=document.createElement('span');
+        lab.style.cssText='position:absolute;bottom:2px;font-size:9px;color:#64748b;transform:translateX(-50%)';
+        lab.style.left=(i*25.4*mmToPx*zoom)+'px';
+        lab.textContent=i;
+        r.appendChild(lab);
+      }
+    }
+  }
+
+  function getActiveContent(){
+    const list=$$('.page-content');
+    return list[activePage]||list[0];
+  }
+
+  function exec(cmd,val){
+    document.execCommand(cmd,false,val||null);
+    getActiveContent()?.focus();
+  }
+
+  function autoSave(){
+    const data=pages.map(p=>p.querySelector('.page-content').innerHTML);
+    try{ localStorage.setItem('mct_writer_pages',JSON.stringify(data)); }catch(e){}
+  }
+  function loadSaved(){
+    try{
+      const raw=localStorage.getItem('mct_writer_pages');
+      if(raw){
+        const arr=JSON.parse(raw);
+        if(arr.length){ pages=[]; arr.forEach(h=>pages.push(createPage(h))); renderPages(); return; }
+      }
+    }catch(e){}
+    addPage('');
+  }
+
+  $$('[data-rtab]').forEach(btn=>{
+    btn.onclick=()=>{
+      $$('[data-rtab]').forEach(b=>{ b.classList.remove('border-emerald','text-emerald'); b.classList.add('border-transparent'); });
+      btn.classList.add('border-emerald','text-emerald'); btn.classList.remove('border-transparent');
+      $$('[data-rpanel]').forEach(p=>p.classList.add('hidden'));
+      $('[data-rpanel="'+btn.dataset.rtab+'"]').classList.remove('hidden');
+    };
+  });
+
+  $('#w-new').onclick=()=>{ if(confirm('নতুন ডকুমেন্ট? বর্তমান কনটেন্ট মুছে যাবে।')){ pages=[]; addPage(''); } };
+  $('#w-add-a4').onclick=()=>addPage('');
+  $('#w-add-legal').onclick=()=>{ pageSize='legal'; $('#w-pagesize').value='legal'; addPage('',true); };
+  $('#w-save-html').onclick=()=>{
+    const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Backup</title></head><body>'+
+      pages.map(p=>'<div class="page">'+p.querySelector('.page-content').innerHTML+'</div>').join('<hr>')+'</body></html>';
+    saveBlob(new Blob([html],{type:'text/html'}), 'document-backup.html');
+  };
+  $('#w-open-html').onclick=()=>{
+    const inp=document.createElement('input'); inp.type='file'; inp.accept='.html,.htm';
+    inp.onchange=async()=>{
+      const t=await inp.files[0].text();
+      const div=document.createElement('div'); div.innerHTML=t;
+      const ps=div.querySelectorAll('.page');
+      pages=[];
+      if(ps.length) ps.forEach(p=>pages.push(createPage(p.innerHTML)));
+      else pages.push(createPage(div.innerText||t));
+      renderPages();
+    };
+    inp.click();
+  };
+  $('#w-doc').onclick=()=>{
+    const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>'+
+      pages.map(p=>p.querySelector('.page-content').innerHTML).join('<br style="page-break-before:always">')+'</body></html>';
+    saveBlob(new Blob(['\ufeff'+html],{type:'application/msword'}), 'document.doc');
+  };
+  function doPdf(){
+    if(!window.jspdf){ toast('jsPDF লোড হয়নি','err'); return; }
+    const dim=pageDims();
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:[dim.w,dim.h],orientation:orient});
+    pages.forEach((p,i)=>{
+      if(i>0) pdf.addPage([dim.w,dim.h],orient);
+      const content=p.querySelector('.page-content');
+      const text=content.innerText||'';
+      pdf.setFont('helvetica','normal');
+      pdf.setFontSize(11);
+      const lines=pdf.splitTextToSize(text, dim.w-40);
+      pdf.text(lines,20,20+ (stampEnabled && stampIn>0.05 ? stampIn*25.4 : 0));
+    });
+    pdf.save('document.pdf');
+    toast('PDF সেভ হয়েছে (টেক্সট মোড)');
+  }
+  $('#w-pdf').onclick=doPdf;
+  $('#w-pdf2').onclick=doPdf;
+  $('#w-print').onclick=()=>window.print();
+  $('#w-print2').onclick=()=>window.print();
+  $('#w-template').onchange=()=>{
+    const v=$('#w-template').value;
+    if(v&&TEMPLATES[v]){ pages=[]; addPage(TEMPLATES[v]); $('#w-template').value=''; }
+  };
+
+  $$('[data-cmd]').forEach(b=>b.onclick=()=>exec(b.dataset.cmd));
+  $('#w-undo').onclick=()=>exec('undo');
+  $('#w-redo').onclick=()=>exec('redo');
+  $('#w-font').onchange=()=>exec('fontName',$('#w-font').value);
+  $('#w-size').onchange=()=>exec('fontSize', Math.min(7, Math.max(1, Math.round(+$('#w-size').value/6))));
+  $('#w-grow').onclick=()=>{ const s=+$('#w-size').value; $('#w-size').value=Math.min(72,s+2); exec('fontSize', Math.min(7,Math.round((s+2)/6))); };
+  $('#w-shrink').onclick=()=>{ const s=+$('#w-size').value; $('#w-size').value=Math.max(8,s-2); exec('fontSize', Math.max(1,Math.round((s-2)/6))); };
+  $('#w-color').oninput=()=>exec('foreColor',$('#w-color').value);
+  $('#w-highlight').oninput=()=>exec('hiliteColor',$('#w-highlight').value);
+  $('#w-case').onchange=()=>{
+    const c=$('#w-case').value; if(!c) return;
+    const sel=window.getSelection();
+    if(!sel.rangeCount) return;
+    const t=sel.toString();
+    let n=t;
+    if(c==='upper') n=t.toUpperCase();
+    else if(c==='lower') n=t.toLowerCase();
+    else if(c==='title') n=t.replace(/\w\S*/g,w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase());
+    exec('insertText',n);
+    $('#w-case').value='';
+  };
+  $('#w-line').onchange=()=>{
+    const c=getActiveContent(); if(!c) return;
+    c.style.lineHeight=$('#w-line').value;
+  };
+  $$('.style-btn').forEach(b=>b.onclick=()=>{
+    const s=b.dataset.style;
+    if(s==='h1') exec('formatBlock','h1');
+    else if(s==='h2') exec('formatBlock','h2');
+    else if(s==='title'){ exec('formatBlock','h1'); exec('justifyCenter'); }
+    else if(s==='quote') exec('formatBlock','blockquote');
+    else exec('formatBlock','p');
+  });
+  $('#w-find-btn').onclick=()=>{
+    const q=$('#w-find').value; if(!q) return;
+    window.find(q,false,false,true,false,true,false);
+  };
+  $('#w-replace-btn').onclick=()=>{
+    const q=$('#w-find').value, r=$('#w-replace').value;
+    if(!q) return;
+    pages.forEach(p=>{
+      const c=p.querySelector('.page-content');
+      c.innerHTML=c.innerHTML.split(q).join(r);
+    });
+    updateStatus(); toast('Replace All সম্পন্ন');
+  };
+
+  $('#w-table').onclick=()=>{
+    const r=+$('#w-tbl-r').value||3, c=+$('#w-tbl-c').value||3;
+    let html='<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%">';
+    for(let i=0;i<r;i++){ html+='<tr>'; for(let j=0;j<c;j++) html+='<td>&nbsp;</td>'; html+='</tr>'; }
+    html+='</table><p><br></p>';
+    exec('insertHTML',html);
+  };
+  $('#w-img').onchange=async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const url=URL.createObjectURL(f);
+    exec('insertHTML','<img src="'+url+'" style="max-width:100%;height:auto">');
+  };
+  $('#w-hr').onclick=()=>exec('insertHorizontalRule');
+  $('#w-date').onclick=()=>exec('insertText', new Date().toLocaleDateString('bn-BD'));
+  $('#w-pagebreak').onclick=()=>addPage('');
+  $$('[data-sym]').forEach(b=>b.onclick=()=>exec('insertText',b.dataset.sym));
+  $('#w-header').onclick=()=>{
+    const t=prompt('হেডার টেক্সট:','মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার');
+    if(t) exec('insertHTML','<div style="text-align:center;font-size:10pt;color:#666;border-bottom:1px solid #ccc;margin-bottom:8px">'+t+'</div>');
+  };
+  $('#w-footer').onclick=()=>{
+    const t=prompt('ফুটার টেক্সট:','পৃষ্ঠা ');
+    if(t) exec('insertHTML','<div style="text-align:center;font-size:9pt;color:#666;border-top:1px solid #ccc;margin-top:12px">'+t+'</div>');
+  };
+
+  $('#w-pagesize').onchange=()=>{ pageSize=$('#w-pagesize').value; pages.forEach(p=>{ const d=pageDims(); p.style.width=d.w+'mm'; p.style.minHeight=d.h+'mm'; }); drawRuler(); };
+  $('#w-portrait').onclick=()=>{ orient='portrait'; $('#w-pagesize').dispatchEvent(new Event('change')); };
+  $('#w-landscape').onclick=()=>{ orient='landscape'; $('#w-pagesize').dispatchEvent(new Event('change')); };
+  $('#w-margin').onchange=()=>{ pages.forEach(p=>p.style.padding=marginPad()); };
+  $('#w-stamp').oninput=()=>{
+    stampIn=+$('#w-stamp').value/10;
+    $('#w-stamp-v').textContent=stampIn.toFixed(1)+'"';
+    if(stampIn>0.05) stampEnabled=true;
+    refreshStampGuides();
+  };
+  $('#w-stamp-add').onclick=()=>enableStamp(true);
+  $('#w-stamp-remove').onclick=()=>enableStamp(false);
+  $('#w-stamp-add2').onclick=()=>enableStamp(true);
+  $('#w-stamp-remove2').onclick=()=>enableStamp(false);
+  $('#w-border').onchange=()=>pages.forEach(applyBorder);
+  $('#w-border-color').oninput=()=>pages.forEach(applyBorder);
+  $('#w-pagecolor').oninput=()=>pages.forEach(p=>p.style.background=$('#w-pagecolor').value);
+  $('#w-cols').onchange=()=>{
+    const n=$('#w-cols').value;
+    pages.forEach(p=>{
+      const c=p.querySelector('.page-content');
+      c.style.columnCount=n; c.style.columnGap='12mm';
+    });
+  };
+  $('#w-zoom').oninput=()=>{
+    zoom=+$('#w-zoom').value/100;
+    $('#w-zoom-v').textContent=$('#w-zoom').value+'%';
+    pages.forEach(p=>{ p.style.transform='scale('+zoom+')'; p.style.transformOrigin='top center'; });
+    drawRuler();
+  };
+
+  loadSaved();
+  $('#w-stamp').dispatchEvent(new Event('input'));
+}
+
+function initOMR(){
+  const sheet=$('#omr-sheet');
+  const enOpt=['A','B','C','D','E'];
+  const bnOpt=['ক','খ','গ','ঘ','ঙ'];
+
+  function val(id){ return $(id).value; }
+  function checked(name){ return ($('input[name="'+name+'"]:checked')||{}).value; }
+  function isOn(id){ return $(id).checked; }
+
+  function build(){
+    const org=val('#omr-org')||'মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার';
+    const title=val('#omr-title')||'পরীক্ষা';
+    const subject=val('#omr-subject')||'';
+    const date=val('#omr-date')||'';
+    const time=val('#omr-time')||'';
+    const qn=+checked('omr-q')||25;
+    const optN=+checked('omr-opt')||4;
+    const lang=checked('omr-lang')||'en';
+    const opts=lang==='bn'?bnOpt.slice(0,optN):enOpt.slice(0,optN);
+    const rollDigits=+val('#omr-roll-digits')||6;
+
+    let html='<div style="padding:8mm 10mm;font-family:\'Hind Siliguri\',Arial,sans-serif;font-size:11px;color:#111;position:relative">';
+
+    const marker='<div style="position:absolute;width:8mm;height:8mm;background:#000"></div>';
+    html+=marker.replace('>',';top:4mm;left:4mm">');
+    html+=marker.replace('>',';top:4mm;right:4mm">');
+    html+=marker.replace('>',';bottom:4mm;left:4mm">');
+    html+=marker.replace('>',';bottom:4mm;right:4mm">');
+
+    html+='<div style="text-align:center;margin-bottom:4mm">';
+    html+='<div style="font-size:14px;font-weight:700">'+org+'</div>';
+    html+='<div style="font-size:13px;font-weight:600;margin-top:2px">'+title+'</div>';
+    if(subject) html+='<div style="margin-top:2px">বিষয়/শ্রেণি: '+subject+'</div>';
+    if(date||time) html+='<div style="margin-top:2px">তারিখ: '+date+' &nbsp;|&nbsp; সময়: '+time+'</div>';
+    html+='</div>';
+
+    html+='<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:5mm;font-size:11px">';
+    if(isOn('#omr-name')) html+='<div>নাম: <span style="display:inline-block;border-bottom:1px solid #333;min-width:180px">&nbsp;</span></div>';
+    if(isOn('#omr-reg')) html+='<div>রেজি: <span style="display:inline-block;border-bottom:1px solid #333;min-width:100px">&nbsp;</span></div>';
+    if(isOn('#omr-set')){
+      const sets=lang==='bn'?['ক','খ','গ','ঘ']:['A','B','C','D'];
+      html+='<div>সেট: ';
+      sets.forEach(s=>{ html+='<span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1.5px solid #111;border-radius:50%;margin:0 3px;font-size:9px">'+s+'</span>'; });
+      html+='</div>';
+    }
+    html+='</div>';
+
+    if(isOn('#omr-roll')){
+      html+='<div style="margin-bottom:5mm"><div style="font-weight:600;margin-bottom:3px">রোল নম্বর (বাবল পূরণ করুন)</div>';
+      html+='<table style="border-collapse:collapse;font-size:9px">';
+      for(let d=0;d<10;d++){
+        html+='<tr>';
+        for(let col=0;col<rollDigits;col++){
+          html+='<td style="padding:1px 3px;text-align:center"><div style="width:13px;height:13px;border:1.4px solid #222;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:8px">'+d+'</div></td>';
+        }
+        html+='</tr>';
+      }
+      html+='</table></div>';
+    }
+
+    const cols = qn<=30?2:qn<=50?3:4;
+    const perCol=Math.ceil(qn/cols);
+    html+='<div style="display:flex;gap:8mm;justify-content:space-between">';
+    for(let col=0;col<cols;col++){
+      html+='<div style="flex:1">';
+      for(let i=0;i<perCol;i++){
+        const q=col*perCol+i+1;
+        if(q>qn) break;
+        html+='<div style="display:flex;align-items:center;gap:4px;margin-bottom:3px">';
+        html+='<span style="width:22px;text-align:right;font-weight:600;font-size:10px">'+q+'.</span>';
+        opts.forEach(o=>{
+          html+='<span style="display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border:1.5px solid #111;border-radius:50%;font-size:8px;font-weight:600;margin-right:2px">'+o+'</span>';
+        });
+        html+='</div>';
+      }
+      html+='</div>';
+    }
+    html+='</div>';
+
+    if(isOn('#omr-sign')){
+      html+='<div style="display:flex;justify-content:space-between;margin-top:8mm;font-size:11px">';
+      html+='<div>পরীক্ষার্থীর স্বাক্ষর<br><span style="display:inline-block;border-bottom:1px solid #333;min-width:140px;height:24px"></span></div>';
+      html+='<div>কক্ষ পরিদর্শকের স্বাক্ষর<br><span style="display:inline-block;border-bottom:1px solid #333;min-width:140px;height:24px"></span></div>';
+      html+='</div>';
+    }
+
+    html+='<div style="text-align:center;margin-top:4mm;font-size:9px;color:#555">নির্দেশনা: শুধুমাত্র কালো/নীল বলপয়েন্ট দিয়ে বাবল সম্পূর্ণ ভরাট করুন। কাটাকাটি বা টিক চিহ্ন গ্রহণযোগ্য নয়।</div>';
+    html+='</div>';
+    sheet.innerHTML=html;
+  }
+
+  ['#omr-org','#omr-title','#omr-subject','#omr-date','#omr-time','#omr-roll-digits'].forEach(id=>{
+    $(id).addEventListener('input',build);
+    $(id).addEventListener('change',build);
+  });
+  $$('input[name="omr-q"],input[name="omr-opt"],input[name="omr-lang"]').forEach(el=>el.addEventListener('change',build));
+  ['#omr-name','#omr-roll','#omr-reg','#omr-set','#omr-sign'].forEach(id=>$(id).addEventListener('change',build));
+
+  $('#omr-print').onclick=()=>window.print();
+  $('#omr-png').onclick=()=>toast('PNG এর জন্য Print → Save as PDF/PNG ব্যবহার করুন','warn');
+  $('#omr-pdf').onclick=()=>{
+    if(!window.jspdf){ toast('jsPDF লোড হয়নি','err'); return; }
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+    pdf.setFontSize(10);
+    pdf.text('OMR Sheet – '+ (val('#omr-title')||'Exam'), 20, 20);
+    pdf.text('প্রতিষ্ঠান: '+(val('#omr-org')||''), 20, 28);
+    pdf.text('প্রশ্ন: '+(checked('omr-q')||25)+' | অপশন: '+(checked('omr-opt')||4), 20, 36);
+    pdf.text('(পূর্ণ ভিজ্যুয়াল OMR প্রিন্ট বাটন দিয়ে প্রিন্ট করুন)', 20, 48);
+    pdf.save('OMR-Sheet.pdf');
+  };
+
+  const d=new Date();
+  $('#omr-date').value=d.toISOString().slice(0,10);
+  build();
+}
+
+const U2B = {
+  'অ':'A','আ':'Av','ই':'w','ঈ':'wi','উ':'U','ঊ':'Uv','ঋ':'†','এ':'G','ঐ':'Gv','ও':'H','ঔ':'Hv',
+  'ক':'K','খ':'L','গ':'M','ঘ':'N','ঙ':'O','চ':'P','ছ':'Q','জ':'R','ঝ':'S','ঞ':'T',
+  'ট':'U','ঠ':'V','ড':'W','ঢ':'X','ণ':'Y','ত':'Z','থ':'_','দ':'`','ধ':'a','ন':'b',
+  'প':'c','ফ':'d','ব':'e','ভ':'f','ম':'g','য':'h','র':'i','ল':'j','শ':'k','ষ':'l','স':'m','হ':'n',
+  'ড়':'p','ঢ়':'q','য়':'r',
+  'া':'v','ি':'w','ী':'x','ু':'y','ূ':'z','ৃ':'~','ে':'†','ৈ':'‡','ো':'ˆ','ৌ':'‰',
+  'ং':'s','ঃ':'t','ঁ':'u','্':''
+};
+const B2U = {};
+Object.keys(U2B).forEach(k=>{ if(U2B[k]) B2U[U2B[k]]=k; });
+const CONJ_U2B = {
+  'ক্ষ':'†K','জ্ঞ':'†R','ক্ত':'Kz','ন্ত':'bZ','ন্দ':'b`','ম্প':'gc','স্ট':'mU','ষ্ঠ':'lV',
+  'ত্র':'Zi','শ্র':'ki','দ্ধ':'``','ত্ত':'ZZ','ল্ল':'jj','ক্ক':'KK','ঙ্গ':'OM','ঞ্চ':'TP','ঞ্জ':'TR'
+};
+
+function unicodeToBijoy(text){
+  let out='';
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    const two=text.slice(i,i+2);
+    const three=text.slice(i,i+3);
+    if(CONJ_U2B[three]){ out+=CONJ_U2B[three]; i+=2; continue; }
+    if(CONJ_U2B[two]){ out+=CONJ_U2B[two]; i+=1; continue; }
+    if(ch==='ে'||ch==='ৈ'){ out += (U2B[ch]||ch); continue; }
+    out += (U2B[ch]!==undefined ? U2B[ch] : ch);
+  }
+  return out;
+}
+function bijoyToUnicode(text){
+  let out='';
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    const two=text.slice(i,i+2);
+    let found=false;
+    for(const [u,b] of Object.entries(CONJ_U2B)){
+      if(text.startsWith(b,i)){ out+=u; i+=b.length-1; found=true; break; }
+    }
+    if(found) continue;
+    if(B2U[two]){ out+=B2U[two]; i++; continue; }
+    out += (B2U[ch]!==undefined ? B2U[ch] : ch);
+  }
+  return out;
+}
+function fixAnsi(text){
+  return text.replace(/††/g,'†').replace(/ww/g,'w').replace(/vv/g,'v').replace(/\u200c/g,'').replace(/\u200d/g,'');
+}
+
+function initConverter(){
+  let mode='u2b';
+  const left=$('#c-left'), right=$('#c-right');
+
+  function count(el,wId,cId){
+    const t=el.value;
+    const words=t.trim()?t.trim().split(/\s+/).length:0;
+    const chars=t.replace(/\s/g,'').length;
+    $(wId).textContent=bnNum(words);
+    $(cId).textContent=bnNum(chars);
+  }
+  function convert(){
+    const src=left.value;
+    let res='';
+    if(mode==='u2b') res=unicodeToBijoy(src);
+    else if(mode==='b2u') res=bijoyToUnicode(src);
+    else res=fixAnsi(src);
+    right.value=res;
+    count(left,'#c-left-words','#c-left-chars');
+    count(right,'#c-right-words','#c-right-chars');
+  }
+  function setMode(m){
+    mode=m;
+    $$('[data-cmode]').forEach(b=>{
+      const on=b.dataset.cmode===m;
+      b.classList.toggle('btn-primary',on);
+      b.classList.toggle('btn-ghost',!on);
+    });
+    if(m==='u2b'){ $('#c-left-label').textContent='ইনপুট (ইউনিকোড)'; $('#c-right-label').textContent='আউটপুট (বিজয় আন্সি)'; }
+    else if(m==='b2u'){ $('#c-left-label').textContent='ইনপুট (বিজয় আন্সি)'; $('#c-right-label').textContent='আউটপুট (ইউনিকোড)'; }
+    else { $('#c-left-label').textContent='ইনপুট (ভাঙা আন্সি)'; $('#c-right-label').textContent='মেরামতকৃত'; }
+    convert();
+  }
+  $$('[data-cmode]').forEach(b=>b.onclick=()=>setMode(b.dataset.cmode));
+  left.addEventListener('input',()=>{ if($('#c-live').checked) convert(); else count(left,'#c-left-words','#c-left-chars'); });
+  $('#c-convert').onclick=convert;
+  $('#c-left-copy').onclick=async()=>toast(await copyText(left.value)?'কপি হয়েছে':'ব্যর্থ');
+  $('#c-right-copy').onclick=async()=>toast(await copyText(right.value)?'কপি হয়েছে':'ব্যর্থ');
+  $('#c-left-clear').onclick=()=>{ left.value=''; convert(); };
+  $('#c-right-clear').onclick=()=>{ right.value=''; count(right,'#c-right-words','#c-right-chars'); };
+  $('#c-clear-all').onclick=()=>{ left.value=''; right.value=''; convert(); };
+  $('#c-txt').onclick=()=>saveBlob(new Blob([right.value],{type:'text/plain;charset=utf-8'}),'converted.txt');
+  $('#c-print').onclick=()=>{
+    const w=window.open('');
+    w.document.write('<pre style="font-family:\'Hind Siliguri\',sans-serif;white-space:pre-wrap;padding:20px;font-size:14px">'+right.value.replace(/</g,'&lt;')+'</pre>');
+    w.document.close(); w.print();
+  };
+  setMode('u2b');
+}
+
+initWriter();
+initOMR();
+initConverter();
+route();
+})();
+</script>
+</body>
+</html>

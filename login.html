@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>লগইন ও রেজিস্ট্রেশন | মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="logo.png">
+<style>
+:root{--bg:#01060d;--text:#F5F9FF;--muted:#9DB0C4;--brand:#1570C4;--light:#4DB2FF;--dark:#0D3F66;--coral:#E06C75;--gold:#b98f2f;--sun:#f1d68a;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:grid;place-items:center;padding:20px 14px;color:var(--text);font-family:'Plus Jakarta Sans','Hind Siliguri',sans-serif;
+  background:radial-gradient(circle at 15% 15%,rgba(47,141,230,.15),transparent 45%),radial-gradient(circle at 85% 85%,rgba(13,63,102,.2),transparent 50%),var(--bg)}
+.card{width:100%;max-width:440px;padding:28px 24px;border-radius:24px;background:rgba(10,22,38,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(47,141,230,.28);box-shadow:0 0 40px rgba(47,141,230,.16);overflow:hidden}
+header{text-align:center;margin-bottom:18px}
+.logo{width:180px;margin:0 auto 12px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 0 24px rgba(47,141,230,.45)}
+.logo img{display:block;width:100%;height:auto}
+h1{font-size:1.2rem;line-height:1.45;font-family:'Hind Siliguri',sans-serif}
+header p{color:var(--muted);font-size:.88rem;margin-top:4px}
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px;background:#0006;margin-bottom:10px}
+.tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:var(--dark);box-shadow:0 0 16px rgba(77,178,255,.45);transition:transform .35s}
+.signup .tabs i{transform:translateX(100%)}
+.tabs button{position:relative;border:0;background:none;color:var(--muted);font:600 .9rem 'Hind Siliguri',sans-serif;padding:9px 2px;border-radius:99px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--text)}
+.pane{display:none}
+.pane.on{display:block}
+label.f{display:block;margin-top:12px;font-size:.88rem;color:var(--muted)}
+.box{display:flex;align-items:center;gap:8px;margin-top:4px;padding:0 12px;border-radius:12px;background:#0007;border:1px solid #ffffff1a;transition:border-color .2s}
+.box:focus-within{border-color:var(--light)}
+.box input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:16px;padding:11px 0}
+.eye{border:0;background:none;color:var(--muted);cursor:pointer;display:flex;padding:4px}
+.eye[aria-pressed=true]{color:var(--light)}
+#hint{min-height:2.4em;margin:14px 0 6px;text-align:center;font-size:.88rem;color:var(--coral)}
+#hint.good{color:var(--light)}
+#go{width:100%;height:50px;border:0;border-radius:14px;cursor:pointer;color:var(--text);background:linear-gradient(135deg,#1570C4,#0D4F8F);font:700 1rem 'Hind Siliguri',sans-serif;display:flex;justify-content:center;align-items:center;gap:8px;box-shadow:0 0 20px rgba(47,141,230,.4);transition:opacity .2s}
+#go:disabled{opacity:.55;cursor:not-allowed}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid #fff5;border-top-color:#fff;animation:r .7s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.ok{text-align:center;padding:16px 0}
+[hidden]{display:none!important}
+.ok h2{font-size:1.15rem;margin-bottom:8px;color:var(--sun)}
+.ok p{color:var(--muted);font-size:.9rem}
+.ok button,.linkbtn{margin-top:16px;padding:9px 22px;border-radius:99px;border:1px solid var(--brand);background:none;color:var(--text);font:600 .95rem 'Hind Siliguri',sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.home{display:block;text-align:center;margin-top:18px;color:var(--light);font-size:.88rem;text-decoration:none}
+.step{font-size:.8rem;color:var(--muted);text-align:center;margin-bottom:6px}
+.step b{color:var(--sun)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <header>
+    <div class="logo"><img src="logo.png" alt="মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার"></div>
+    <h1>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</h1>
+    <p>ইউজার লগইন ও রেজিস্ট্রেশন · OTP শুধু Gmail-এ যাবে</p>
+  </header>
+
+  <form id="form" novalidate>
+    <div class="tabs" role="tablist"><i></i>
+      <button type="button" role="tab" data-tab="login" aria-selected="true">লগইন</button>
+      <button type="button" role="tab" data-tab="signup" aria-selected="false">রেজিস্ট্রেশন</button>
+    </div>
+
+    <div class="pane on" id="login">
+      <label class="f">ইমেইল অথবা মোবাইল<span class="box"><input id="lid" autocomplete="username" placeholder="email@gmail.com বা 01XXXXXXXXX"></span></label>
+      <label class="f">পাসওয়ার্ড<span class="box"><input type="password" id="lpass" autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="দেখুন">👁</button></span></label>
+      <label class="f" style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="remember" style="width:auto"> তথ্য মনে রাখুন</label>
+    </div>
+
+    <div class="pane" id="signup">
+      <p class="step" id="regStep">ধাপ <b>১/৩</b> — নাম, মোবাইল ও Gmail</p>
+      <div id="s1">
+        <label class="f">পূর্ণ নাম<span class="box"><input id="sname" autocomplete="name" placeholder="আপনার নাম"></span></label>
+        <label class="f">মোবাইল নম্বর<span class="box"><input type="tel" id="smobile" maxlength="11" autocomplete="tel" placeholder="01XXXXXXXXX"></span></label>
+        <label class="f">Gmail ঠিকানা<span class="box"><input type="email" id="semail" autocomplete="email" placeholder="example@gmail.com"></span></label>
+      </div>
+      <div id="s2" hidden>
+        <label class="f">ইমেইলে পাঠানো ৬ সংখ্যার OTP<span class="box"><input id="sotp" inputmode="numeric" maxlength="6" placeholder="******"></span></label>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:8px">স্প্যাম ফোল্ডারও চেক করুন। OTP ১০ মিনিট মেয়াদি।</p>
+      </div>
+      <div id="s3" hidden>
+        <label class="f">নতুন পাসওয়ার্ড (কমপক্ষে ৬)<span class="box"><input type="password" id="spass" autocomplete="new-password"><button type="button" class="eye" data-eye aria-label="দেখুন">👁</button></span></label>
+        <label class="f">পাসওয়ার্ড কনফার্ম<span class="box"><input type="password" id="sconfirm" autocomplete="new-password"><button type="button" class="eye" data-eye aria-label="দেখুন">👁</button></span></label>
+      </div>
+    </div>
+
+    <p id="hint" aria-live="polite"></p>
+    <button id="go" type="submit">লগইন করুন</button>
+  </form>
+
+  <section class="ok" id="ok" hidden>
+    <h2 id="okTitle"></h2>
+    <p id="okInfo"></p>
+    <a class="linkbtn" href="index.html">মূল সাইটে যান</a>
+    <button type="button" id="back" style="display:block;margin:12px auto 0">ফিরে যান</button>
+  </section>
+
+  <a class="home" href="index.html">← হোমে ফিরে যান</a>
+</main>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbxubi3autXbwKM3boEavKFf7mwr564OtUTw3bPju8zDugKIW-rVjrYKJgMn6JhCPZ7-/exec';
+const $ = id => document.getElementById(id);
+const card = $('card'), form = $('form'), go = $('go'), hint = $('hint');
+let tab = 'login', regPhase = 1, busy = false, regEmail = '';
+
+document.querySelectorAll('[data-eye]').forEach(btn => {
+  btn.onclick = () => {
+    const inp = btn.parentElement.querySelector('input');
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', show);
+  };
+});
+
+function setTab(name) {
+  if (busy) return;
+  tab = name;
+  card.classList.toggle('signup', name === 'signup');
+  ['login', 'signup'].forEach(n => $(n).classList.toggle('on', n === name));
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  go.textContent = name === 'login' ? 'লগইন করুন' : (regPhase === 1 ? 'OTP পাঠান' : regPhase === 2 ? 'OTP যাচাই' : 'রেজিস্ট্রেশন শেষ করুন');
+  hint.textContent = '';
+  hint.className = '';
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+function showRegPhase(p) {
+  regPhase = p;
+  $('s1').hidden = p !== 1;
+  $('s2').hidden = p !== 2;
+  $('s3').hidden = p !== 3;
+  $('regStep').innerHTML = 'ধাপ <b>' + p + '/৩</b> — ' + (p === 1 ? 'নাম, মোবাইল ও Gmail' : p === 2 ? 'OTP যাচাই' : 'পাসওয়ার্ড সেট');
+  go.textContent = p === 1 ? 'OTP পাঠান' : p === 2 ? 'OTP যাচাই' : 'রেজিস্ট্রেশন শেষ করুন';
+}
+
+async function api(body) {
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify(body) });
+  return r.json();
+}
+
+form.onsubmit = async e => {
+  e.preventDefault();
+  if (busy) return;
+  busy = true;
+  go.disabled = true;
+  const prev = go.innerHTML;
+  go.innerHTML = '<span class="spin"></span> অপেক্ষা করুন';
+  hint.textContent = '';
+  hint.className = '';
+  try {
+    if (tab === 'login') {
+      const id = $('lid').value.trim();
+      const pass = $('lpass').value;
+      if (!id || pass.length < 6) throw new Error('ইমেইল/মোবাইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন');
+      const r = await api({ action: 'userLogin', id, password: pass });
+      if (!r.ok) throw new Error(r.error || 'লগইন ব্যর্থ');
+      try {
+        if ($('remember').checked) localStorage.setItem('mcUser', JSON.stringify(r.user));
+        else localStorage.removeItem('mcUser');
+        sessionStorage.setItem('mcUser', JSON.stringify(r.user));
+      } catch (_) {}
+      form.hidden = true;
+      $('ok').hidden = false;
+      $('okTitle').textContent = 'স্বাগতম, ' + (r.user.name || '') + '!';
+      $('okInfo').textContent = r.user.email + (r.user.phone ? ' · ' + r.user.phone : '');
+    } else {
+      if (regPhase === 1) {
+        const name = $('sname').value.trim();
+        const phone = $('smobile').value.trim();
+        const email = $('semail').value.trim();
+        const r = await api({ action: 'registerStart', name, phone, email });
+        if (!r.ok) throw new Error(r.error || 'ব্যর্থ');
+        regEmail = email.toLowerCase();
+        hint.className = 'good';
+        hint.textContent = r.message || 'OTP পাঠানো হয়েছে';
+        showRegPhase(2);
+      } else if (regPhase === 2) {
+        const otp = $('sotp').value.trim();
+        const r = await api({ action: 'registerVerify', email: regEmail || $('semail').value.trim(), otp });
+        if (!r.ok) throw new Error(r.error || 'OTP ভুল');
+        hint.className = 'good';
+        hint.textContent = r.message || 'OTP সঠিক';
+        showRegPhase(3);
+      } else {
+        const password = $('spass').value;
+        const confirm = $('sconfirm').value;
+        const r = await api({ action: 'registerComplete', email: regEmail || $('semail').value.trim(), password, confirm });
+        if (!r.ok) throw new Error(r.error || 'ব্যর্থ');
+        form.hidden = true;
+        $('ok').hidden = false;
+        $('okTitle').textContent = 'রেজিস্ট্রেশন সম্পন্ন!';
+        $('okInfo').textContent = (r.name || '') + ' · এখন লগইন করুন';
+        showRegPhase(1);
+        setTab('login');
+        if (r.email) $('lid').value = r.email;
+      }
+    }
+  } catch (err) {
+    hint.className = '';
+    hint.textContent = err.message || 'সংযোগ ব্যর্থ';
+  }
+  busy = false;
+  go.disabled = false;
+  go.innerHTML = prev;
+  if (tab === 'signup') go.textContent = regPhase === 1 ? 'OTP পাঠান' : regPhase === 2 ? 'OTP যাচাই' : 'রেজিস্ট্রেশন শেষ করুন';
+  else go.textContent = 'লগইন করুন';
+};
+
+$('back').onclick = () => {
+  form.reset();
+  form.hidden = false;
+  $('ok').hidden = true;
+  showRegPhase(1);
+  setTab(tab);
+  try {
+    const s = localStorage.getItem('mcUser');
+    if (s) {
+      const u = JSON.parse(s);
+      $('lid').value = u.email || u.phone || '';
+      $('remember').checked = true;
+    }
+  } catch (_) {}
+};
+
+try {
+  const s = localStorage.getItem('mcUser');
+  if (s) {
+    const u = JSON.parse(s);
+    $('lid').value = u.email || u.phone || '';
+    $('remember').checked = true;
+  }
+} catch (_) {}
+</script>
+</body>
+</html>
