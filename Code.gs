@@ -310,10 +310,9 @@ function registerComplete(q) {
   const u = rows('users').find(x => x.email === email);
   if (!u) throw new Error('রেজিস্ট্রেশন শুরু করেননি');
   if (u.otp !== 'OK' && u.verified !== 'pending') throw new Error('আগে OTP যাচাই করুন');
-  // simple reversible-not storage: store as base64 of salt+pass for demo; production should use proper hash
-  const stored = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, pass + '|' + u.id));
+  // শেখার ভার্সন: পাসওয়ার্ড সরাসরি শিটে থাকে। লাইভ করার আগে অবশ্যই hash করতে হবে।
   const u2 = Object.assign({}, u, {
-    password: stored,
+    password: pass,
     verified: 'হ্যাঁ',
     otp: '',
     otpExpires: ''
@@ -333,12 +332,24 @@ function userLogin(q) {
     x.verified === 'হ্যাঁ' && (x.email === email || x.phone === phone || x.email === id.toLowerCase())
   );
   if (!u) throw new Error('অ্যাকাউন্ট পাওয়া যায়নি — আগে রেজিস্ট্রেশন করুন');
-  const stored = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, pass + '|' + u.id));
-  if (u.password !== stored) throw new Error('পাসওয়ার্ড ভুল');
+  if (u.password !== pass) throw new Error('পাসওয়ার্ড ভুল');
   return {
     ok: true,
     user: { id: u.id, name: u.name, phone: u.phone, email: u.email }
   };
+}
+
+// ---- জন্মসনদের PDF: Google Drive এ সেভ, শিটে শুধু লিংক ----
+function uploadPdf(q) {
+  const b64 = String(q.data || '');
+  if (!b64 || b64.length > 7e6) throw new Error('PDF ৫ MB এর কম হতে হবে');
+  const birth = rows('births').find(r => r.id === q.id);
+  if (!birth) throw new Error('আবেদন পাওয়া যায়নি');
+  const folders = DriveApp.getFoldersByName('মক্কা জন্মসনদ PDF');
+  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder('মক্কা জন্মসনদ PDF');
+  const safe = String(q.name || 'sonod').replace(/[^\w\u0980-\u09FF.\- ]/g, '').slice(0, 60);
+  const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), 'application/pdf', (birth.code || 'MC') + ' ' + safe));
+  put('births', Object.assign({}, birth, { pdf: file.getUrl() }));
 }
 
 function doGet(e) {
@@ -387,6 +398,7 @@ function doPost(e) {
     else if (q.action === 'backup') backup();
     else if (q.action === 'issueKey') issueKey(q.id);
     else if (q.action === 'receipt') receipt(q.rows);
+    else if (q.action === 'uploadPdf') uploadPdf(q);
     else if (q.action === 'setStatus') note = setStatus(q.ids, q.status);
     else if (q.action === 'remove') remove(q.table, q.id);
     else if (q.action === 'collect') collect(q);

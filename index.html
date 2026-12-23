@@ -112,13 +112,14 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
 .scroll th:nth-child(2),.scroll td:nth-child(2){left:42px}
 .pdf-badge{display:inline-block;padding:2px 8px;border-radius:8px;background:var(--teal);color:#fff;font-size:.75rem;font-weight:700}
 .pdf-miss{display:inline-block;padding:2px 8px;border-radius:8px;background:#e6edf4;color:var(--navy);font-size:.75rem}
-#admin .scroll{max-height:70vh;overflow:auto}
+#admin .scroll{max-height:calc(100vh - 220px);min-height:260px;overflow:auto;overscroll-behavior:contain}#admin .scroll th{position:sticky;top:0;z-index:2}#admin details.formbox{margin-bottom:14px}#admin details.formbox>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:10px 14px;background:#fff;border-radius:12px;box-shadow:0 4px 14px #07264012;list-style:none}#admin details.formbox form{margin-top:10px}
 
 </style>
-</head>
+<style>.ic{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}</style></head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="ic-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></symbol><symbol id="ic-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol><symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="ic-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></symbol><symbol id="ic-hand" viewBox="0 0 24 24"><path d="M8 12V6.5a1.5 1.5 0 013 0V11M11 11V5a1.5 1.5 0 013 0v6M14 11V7a1.5 1.5 0 013 0v6a6 6 0 01-6 6h-1a6 6 0 01-5-3l-2-3a1.5 1.5 0 012.4-1.7L8 14"/></symbol><symbol id="ic-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></symbol><symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol><symbol id="ic-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-7h8v7"/></symbol><symbol id="ic-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol><symbol id="ic-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol><symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol><symbol id="ic-clip" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol><symbol id="ic-pin" viewBox="0 0 24 24"><path d="M12 21s6-5.5 6-11a6 6 0 10-12 0c0 5.5 6 11 6 11z"/><circle cx="12" cy="10" r="2"/></symbol><symbol id="ic-book" viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/></symbol><symbol id="ic-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 8l5-5 5 5M4 20h16"/></symbol><symbol id="ic-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol><symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol><symbol id="ic-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2"/><rect x="7" y="14" width="10" height="7"/></symbol><symbol id="ic-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></symbol><symbol id="ic-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol></defs></svg>
 <div id="intro" aria-hidden="true"><img src="logo.png" alt=""></div>
-<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="#tools" style="margin-right:6px" data-auth-only>টুলস</a><span id="userChip" style="margin-right:6px;font-size:.85rem;color:var(--navy)"></span><a class="btn" id="navLogin" href="login.html" style="margin-right:6px;background:var(--teal)">লগইন</a><button id="navLogout" class="btn" style="margin-right:6px;background:var(--rose);display:none">লগআউট</button><button id="go" title="অ্যাডমিন" style="opacity:.35;font-size:.75rem;padding:6px 10px">⚙️</button></div></nav>
+<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="#tools" style="margin-right:6px" data-auth-only>টুলস</a><span id="userChip" style="margin-right:6px;font-size:.85rem;color:var(--navy)"></span><a class="btn" id="navLogin" href="login.html" style="margin-right:6px;background:var(--teal)">লগইন</a><button id="navLogout" class="btn" style="margin-right:6px;background:var(--rose);display:none">লগআউট</button><button id="go" title="অ্যাডমিন" style="opacity:.35;font-size:.75rem;padding:6px 10px"></button></div></nav>
 
 <main id="site">
   <div class="hero"><div class="wrap">
@@ -170,7 +171,7 @@ function requireAuthUI() {
   const chip = document.getElementById('userChip');
   const navLogin = document.getElementById('navLogin');
   const navLogout = document.getElementById('navLogout');
-  if (chip) chip.textContent = logged ? ('👤 ' + (user.name || user.email || '')) : '';
+  if (chip) chip.textContent = logged ? ('' + (user.name || user.email || '')) : '';
   if (navLogin) navLogin.style.display = logged ? 'none' : '';
   if (navLogout) {
     navLogout.style.display = logged ? '' : 'none';
@@ -315,7 +316,7 @@ function draw() {
     h = `<div class="print"><h2>জন্ম ও মৃত্যু নিবন্ধন অনলাইন আবেদন সমূহ</h2><p>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার<br>মাস: ${month.split('-').reverse().join('/')}</p></div>` + h + form(tab) + tools +
       table(['ক্রম','আবেদনকারী','স্ট্যাটাস','সেবা/ধরন','ফি/জমা','সনদ PDF'], list(tab).sort(newest).map((r,i) => {
         const pdfCell = r.pdf
-          ? `<span class="pdf-badge">PDF ✓</span> <button type="button" data-pdfview="${esc(r.id)}">দেখুন</button> <button type="button" data-pdfup="${esc(r.id)}">বদলান</button>`
+          ? `<span class="pdf-badge">PDF </span> <button type="button" data-pdfview="${esc(r.id)}">দেখুন</button> <button type="button" data-pdfup="${esc(r.id)}">বদলান</button>`
           : `<span class="pdf-miss">নেই</span> <button type="button" data-pdfup="${esc(r.id)}" class="gold">PDF যোগ</button>`;
         return `<tr>${tr([
           `<b>${esc(r.code)}</b><br><small>${r.date}</small>`,
@@ -508,7 +509,7 @@ function slip(r, k, paid, due) {
 
 TABS.receipt = 'মানি রিসিট';
 let draft = '';
-const itemLine = () => `<div data-line style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed #cdd8e3"><select data-cat aria-label="খাত">${cats('আয়').map(c => `<option>${esc(c)}</option>`).join('')}</select><input data-desc placeholder="বিবরণ" maxlength="80" aria-label="বিবরণ"><input data-amt type="number" min="0" step="any" placeholder="টাকা" aria-label="টাকা"><button type="button" data-rm style="background:var(--rose)">✕ মুছুন</button></div>`;
+const itemLine = () => `<div data-line style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed #cdd8e3"><select data-cat aria-label="খাত">${cats('আয়').map(c => `<option>${esc(c)}</option>`).join('')}</select><input data-desc placeholder="বিবরণ" maxlength="80" aria-label="বিবরণ"><input data-amt type="number" min="0" step="any" placeholder="টাকা" aria-label="টাকা"><button type="button" data-rm style="background:var(--rose)">মুছুন</button></div>`;
 const bills = () => [...document.querySelectorAll('[data-line]')].map(l => ({category:l.querySelector('[data-cat]').value, details:l.querySelector('[data-desc]').value.trim(), value:Number(l.querySelector('[data-amt]').value)})).filter(x => x.value > 0);
 const round = n => Math.round(n * 100) / 100;
 function total() {
@@ -953,7 +954,7 @@ function show(r) {
   if (!r.ok) return box.textContent = r.error;
   let h = {}; try { h = JSON.parse(r.history || '{}'); } catch {}
   const at = STEPS.indexOf(r.status);
-  box.innerHTML = `<div class="card"><h3>${esc(r.code || '')} ${esc(r.kind)}</h3><p>বর্তমান অবস্থা: <b>${esc(r.status)}</b></p>${at < 0 ? '' : STEPS.map((s, i) => `<p style="border-left:4px solid ${i <= at ? 'var(--teal)' : '#cdd8e3'};padding:4px 12px;opacity:${i <= at ? 1 : .5}">${i <= at ? '✔' : '○'} ${i ? s : 'দোকানে জমা হয়েছে'} <small>${esc(String(h[s] || (i ? '' : r.date)).slice(0,16))}</small></p>`).join('')}${r.missing ? `<p style="color:var(--rose)">বাকি কাগজ: ${esc(r.missing)}</p>` : ''}</div>`;
+  box.innerHTML = `<div class="card"><h3>${esc(r.code || '')} ${esc(r.kind)}</h3><p>বর্তমান অবস্থা: <b>${esc(r.status)}</b></p>${at < 0 ? '' : STEPS.map((s, i) => `<p style="border-left:4px solid ${i <= at ? 'var(--teal)' : '#cdd8e3'};padding:4px 12px;opacity:${i <= at ? 1 : .5}">${i <= at ? '' : '○'} ${i ? s : 'দোকানে জমা হয়েছে'} <small>${esc(String(h[s] || (i ? '' : r.date)).slice(0,16))}</small></p>`).join('')}${r.missing ? `<p style="color:var(--rose)">বাকি কাগজ: ${esc(r.missing)}</p>` : ''}</div>`;
 }
 let watching = '';
 async function watch(query, quiet) {
@@ -995,7 +996,7 @@ $('#panel').prepend(logout);
 document.body.insertAdjacentHTML('beforeend', '<div id="progress"></div>');
 addEventListener('scroll', () => $('#progress').style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`, {passive:true});
 $('#site').insertAdjacentHTML('beforeend', `<a id="wa" href="https://wa.me/88${SHOP.phones[0][1]}" target="_blank" rel="noopener">WhatsApp করুন</a>`);
-const words = APPS.slice(0, 6).concat('কম্পিউটার প্রশিক্ষণ').map(w => `<span>✦ ${w}</span>`).join('');
+const words = APPS.slice(0, 6).concat('কম্পিউটার প্রশিক্ষণ').map(w => `<span>${w}</span>`).join('');
 $('.hero').insertAdjacentHTML('afterend', `<div class="marquee" aria-hidden="true"><div>${words}${words}</div></div>`);
 ['#d8a93a','#17b39a','#c9466b'].forEach((color, i) => {
   const b = document.createElement('span'); b.className = 'blob';
@@ -1084,16 +1085,14 @@ $('#panel').addEventListener('click', async e => {
 });
 
 /* ---- জন্মসনদ/আইডি PDF আপলোড (অ্যাডমিন অনলাইন আবেদন) ---- */
-async function readPdfAsDataUrl(file) {
-  if (!file || file.type !== 'application/pdf') throw new Error('শুধু PDF ফাইল দিন');
-  if (file.size > 350000) throw new Error('PDF ৩৫০ KB এর কম রাখুন (শিট লিমিট)');
-  return new Promise((resolve, reject) => {
-    const fr = new FileReader();
-    fr.onload = () => resolve(fr.result);
-    fr.onerror = () => reject(new Error('ফাইল পড়া যায়নি'));
-    fr.readAsDataURL(file);
-  });
-}
+const readPdfBase64 = file => new Promise((resolve, reject) => {
+  if (!file || file.type !== 'application/pdf') return reject(new Error('শুধু PDF ফাইল দিন'));
+  if (file.size > 5e6) return reject(new Error('PDF ৫ MB এর কম রাখুন'));
+  const fr = new FileReader();
+  fr.onload = () => resolve(String(fr.result).split(',')[1]);
+  fr.onerror = () => reject(new Error('ফাইল পড়া যায়নি'));
+  fr.readAsDataURL(file);
+});
 $('#panel').addEventListener('click', async e => {
   const d = e.target.closest('button')?.dataset; if (!d) return;
   if (d.pdfview) {
@@ -1114,10 +1113,9 @@ $('#panel').addEventListener('click', async e => {
       const f = inp.files?.[0]; if (!f) return;
       try {
         toast('PDF আপলোড হচ্ছে…');
-        const dataUrl = await readPdfAsDataUrl(f);
-        const row = { ...D.births.find(b => b.id === id), pdf: dataUrl };
-        if (await api({ action: 'save', table: 'births', row })) {
-          toast('PDF সেভ হয়েছে');
+        const data = await readPdfBase64(f);
+        if (await api({ action: 'uploadPdf', id, name: f.name, data })) {
+          toast('PDF Drive এ সেভ হয়েছে');
           draw();
         }
       } catch (err) { toast(err.message || 'ব্যর্থ'); }
@@ -1126,6 +1124,20 @@ $('#panel').addEventListener('click', async e => {
   }
 });
 
+// জন্মসনদের ফর্ম গুটিয়ে রাখা যায়, তাই তালিকা নিচে নামে না
+let formOpen = true;
+const layoutDraw = draw;
+draw = () => {
+  layoutDraw();
+  if (tab !== 'births') return;
+  const f = $('#entry');
+  if (!f || f.closest('details')) return;
+  const box = document.createElement('details');
+  box.className = 'formbox'; box.open = formOpen || !!edit.id;
+  box.innerHTML = '<summary>আবেদন ফর্ম (লুকাতে বা দেখাতে চাপুন)</summary>';
+  f.replaceWith(box); box.append(f);
+  box.addEventListener('toggle', () => { formOpen = box.open; });
+};
 </script>
 </body>
 </html>
