@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>দোকান সেবা — মক্কা কম্পিউটার</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0D3F66;--teal:#0f7c6b;--gold:#b98f2f;--bg:#eef3f8;--card:#fff;--text:#0f172a;--muted:#64748b;--rose:#e11d48}
+*{box-sizing:border-box}body{margin:0;font-family:'Hind Siliguri',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+nav{background:linear-gradient(135deg,var(--navy),#0a2a45);color:#fff;padding:12px 0;position:sticky;top:0;z-index:20;box-shadow:0 4px 20px #0003}
+nav .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav img{height:42px;border-radius:8px}nav b{font-size:.95rem;line-height:1.25}
+.btn{display:inline-block;padding:10px 16px;border-radius:10px;border:0;font:600 .9rem 'Hind Siliguri',system-ui,sans-serif;cursor:pointer;text-decoration:none;color:#fff;background:var(--teal)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#f1d68a);color:#072640}
+h1{font-size:1.45rem;margin:8px 0 4px}h2{font-size:1.2rem;color:var(--navy);margin:22px 0 12px;padding-bottom:6px;border-bottom:2px solid #dbe7f0}
+.hero{background:linear-gradient(135deg,#0D3F66,#0f7c6b);color:#fff;border-radius:18px;padding:22px;margin:16px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap;box-shadow:0 12px 32px #0D3F6640}
+.hero img{width:88px;height:88px;border-radius:18px;object-fit:cover;border:2px solid #f1d68a55}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 6px 20px #07264012;border:1px solid #e2e8f0}
+.card img{width:100%;height:140px;object-fit:cover;border-radius:12px;margin-bottom:10px}
+.card h3{margin:0 0 6px;font-size:1.05rem;color:var(--navy)}.card p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.45}
+.price{font-weight:700;color:var(--teal);margin:6px 0}
+form{display:grid;gap:10px;background:#fff;padding:16px;border-radius:16px;border:1px solid #e2e8f0;max-width:560px}
+input,select,button,textarea{font:inherit;padding:11px 12px;border-radius:10px;border:1px solid #cbd5e1}
+button{background:var(--teal);color:#fff;border:0;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6}table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:.9rem}th{background:#f1f5f9;color:var(--navy)}
+details.card summary{cursor:pointer;font-weight:600;color:var(--navy)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:50;font-size:.9rem}
+#toast.show{opacity:1}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tabs a{padding:8px 14px;border-radius:99px;background:#fff;border:1px solid #dbe7f0;text-decoration:none;color:var(--navy);font-weight:600;font-size:.85rem}
+.tabs a:hover{border-color:var(--teal);color:var(--teal)}
+footer{text-align:center;padding:28px 12px;color:var(--muted);font-size:.85rem}
+@media(max-width:560px){.hero{padding:16px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a href="index.html"><img src="logo.png" alt="লোগো"></a>
+  <b>মক্কা কম্পিউটার · দোকান সেবা</b>
+  <span style="flex:1"></span>
+  <a class="btn gold" href="index.html">← হোম</a>
+</div></nav>
+<main class="wrap">
+  <div class="hero">
+    <img src="icons/web-tool-shop.jpg" alt="দোকান">
+    <div>
+      <h1>দোকান সেবা কেন্দ্র</h1>
+      <p style="margin:0;opacity:.92;line-height:1.5">সেবা, কাগজপত্র, গ্যালারি, রেট, অনলাইন অনুরোধ ও ভর্তি — এক জায়গায়।</p>
+    </div>
+  </div>
+  <div class="tabs">
+    <a href="#services">সেবা</a>
+    <a href="#docs">কাগজপত্র</a>
+    <a href="#gallery">গ্যালারি</a>
+    <a href="#rates">রেট কার্ড</a>
+    <a href="#request">কাজের অনুরোধ</a>
+    <a href="#admission">ভর্তি ফরম</a>
+  </div>
+
+  <section id="services"><h2>আমাদের সেবা</h2><div class="cards" id="servicesList"></div></section>
+  <section id="docs"><h2>প্রয়োজনীয় কাগজের তালিকা</h2><div id="doclist">লোড হচ্ছে…</div></section>
+  <section id="gallery" hidden><h2>গ্যালারি</h2><div class="cards" id="galleryList"></div></section>
+  <section id="notices" hidden><h2>নোটিশ</h2><div class="cards" id="noticeList"></div></section>
+  <section id="rates"><h2>সেবার রেট কার্ড</h2><div id="ratesBox">লোড হচ্ছে…</div></section>
+  <section id="request"><h2>অনলাইনে কাজের অনুরোধ</h2>
+    <form id="requestForm">
+      <input name="name" placeholder="আপনার নাম" required maxlength="80">
+      <input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required>
+      <select name="service"><option>অন্যান্য</option></select>
+      <input name="details" placeholder="কাজের বিবরণ" maxlength="500">
+      <button type="submit">অনুরোধ পাঠান</button>
+    </form>
+  </section>
+  <section id="admission"><h2>অনলাইন ভর্তি ফরম</h2>
+    <form id="admissionForm">
+      <input name="name" placeholder="শিক্ষার্থীর নাম" required maxlength="80">
+      <input name="guardian" placeholder="পিতা / অভিভাবক" maxlength="80">
+      <input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required>
+      <select name="course" aria-label="কোর্স"><option>বেসিক কম্পিউটার</option></select>
+      <input name="address" placeholder="ঠিকানা" maxlength="200">
+      <button type="submit">ভর্তি আবেদন পাঠান</button>
+    </form>
+  </section>
+</main>
+<footer>মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার · রাজগঞ্জ বাজার, বেগমগঞ্জ, নোয়াখালী</footer>
+<div id="toast"></div>
+<script>
+const API = https://script.google.com/macros/s/AKfycbxubi3autXbwKM3boEavKFf7mwr564OtUTw3bPju8zDugKIW-rVjrYKJgMn6JhCPZ7-/exec;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const tk = n => '৳' + Number(n || 0).toLocaleString('bn-BD');
+const toast = (m, ms=3500) => { const t=$('#toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), ms); };
+const img = p => String(p.image||'').startsWith('data:image/') ? `<img src="${esc(p.image)}" alt="">` : '';
+
+function services(list) {
+  const el = $('#servicesList');
+  if (list && list.length) {
+    el.innerHTML = list.map(s => `<div class="card">${img(s)}<h3>${esc(s.name)}</h3>${Number(s.price)?`<div class="price">${tk(s.price)}</div>`:''}<p>${esc(s.details||'')}</p></div>`).join('');
+  } else {
+    el.innerHTML = [['জন্ম ও মৃত্যু নিবন্ধন','নতুন আবেদন, সংশোধন ও PDF'],['কম্পিউটার প্রশিক্ষণ','হাতে-কলমে শেখার ব্যবস্থা'],['অনলাইন আবেদন','বিভিন্ন ফরম পূরণ ও জমা'],['কম্পোজ, প্রিন্ট ও ফটোকপি','দ্রুত ও পরিষ্কার কাজ']]
+      .map(([a,b]) => `<div class="card"><h3>${a}</h3><p>${b}</p></div>`).join('');
+  }
+}
+function docs(list) {
+  if (list && list.length) $('#doclist').innerHTML = list.map(d => `<details class="card"><summary><b>${esc(d.name)}</b></summary><p style="white-space:pre-line;margin:10px 0 0">${esc(d.details||'')}</p></details>`).join('');
+  else $('#doclist').innerHTML = '<p class="card">বিস্তারিত জানতে ফোন করুন: 01623832754</p>';
+}
+function posts(list) {
+  const notices = (list||[]).filter(p => !p.image), photos = (list||[]).filter(p => p.image);
+  $('#notices').hidden = !notices.length;
+  $('#gallery').hidden = !photos.length;
+  $('#noticeList').innerHTML = notices.reverse().map(p => `<div class="card"><small>${esc(p.date)}</small><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div>`).join('');
+  $('#galleryList').innerHTML = photos.reverse().map(p => `<div class="card">${img(p)}<h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div>`).join('');
+}
+function rates(list) {
+  const box = $('#ratesBox');
+  if (list && list.length) {
+    box.innerHTML = `<div style="overflow:auto"><table><thead><tr><th>সেবা</th><th>মূল্য</th><th>বিবরণ</th></tr></thead><tbody>${
+      list.map(r => `<tr><td>${esc(r.name)}</td><td>${tk(r.price)}</td><td>${esc(r.note||'')}</td></tr>`).join('')
+    }</tbody></table></div>`;
+    const sel = $('#requestForm select[name=service]');
+    sel.innerHTML = list.map(r => `<option>${esc(r.name)}</option>`).join('') + '<option>অন্যান্য</option>';
+  } else box.innerHTML = '<p class="card">রেট জানতে ফোন করুন।</p>';
+}
+function courses(list) {
+  if (list && list.length) $('#admissionForm select[name=course]').innerHTML = list.map(c => `<option>${esc(c)}</option>`).join('');
+}
+
+$('#requestForm').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector('button'); b.disabled = true;
+  try {
+    const r = await (await fetch(API, {method:'POST', body: JSON.stringify({action:'request', ...Object.fromEntries(new FormData(f))})})).json();
+    if (!r.ok) throw Error(r.error || 'ব্যর্থ');
+    f.reset(); toast('অনুরোধ পাঠানো হয়েছে। আমরা ফোন করব।', 6000);
+  } catch (err) { toast(err.message || 'পাঠানো যায়নি'); }
+  b.disabled = false;
+};
+$('#admissionForm').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector('button'); b.disabled = true;
+  try {
+    const r = await (await fetch(API, {method:'POST', body: JSON.stringify({action:'admission', ...Object.fromEntries(new FormData(f))})})).json();
+    if (!r.ok) throw Error(r.error || 'ব্যর্থ');
+    f.reset(); toast('ভর্তি আবেদন জমা হয়েছে।', 6000);
+  } catch (err) { toast(err.message || 'পাঠানো যায়নি'); }
+  b.disabled = false;
+};
+
+fetch(API).then(r => r.json()).then(r => {
+  services(r.services || []);
+  docs(r.docs || []);
+  posts(r.posts || []);
+  rates(r.rates || []);
+  courses(r.courses || []);
+}).catch(() => {
+  services([]); docs([]);
+  $('#ratesBox').textContent = 'লোড ব্যর্থ — পরে চেষ্টা করুন।';
+});
+</script>
+</body>
+</html>

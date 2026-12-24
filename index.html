@@ -129,6 +129,19 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
   dialog{width:96vw;padding:14px}
 }
 
+
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+@media(min-width:700px){.tool-grid{grid-template-columns:repeat(4,1fr)}}
+.tool-card{background:#fff;border-radius:18px;padding:14px 12px 16px;text-align:center;border:1px solid #e2e8f0;box-shadow:0 8px 24px #07264010;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;align-items:center}
+.tool-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #0D3F6620}
+.tool-card img{width:88px;height:88px;object-fit:cover;border-radius:20px;margin-bottom:10px;border:1.5px solid #f1d68a55;box-shadow:0 6px 16px #0D3F6622}
+.tool-card h3{margin:0 0 6px;font-size:.95rem;color:var(--navy);line-height:1.3}
+.tool-card p{margin:0 0 12px;font-size:.78rem;color:#64748b;line-height:1.4;flex:1}
+.tool-card .btn{font-size:.82rem;padding:8px 14px}
+#wa{display:flex;align-items:center;gap:8px;position:fixed;right:14px;bottom:16px;z-index:8;border-radius:40px;padding:10px 16px 10px 10px;background:linear-gradient(135deg,#128C7E,#25D366);color:#fff;text-decoration:none;font-weight:700;font-size:.9rem;box-shadow:0 8px 24px #25D36655;animation:ring 2.4s infinite}
+#wa svg{width:28px;height:28px;flex-shrink:0}
+#wa span{white-space:nowrap}
+
 </style>
 <script src="bball-upload.js"></script>
 <script src="shredder-delete.js"></script>
@@ -144,23 +157,66 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
     <h1>আপনার সেবা, আমাদের দায়িত্ব</h1><p>ঝামেলাহীন অনলাইন আবেদন, কম্পিউটার প্রশিক্ষণ ও সব ধরনের ডিজিটাল সেবা।</p>
     <p style="margin-top:20px"><a class="btn gold" href="#products">পণ্য দেখুন</a></p>
   </div></div>
-  <section class="wrap" id="noticebox" hidden><h2>নোটিশ বোর্ড</h2><div class="cards" id="notices"></div></section>
-  <section class="wrap"><h2>আমাদের সেবা</h2><div class="cards" id="services"></div></section>
-  <section class="wrap"><h2>প্রয়োজনীয় কাগজের তালিকা</h2><div class="cards" id="doclist">বিস্তারিত জানতে ফোন করুন।</div></section>
-  <section class="wrap" id="gallerybox" hidden><h2>গ্যালারি</h2><div class="cards" id="gallery"></div></section>
+  <div id="noticebox" hidden><div id="notices"></div></div>
+  <div id="services" hidden></div>
+  <div id="doclist" hidden></div>
+  <div id="gallerybox" hidden><div id="gallery"></div></div>
   <section class="wrap"><h2>আবেদনের অবস্থা যাচাই</h2><form id="check"><input name="appno" placeholder="ক্রম নাম্বার (যেমন MC001)" required><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><button>যাচাই করুন</button></form><div id="result" role="status"></div></section>
-  <section class="wrap" id="tools"><h2>ডিজিটাল টুলস</h2><div class="cards">
-    <div class="card"><h3>ভোটার স্লিপ মেকার</h3><p>ভোটার তালিকা PDF থেকে প্রতীক ও প্রার্থীর তথ্যসহ A4 পাতায় স্লিপ।</p><p style="margin-top:12px"><a class="btn gold" href="voter-slip.html">টুল খুলুন</a></p></div>
-    <div class="card"><h3>ইউপি সনদ ও প্রত্যয়ন</h3><p>নাগরিক সনদ ও প্রত্যয়নপত্র তৈরি করে প্রিন্ট, PDF বা ছবি নামান।</p><p style="margin-top:12px"><a class="btn gold" href="up-sonod.html">টুল খুলুন</a></p></div>
-    <div class="card"><h3>আইডি ও ডকুমেন্ট টুলস</h3><p>আইডি কার্ড ক্রপ, পাসপোর্ট ক্রপ, NID জোড়া, BDRIS যাচাই, ইংরেজি বানান।</p><p style="margin-top:12px"><a class="btn gold" href="id-tools.html">টুল খুলুন</a></p></div>
-    <div class="card"><h3>ফটো স্টুডিও টুলস</h3><p>জয়েন্ট/পাসপোর্ট ফটো, স্টুডিও ও প্রিন্ট লেআউট, ভিসা ক্রপ, টেলিটক রিসাইজ।</p><p style="margin-top:12px"><a class="btn gold" href="photo-studio.html">টুল খুলুন</a></p></div>
-    <div class="card"><h3>পিডিএফ ও ইমেজ টুলস</h3><p>বাংলা স্বাক্ষর, BG রিমুভ, PDF⇄ছবি, OCR, A4 স্ক্যান।</p><p style="margin-top:12px"><a class="btn gold" href="pdf-image-tools.html">টুল খুলুন</a></p></div>
-    <div class="card"><h3>অফিস ও শিক্ষা টুলস</h3><p>A4/স্ট্যাম্প রাইটার, OMR জেনারেটর, বাংলা ফন্ট কনভার্টার।</p><p style="margin-top:12px"><a class="btn gold" href="office-education-tools.html">টুল খুলুন</a></p></div>
-    <div class="card"><h3>ক্যালকুলেটর ও পোর্টাল</h3><p>মুদ্রা, বয়স, BMI, জমি, প্রিন্ট খরচ ও সরকারি সেবা পোর্টাল লিংক।</p><p style="margin-top:12px"><a class="btn gold" href="calculators-portals.html">টুল খুলুন</a></p></div>
-  </div></section>
-  <section class="wrap"><h2>সেবার রেট কার্ড</h2><div id="rates">লোড হচ্ছে…</div></section>
-  <section class="wrap"><h2>অনলাইনে কাজের অনুরোধ</h2><form id="request"><input name="name" placeholder="আপনার নাম" required maxlength="80"><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><select name="service"><option>অন্যান্য</option></select><input name="details" placeholder="কাজের বিবরণ" maxlength="500"><button>অনুরোধ পাঠান</button></form></section>
-  <section class="wrap"><h2>অনলাইন ভর্তি ফরম</h2><form id="admission"><input name="name" placeholder="শিক্ষার্থীর নাম" required maxlength="80"><input name="guardian" placeholder="পিতা / অভিভাবক" maxlength="80"><input name="phone" type="tel" placeholder="মোবাইল নাম্বার" required><select name="course" aria-label="কোর্স"><option>বেসিক কম্পিউটার</option></select><input name="address" placeholder="ঠিকানা" maxlength="200"><button>আবেদন করুন</button></form></section>
+  <section class="wrap" id="tools"><h2>ডিজিটাল টুলস</h2>
+  <div class="tool-grid">
+    <a class="tool-card" href="shop.html" style="text-decoration:none;color:inherit">
+      <img src="icons/web-tool-shop.jpg" alt="দোকান সেবা" loading="lazy">
+      <h3>দোকান সেবা</h3>
+      <p>সেবা, কাগজপত্র, গ্যালারি, রেট, অনুরোধ ও ভর্তি</p>
+      <span class="btn gold">খুলুন</span>
+    </a>
+    <a class="tool-card" href="voter-slip.html" style="text-decoration:none;color:inherit">
+      <img src="icons/web-tool-voter.jpg" alt="ভোটার স্লিপ" loading="lazy">
+      <h3>ভোটার স্লিপ</h3>
+      <p>PDF থেকে A4 স্লিপ ও প্রতীক</p>
+      <span class="btn gold">খুলুন</span>
+    </a>
+    <a class="tool-card" href="up-sonod.html" style="text-decoration:none;color:inherit">
+      <img src="icons/web-tool-cert.jpg" alt="ইউপি সনদ" loading="lazy">
+      <h3>ইউপি সনদ</h3>
+      <p>নাগরিক সনদ ও প্রত্যয়নপত্র</p>
+      <span class="btn gold">খুলুন</span>
+    </a>
+    <a class="tool-card" href="id-tools.html" style="text-decoration:none;color:inherit">
+      <img src="icons/web-tool-id.jpg" alt="আইডি টুলস" loading="lazy">
+      <h3>আইডি ও ডকুমেন্ট</h3>
+      <p>NID, পাসপোর্ট ক্রপ, BDRIS</p>
+      <span class="btn gold">খুলুন</span>
+    </a>
+    <a class="tool-card" href="photo-studio.html" style="text-decoration:none;color:inherit">
+      <img src="icons/web-tool-photo.jpg" alt="ফটো স্টুডিও" loading="lazy">
+      <h3>ফটো স্টুডিও</h3>
+      <p>পাসপোর্ট ফটো, লেআউট, রিসাইজ</p>
+      <span class="btn gold">খুলুন</span>
+    </a>
+    <a class="tool-card" href="pdf-image-tools.html" style="text-decoration:none;color:inherit">
+      <img src="icons/web-tool-pdf.jpg" alt="PDF ইমেজ" loading="lazy">
+      <h3>পিডিএফ ও ইমেজ</h3>
+      <p>BG রিমুভ, OCR, PDF⇄ছবি</p>
+      <span class="btn gold">খুলুন</span>
+    </a>
+    <a class="tool-card" href="office-education-tools.html" style="text-decoration:none;color:inherit">
+      <img src="icons/web-tool-edu.jpg" alt="অফিস শিক্ষা" loading="lazy">
+      <h3>অফিস ও শিক্ষা</h3>
+      <p>OMR, স্ট্যাম্প রাইটার, ফন্ট</p>
+      <span class="btn gold">খুলুন</span>
+    </a>
+    <a class="tool-card" href="calculators-portals.html" style="text-decoration:none;color:inherit">
+      <img src="icons/web-tool-calc.jpg" alt="ক্যালকুলেটর" loading="lazy">
+      <h3>ক্যালকুলেটর ও পোর্টাল</h3>
+      <p>মুদ্রা, বয়স, জমি, সরকারি লিংক</p>
+      <span class="btn gold">খুলুন</span>
+    </a>
+  </div>
+</section>
+  <div id="rates" hidden></div>
+  <form id="request" hidden><select name="service"></select></form>
+  <form id="admission" hidden><select name="course"></select></form>
   <section class="wrap" id="products"><h2>আমাদের পণ্য</h2><div class="cards" id="shop">পণ্য আসছে…</div></section>
   <section class="wrap"><h2>ঠিকানা ও যোগাযোগ</h2><div id="contactinfo"></div><iframe title="দোকানের ম্যাপ" loading="lazy" style="width:100%;height:320px;border:0;border-radius:16px;margin-top:12px" src="https://www.google.com/maps?q=রাজগঞ্জ+বাজার,+বেগমগঞ্জ,+নোয়াখালী&output=embed"></iframe></section>
 </main>
@@ -601,10 +657,11 @@ $('#contactinfo').innerHTML = `<p>${SHOP.address}</p>` + SHOP.phones.map(([l,n])
 $('footer').innerHTML += `<p>${SHOP.address}<br>${SHOP.phones.map(p => p.join(': ')).join(' | ')}</p>`;
 
 function rates(list) {
-  $('#rates').innerHTML = list.length ? table(['সেবা','মূল্য','বিবরণ'], list.map(r => `<tr>${tr([esc(r.name), tk(r.price), esc(r.note)])}<td></td></tr>`).join('')) : '<p>রেট জানতে ফোন করুন।</p>';
-  fillRequest(list);
+  const box = $('#rates');
+  if (box) box.innerHTML = list.length ? table(['সেবা','মূল্য','বিবরণ'], list.map(r => `<tr>${tr([esc(r.name), tk(r.price), esc(r.note)])}<td></td></tr>`).join('')) : '<p>রেট জানতে ফোন করুন।</p>';
+  try { fillRequest(list); } catch (e) {}
 }
-$('#request').onsubmit = async e => {
+if ($('#request')) $('#request').onsubmit = async e => {
   e.preventDefault();
   const f = e.target, b = f.querySelector('button'); b.disabled = true;
   try {
@@ -672,7 +729,7 @@ _svcObserver.observe(document.body, { childList: true, subtree: true });
 if (location.hash === '#admin') $('#go').click();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-$('#admission').onsubmit = async e => {
+if ($('#admission')) $('#admission').onsubmit = async e => {
   e.preventDefault();
   const f = e.target, b = f.querySelector('button'); b.disabled = true;
   try {
@@ -683,7 +740,7 @@ $('#admission').onsubmit = async e => {
   b.disabled = false;
 };
 function courses(list) {
-  if (list.length) $('#admission select').innerHTML = list.map(c => `<option>${esc(c)}</option>`).join('');
+  if (list.length && $('#admission') && $('#admission select')) $('#admission select').innerHTML = list.map(c => `<option>${esc(c)}</option>`).join('');
 }
 
 const mobile = s => String(s || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).match(/01\d{9}/)?.[0];
@@ -1061,7 +1118,7 @@ $('#panel').prepend(logout);
 // ---- মোশন ----
 document.body.insertAdjacentHTML('beforeend', '<div id="progress"></div>');
 addEventListener('scroll', () => $('#progress').style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`, {passive:true});
-$('#site').insertAdjacentHTML('beforeend', `<a id="wa" href="https://wa.me/88${SHOP.phones[0][1]}" target="_blank" rel="noopener">WhatsApp করুন</a>`);
+$('#site').insertAdjacentHTML('beforeend', `<a id="wa" href="https://wa.me/88${SHOP.phones[0][1]}" target="_blank" rel="noopener" aria-label="WhatsApp Support"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 012.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.32a8.2 8.2 0 01-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24zm4.52 11.81c-.25-.12-1.47-.72-1.7-.8-.23-.08-.39-.12-.56.12-.17.25-.64.8-.78.96-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.76-1.85-.2-.48-.4-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74 1.76.76 2.33.83 3.17.7.5-.08 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.17-.48-.29z"/></svg><span>WhatsApp Support</span></a>`);
 const words = APPS.slice(0, 6).concat('কম্পিউটার প্রশিক্ষণ').map(w => `<span>✦ ${w}</span>`).join('');
 $('.hero').insertAdjacentHTML('afterend', `<div class="marquee" aria-hidden="true"><div>${words}${words}</div></div>`);
 ['#d8a93a','#17b39a','#c9466b'].forEach((color, i) => {
