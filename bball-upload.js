@@ -1,50 +1,48 @@
 /**
- * Makkah Computer — Basketball Drag & Drop PDF Upload
- * Usage:
- *   BBallUpload.mount(containerEl, {
- *     accept: 'application/pdf,.pdf',
- *     multiple: false,
- *     title: 'PDF আপলোড',
- *     hint: 'ফাইল টেনে হুপে ছুড়ুন',
- *     onFiles: (files) => { ... }
- *   });
+ * Makkah Computer — Basketball PDF Upload
+ * BBallUpload.mount(el, { accept, multiple, title, onFiles })
  */
 (function (global) {
+  'use strict';
+
   const CSS = `
-.bball-zone{position:relative;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px 16px 20px;overflow:hidden;user-select:none;font-family:'Hind Siliguri',system-ui,sans-serif}
-.bball-zone *{box-sizing:border-box}
-.bball-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.bball-head h4{margin:0;font-size:1rem;font-weight:700;color:#0d3f66}
-.bball-head .bb-count{font-size:.75rem;color:#64748b;background:#e2e8f0;padding:2px 10px;border-radius:99px}
-.bball-court{position:relative;height:220px;background:linear-gradient(180deg,#f1f5f9 0%,#e8eef5 100%);border-radius:12px;border:1.5px dashed #cbd5e1;overflow:hidden;cursor:pointer;transition:border-color .2s,background .2s}
-.bball-zone.drag .bball-court,.bball-court.over{border-color:#0d9488;background:linear-gradient(180deg,#ecfdf5 0%,#e0f2fe 100%)}
-.bball-court.scoring{border-color:#f59e0b;box-shadow:inset 0 0 0 2px rgba(245,158,11,.25)}
-.bball-hoop{position:absolute;left:50%;top:28px;transform:translateX(-50%);width:110px;height:90px;pointer-events:none;z-index:2}
-.bball-backboard{position:absolute;left:50%;top:0;transform:translateX(-50%);width:88px;height:52px;background:#fff;border:2.5px solid #0d3f66;border-radius:6px;box-shadow:0 2px 8px rgba(13,63,102,.12)}
-.bball-rim{position:absolute;left:50%;top:48px;transform:translateX(-50%);width:56px;height:10px;border:3.5px solid #ea580c;border-radius:50%;background:transparent;box-shadow:0 2px 0 #c2410c}
-.bball-net{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:48px;height:36px}
-.bball-net path{fill:none;stroke:#94a3b8;stroke-width:1.2}
-.bball-label{position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:.7rem;font-weight:700;color:#0d3f66;white-space:nowrap;z-index:3;pointer-events:none}
-.bball-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:.78rem;color:#64748b;text-align:center;pointer-events:none;z-index:1;width:90%}
-.bball-file{position:absolute;width:52px;height:64px;z-index:5;cursor:grab;touch-action:none;left:24px;bottom:28px;transition:box-shadow .15s}
-.bball-file:active,.bball-file.dragging{cursor:grabbing;z-index:20}
-.bball-file svg{width:100%;height:100%;filter:drop-shadow(0 4px 8px rgba(13,63,102,.25));display:block}
-.bball-file .fname{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);font-size:.65rem;color:#475569;white-space:nowrap;max-width:90px;overflow:hidden;text-overflow:ellipsis}
-.bball-trail{position:absolute;width:6px;height:6px;border-radius:50%;background:#0d9488;pointer-events:none;z-index:4;opacity:0}
-.bball-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
-.bball-btns button{font:600 .85rem 'Hind Siliguri',sans-serif;padding:8px 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#0d3f66;cursor:pointer}
-.bball-btns button.primary{background:#0d3f66;color:#fff;border-color:#0d3f66}
-.bball-btns button:hover{filter:brightness(1.05)}
-.bball-prog{display:none;margin-top:12px}
-.bball-prog.show{display:block}
-.bball-prog-row{display:flex;justify-content:space-between;font-size:.8rem;color:#475569;margin-bottom:4px}
-.bball-bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden}
-.bball-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0d9488,#0d3f66);border-radius:99px;transition:width .25s}
-.bball-success{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(236,253,245,.92);z-index:30;border-radius:12px;flex-direction:column;gap:6px}
-.bball-success.show{display:flex}
-.bball-success b{color:#059669;font-size:1.1rem}
-.bball-success span{color:#64748b;font-size:.85rem}
-@media (prefers-reduced-motion:reduce){.bball-file,.bball-trail{transition:none!important;animation:none!important}}
+.bb-wrap{font-family:'Hind Siliguri',system-ui,sans-serif;--bb-navy:#0d3f66;--bb-teal:#0d9488;--bb-orange:#ea580c}
+.bb-wrap *{box-sizing:border-box}
+.bb-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;overflow:hidden}
+.bb-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.bb-top h4{margin:0;font-size:.95rem;font-weight:700;color:var(--bb-navy)}
+.bb-count{font-size:.72rem;color:#64748b;background:#e2e8f0;padding:2px 8px;border-radius:99px}
+.bb-court{position:relative;height:min(240px,52vw);min-height:180px;background:linear-gradient(180deg,#f1f5f9,#e8eef5);border-radius:12px;border:1.5px dashed #cbd5e1;overflow:hidden;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.bb-court.over{border-color:var(--bb-teal);background:linear-gradient(180deg,#ecfdf5,#e0f2fe)}
+.bb-court.busy{pointer-events:none}
+.bb-label{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:.68rem;font-weight:700;color:var(--bb-navy);z-index:3;pointer-events:none;white-space:nowrap}
+.bb-hoop{position:absolute;left:50%;top:22px;transform:translateX(-50%);width:100px;height:80px;pointer-events:none;z-index:2}
+.bb-board{position:absolute;left:50%;top:0;transform:translateX(-50%);width:80px;height:46px;background:#fff;border:2.5px solid var(--bb-navy);border-radius:5px}
+.bb-rim{position:absolute;left:50%;top:42px;transform:translateX(-50%);width:50px;height:9px;border:3.5px solid var(--bb-orange);border-radius:50%;box-shadow:0 2px 0 #c2410c}
+.bb-net{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:44px;height:32px}
+.bb-net path{fill:none;stroke:#94a3b8;stroke-width:1.1}
+.bb-chip{position:absolute;width:48px;height:58px;left:16px;bottom:20px;z-index:6;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 6px rgba(13,63,102,.28))}
+.bb-chip.drag{cursor:grabbing;z-index:20}
+.bb-chip svg{display:block;width:100%;height:100%;pointer-events:none}
+.bb-chip .nm{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:.62rem;color:#475569;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.bb-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--bb-teal);pointer-events:none;z-index:4;opacity:.85}
+.bb-hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:.72rem;color:#64748b;pointer-events:none;z-index:1;padding:0 8px}
+.bb-ok{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:4px;background:rgba(236,253,245,.94);z-index:30;border-radius:12px}
+.bb-ok.show{display:flex}
+.bb-ok b{color:#059669;font-size:1.05rem}
+.bb-ok span{color:#64748b;font-size:.8rem;max-width:90%;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.bb-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.bb-actions button{font:600 .82rem 'Hind Siliguri',system-ui,sans-serif;padding:10px 16px;min-height:42px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:var(--bb-navy);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bb-actions button.pri{background:var(--bb-navy);color:#fff;border-color:var(--bb-navy)}
+.bb-prog{display:none;margin-top:10px}
+.bb-prog.on{display:block}
+.bb-prog-row{display:flex;justify-content:space-between;font-size:.75rem;color:#475569;margin-bottom:3px}
+.bb-bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.bb-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bb-teal),var(--bb-navy));border-radius:99px;transition:width .2s}
+@media (max-width:480px){
+  .bb-court{height:200px}
+  .bb-actions button{flex:1 1 40%;min-width:120px}
+}
 `;
 
   function injectCSS() {
@@ -55,27 +53,27 @@
     document.head.appendChild(s);
   }
 
-  function fileIconSVG() {
-    return `<svg viewBox="0 0 52 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M8 4h26l12 12v44a4 4 0 01-4 4H8a4 4 0 01-4-4V8a4 4 0 014-4z" fill="#fff" stroke="#0d3f66" stroke-width="2"/>
-      <path d="M34 4v12h12" fill="none" stroke="#0d3f66" stroke-width="2"/>
-      <rect x="12" y="28" width="28" height="4" rx="1" fill="#0d9488"/>
-      <rect x="12" y="36" width="20" height="3" rx="1" fill="#94a3b8"/>
-      <rect x="12" y="43" width="24" height="3" rx="1" fill="#94a3b8"/>
-      <circle cx="38" cy="50" r="8" fill="#ea580c"/>
-      <text x="38" y="53.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">PDF</text>
-    </svg>`;
+  function svgFile() {
+    return '<svg viewBox="0 0 52 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<path d="M8 4h26l12 12v44a4 4 0 01-4 4H8a4 4 0 01-4-4V8a4 4 0 014-4z" fill="#fff" stroke="#0d3f66" stroke-width="2"/>' +
+      '<path d="M34 4v12h12" fill="none" stroke="#0d3f66" stroke-width="2"/>' +
+      '<rect x="12" y="28" width="28" height="4" rx="1" fill="#0d9488"/>' +
+      '<rect x="12" y="36" width="20" height="3" rx="1" fill="#94a3b8"/>' +
+      '<circle cx="38" cy="50" r="8" fill="#ea580c"/>' +
+      '<text x="38" y="53.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">PDF</text></svg>';
   }
 
-  function hoopSVG() {
-    return `<svg class="bball-net" viewBox="0 0 48 36" xmlns="http://www.w3.org/2000/svg">
-      <path d="M4 0 L8 36 M16 0 L18 36 M24 0 L24 36 M32 0 L30 36 M44 0 L40 36"/>
-      <path d="M6 10 H42 M8 20 H40 M10 28 H38"/>
-    </svg>`;
+  function svgNet() {
+    return '<svg class="bb-net" viewBox="0 0 48 36" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M4 0 L8 36 M16 0 L18 36 M24 0 L24 36 M32 0 L30 36 M44 0 L40 36"/>' +
+      '<path d="M6 10 H42 M8 20 H40 M10 28 H38"/></svg>';
   }
 
-  function isPdf(f) {
+  function isPdf(f, accept) {
     if (!f) return false;
+    const a = (accept || '').toLowerCase();
+    if (a.indexOf('image') >= 0 && a.indexOf('pdf') >= 0) return true;
+    if (a.indexOf('pdf') < 0) return true;
     const n = (f.name || '').toLowerCase();
     return f.type === 'application/pdf' || n.endsWith('.pdf');
   }
@@ -87,258 +85,286 @@
     const accept = opts.accept || 'application/pdf,.pdf';
     const multiple = !!opts.multiple;
     const title = opts.title || 'PDF আপলোড';
-    const hint = opts.hint || 'ফাইল টেনে হুপে ছুড়ুন · অথবা ক্লিক করে বেছে নিন';
     const onFiles = typeof opts.onFiles === 'function' ? opts.onFiles : function () {};
 
-    container.innerHTML = `
-      <div class="bball-zone">
-        <div class="bball-head">
-          <h4>${title}</h4>
-          <span class="bb-count">আপলোড: <b data-bb-count>0</b></span>
-        </div>
-        <div class="bball-court" data-bb-court>
-          <div class="bball-label">Drop files here · হুপে ছুড়ুন</div>
-          <div class="bball-hoop">
-            <div class="bball-backboard"></div>
-            <div class="bball-rim"></div>
-            ${hoopSVG()}
-          </div>
-          <div class="bball-file" data-bb-file draggable="false">
-            ${fileIconSVG()}
-            <span class="fname" data-bb-fname>PDF ফাইল</span>
-          </div>
-          <div class="bball-hint">${hint}</div>
-          <div class="bball-success" data-bb-ok>
-            <b>✓ গোল!</b>
-            <span data-bb-ok-msg>ফাইল গ্রহণ করা হয়েছে</span>
-          </div>
-        </div>
-        <div class="bball-btns">
-          <button type="button" class="primary" data-bb-browse>Browse Files</button>
-          <button type="button" data-bb-reset>Reset</button>
-        </div>
-        <div class="bball-prog" data-bb-prog>
-          <div class="bball-prog-row"><span data-bb-prog-text>আপলোড হচ্ছে…</span><span data-bb-prog-pct>0%</span></div>
-          <div class="bball-bar"><i data-bb-bar></i></div>
-        </div>
-        <input type="file" accept="${accept}" ${multiple ? 'multiple' : ''} hidden data-bb-input>
-      </div>`;
+    container.innerHTML =
+      '<div class="bb-wrap"><div class="bb-card">' +
+      '<div class="bb-top"><h4></h4><span class="bb-count">০</span></div>' +
+      '<div class="bb-court" tabindex="0" role="button" aria-label="PDF আপলোড">' +
+      '<div class="bb-label">হুপে ছুড়ুন</div>' +
+      '<div class="bb-hoop"><div class="bb-board"></div><div class="bb-rim"></div>' + svgNet() + '</div>' +
+      '<div class="bb-chip">' + svgFile() + '<span class="nm">PDF</span></div>' +
+      '<div class="bb-hint">টেনে আনুন বা বাটন চাপুন</div>' +
+      '<div class="bb-ok"><b>✓ গোল!</b><span class="bb-ok-msg"></span></div>' +
+      '</div>' +
+      '<div class="bb-actions">' +
+      '<button type="button" class="pri bb-browse">ফাইল বাছুন</button>' +
+      '<button type="button" class="bb-reset">রিসেট</button>' +
+      '</div>' +
+      '<div class="bb-prog"><div class="bb-prog-row"><span class="bb-pt">আপলোড…</span><span class="bb-pp">0%</span></div>' +
+      '<div class="bb-bar"><i></i></div></div>' +
+      '<input type="file" accept="' + accept + '"' + (multiple ? ' multiple' : '') + ' hidden class="bb-inp">' +
+      '</div></div>';
 
-    const zone = container.querySelector('.bball-zone');
-    const court = container.querySelector('[data-bb-court]');
-    const fileEl = container.querySelector('[data-bb-file]');
-    const fname = container.querySelector('[data-bb-fname]');
-    const input = container.querySelector('[data-bb-input]');
-    const countEl = container.querySelector('[data-bb-count]');
-    const prog = container.querySelector('[data-bb-prog]');
-    const progText = container.querySelector('[data-bb-prog-text]');
-    const progPct = container.querySelector('[data-bb-prog-pct]');
-    const bar = container.querySelector('[data-bb-bar]');
-    const okBox = container.querySelector('[data-bb-ok]');
-    const okMsg = container.querySelector('[data-bb-ok-msg]');
+    const root = container.querySelector('.bb-wrap');
+    root.querySelector('.bb-top h4').textContent = title;
+    const court = root.querySelector('.bb-court');
+    const chip = root.querySelector('.bb-chip');
+    const nm = root.querySelector('.bb-chip .nm');
+    const countEl = root.querySelector('.bb-count');
+    const okBox = root.querySelector('.bb-ok');
+    const okMsg = root.querySelector('.bb-ok-msg');
+    const prog = root.querySelector('.bb-prog');
+    const bar = root.querySelector('.bb-bar > i');
+    const pt = root.querySelector('.bb-pt');
+    const pp = root.querySelector('.bb-pp');
+    const input = root.querySelector('.bb-inp');
     let uploaded = 0;
-    let pendingFile = null;
-    let dragging = false;
-    let startX = 0, startY = 0, originLeft = 0, originTop = 0;
+    let pending = null;
+    let animating = false;
 
-    function resetPos() {
-      fileEl.style.left = '24px';
-      fileEl.style.top = '';
-      fileEl.style.bottom = '28px';
-      fileEl.style.transform = '';
-      fileEl.classList.remove('dragging');
-    }
-
-    function hoopRect() {
-      const rim = court.querySelector('.bball-rim');
-      return rim.getBoundingClientRect();
-    }
-
-    function scored(cx, cy) {
-      const r = hoopRect();
-      const midX = r.left + r.width / 2;
-      const midY = r.top + r.height / 2;
-      return Math.abs(cx - midX) < 36 && Math.abs(cy - midY) < 28;
-    }
-
-    function spawnTrail(x, y) {
-      const t = document.createElement('div');
-      t.className = 'bball-trail';
+    function rimCenter() {
+      const rim = court.querySelector('.bb-rim');
+      const rr = rim.getBoundingClientRect();
       const cr = court.getBoundingClientRect();
-      t.style.left = (x - cr.left - 3) + 'px';
-      t.style.top = (y - cr.top - 3) + 'px';
-      t.style.opacity = '0.9';
-      court.appendChild(t);
-      setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .4s'; }, 20);
-      setTimeout(() => { t.remove(); }, 500);
+      return {
+        x: rr.left + rr.width / 2 - cr.left,
+        y: rr.top + rr.height / 2 - cr.top
+      };
+    }
+
+    function resetChip() {
+      chip.style.transition = 'none';
+      chip.style.left = '16px';
+      chip.style.top = '';
+      chip.style.bottom = '20px';
+      chip.style.transform = '';
+      chip.classList.remove('drag');
+      void chip.offsetWidth;
+    }
+
+    function trail(cx, cy) {
+      const cr = court.getBoundingClientRect();
+      const d = document.createElement('div');
+      d.className = 'bb-dot';
+      d.style.left = (cx - cr.left - 2) + 'px';
+      d.style.top = (cy - cr.top - 2) + 'px';
+      court.appendChild(d);
+      requestAnimationFrame(function () {
+        d.style.transition = 'opacity .35s';
+        d.style.opacity = '0';
+      });
+      setTimeout(function () { d.remove(); }, 400);
+    }
+
+    function runProgress(files, done) {
+      prog.classList.add('on');
+      pt.textContent = 'আপলোড…';
+      var p = 0;
+      var t = setInterval(function () {
+        p += 10 + Math.random() * 20;
+        if (p >= 100) {
+          p = 100;
+          clearInterval(t);
+          pt.textContent = 'সম্পন্ন';
+          setTimeout(function () {
+            prog.classList.remove('on');
+            bar.style.width = '0%';
+            okBox.classList.remove('show');
+            court.classList.remove('busy');
+            animating = false;
+            resetChip();
+            nm.textContent = 'PDF';
+            pending = null;
+            if (done) done();
+          }, 500);
+        }
+        bar.style.width = p + '%';
+        pp.textContent = Math.floor(p) + '%';
+      }, 70);
     }
 
     function celebrate(files) {
-      court.classList.add('scoring');
-      okMsg.textContent = (files[0] && files[0].name) || 'ফাইল গ্রহণ করা হয়েছে';
+      if (!files || !files.length) return;
+      animating = true;
+      court.classList.add('busy');
+      okMsg.textContent = files[0].name || 'OK';
       okBox.classList.add('show');
       uploaded += files.length;
       countEl.textContent = String(uploaded);
-      prog.classList.add('show');
-      let p = 0;
-      progText.textContent = 'আপলোড হচ্ছে…';
-      const tick = setInterval(() => {
-        p += 12 + Math.random() * 18;
-        if (p >= 100) {
-          p = 100;
-          clearInterval(tick);
-          progText.textContent = 'সম্পন্ন';
-          setTimeout(() => {
-            okBox.classList.remove('show');
-            court.classList.remove('scoring');
-            prog.classList.remove('show');
-            bar.style.width = '0%';
-            resetPos();
-            pendingFile = null;
-            fname.textContent = 'PDF ফাইল';
-          }, 700);
-        }
-        bar.style.width = p + '%';
-        progPct.textContent = Math.floor(p) + '%';
-      }, 80);
-      try { onFiles(files); } catch (err) { console.error(err); }
+      try { onFiles(files); } catch (e) { console.error(e); }
+      runProgress(files);
     }
 
-    function acceptFiles(list) {
-      const arr = Array.from(list || []).filter(f => {
-        if (accept.indexOf('pdf') >= 0 && accept.indexOf('image') < 0) return isPdf(f);
-        return true;
+    function shoot(files) {
+      if (animating || !files || !files.length) return;
+      animating = true;
+      court.classList.add('busy');
+      pending = files;
+      nm.textContent = files[0].name || 'PDF';
+
+      const cr = court.getBoundingClientRect();
+      const startX = 16;
+      const startY = cr.height - 78;
+      const rim = rimCenter();
+      const endX = rim.x - 24;
+      const endY = rim.y - 28;
+
+      chip.style.bottom = 'auto';
+      chip.style.left = startX + 'px';
+      chip.style.top = startY + 'px';
+      chip.style.transition = 'none';
+      void chip.offsetWidth;
+
+      const duration = 550;
+      const t0 = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - t0) / duration);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const x = startX + (endX - startX) * ease;
+        const arc = -Math.sin(t * Math.PI) * Math.min(70, cr.height * 0.28);
+        const y = startY + (endY - startY) * ease + arc;
+        chip.style.left = x + 'px';
+        chip.style.top = y + 'px';
+        if (t > 0.05 && t < 0.95 && Math.random() > 0.4) {
+          trail(cr.left + x + 24, cr.top + y + 29);
+        }
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          celebrate(files);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function takeFiles(list) {
+      const arr = Array.prototype.slice.call(list || []).filter(function (f) {
+        return isPdf(f, accept);
       });
       if (!arr.length) {
-        fname.textContent = 'শুধু PDF!';
-        setTimeout(() => { fname.textContent = 'PDF ফাইল'; }, 1200);
+        nm.textContent = 'শুধু PDF';
+        setTimeout(function () { nm.textContent = 'PDF'; }, 1000);
         return;
       }
-      pendingFile = arr[0];
-      fname.textContent = pendingFile.name;
-      autoShoot(arr);
+      const use = multiple ? arr : [arr[0]];
+      shoot(use);
     }
 
-    function autoShoot(files) {
-      const cr = court.getBoundingClientRect();
-      const rim = hoopRect();
-      const targetX = rim.left + rim.width / 2 - cr.left - 26;
-      const targetY = rim.top + rim.height / 2 - cr.top - 32;
-      fileEl.style.bottom = 'auto';
-      fileEl.style.left = '24px';
-      fileEl.style.top = (cr.height - 92) + 'px';
-      fileEl.style.transition = 'left .55s cubic-bezier(.2,.8,.3,1), top .55s cubic-bezier(.45,0,.3,1.2)';
-      requestAnimationFrame(() => {
-        fileEl.style.left = targetX + 'px';
-        fileEl.style.top = targetY + 'px';
-      });
-      let n = 0;
-      const tr = setInterval(() => {
-        const fr = fileEl.getBoundingClientRect();
-        spawnTrail(fr.left + fr.width / 2, fr.top + fr.height / 2);
-        if (++n > 8) clearInterval(tr);
-      }, 50);
-      setTimeout(() => {
-        fileEl.style.transition = '';
-        celebrate(files);
-      }, 600);
-    }
+    root.querySelector('.bb-browse').addEventListener('click', function (e) {
+      e.stopPropagation();
+      input.click();
+    });
+    root.querySelector('.bb-reset').addEventListener('click', function (e) {
+      e.stopPropagation();
+      uploaded = 0;
+      countEl.textContent = '০';
+      pending = null;
+      animating = false;
+      okBox.classList.remove('show');
+      prog.classList.remove('on');
+      court.classList.remove('busy');
+      input.value = '';
+      resetChip();
+      nm.textContent = 'PDF';
+    });
+    input.addEventListener('change', function () {
+      if (input.files && input.files.length) takeFiles(input.files);
+      input.value = '';
+    });
 
-    function onPointerDown(e) {
-      if (okBox.classList.contains('show')) return;
-      dragging = true;
-      fileEl.classList.add('dragging');
-      const fr = fileEl.getBoundingClientRect();
-      const cr = court.getBoundingClientRect();
-      startX = e.clientX;
-      startY = e.clientY;
-      originLeft = fr.left - cr.left;
-      originTop = fr.top - cr.top;
-      fileEl.style.bottom = 'auto';
-      fileEl.style.left = originLeft + 'px';
-      fileEl.style.top = originTop + 'px';
-      fileEl.setPointerCapture && fileEl.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    }
-    function onPointerMove(e) {
-      if (!dragging) return;
-      const cr = court.getBoundingClientRect();
-      let nx = originLeft + (e.clientX - startX);
-      let ny = originTop + (e.clientY - startY);
-      nx = Math.max(-10, Math.min(cr.width - 40, nx));
-      ny = Math.max(-10, Math.min(cr.height - 40, ny));
-      fileEl.style.left = nx + 'px';
-      fileEl.style.top = ny + 'px';
-      spawnTrail(e.clientX, e.clientY);
-    }
-    function onPointerUp(e) {
-      if (!dragging) return;
-      dragging = false;
-      fileEl.classList.remove('dragging');
-      if (scored(e.clientX, e.clientY)) {
-        if (pendingFile) celebrate([pendingFile]);
-        else input.click();
-      } else {
-        fileEl.style.transition = 'left .35s ease, top .35s ease';
-        resetPos();
-        setTimeout(() => { fileEl.style.transition = ''; }, 400);
-      }
-    }
-    fileEl.addEventListener('pointerdown', onPointerDown);
-    fileEl.addEventListener('pointermove', onPointerMove);
-    fileEl.addEventListener('pointerup', onPointerUp);
-    fileEl.addEventListener('pointercancel', onPointerUp);
+    court.addEventListener('click', function (e) {
+      if (animating) return;
+      if (e.target.closest('.bb-chip')) return;
+      input.click();
+    });
 
-    ['dragenter', 'dragover'].forEach(ev => {
-      court.addEventListener(ev, e => {
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      court.addEventListener(ev, function (e) {
         e.preventDefault();
-        zone.classList.add('drag');
+        e.stopPropagation();
         court.classList.add('over');
       });
     });
-    ['dragleave', 'drop'].forEach(ev => {
-      court.addEventListener(ev, e => {
+    ['dragleave', 'drop'].forEach(function (ev) {
+      court.addEventListener(ev, function (e) {
         e.preventDefault();
-        zone.classList.remove('drag');
+        e.stopPropagation();
         court.classList.remove('over');
       });
     });
-    court.addEventListener('drop', e => {
-      const files = e.dataTransfer && e.dataTransfer.files;
-      if (files && files.length) acceptFiles(files);
+    court.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        takeFiles(e.dataTransfer.files);
+      }
     });
-    court.addEventListener('click', e => {
-      if (e.target.closest('[data-bb-file]')) return;
-      input.click();
-    });
-    container.querySelector('[data-bb-browse]').onclick = () => input.click();
-    container.querySelector('[data-bb-reset]').onclick = () => {
-      uploaded = 0;
-      countEl.textContent = '0';
-      pendingFile = null;
-      fname.textContent = 'PDF ফাইল';
-      resetPos();
-      okBox.classList.remove('show');
-      prog.classList.remove('show');
-      input.value = '';
-    };
-    input.onchange = () => {
-      if (input.files && input.files.length) acceptFiles(input.files);
-      input.value = '';
-    };
+
+    var dragging = false, ox = 0, oy = 0, sl = 0, st = 0;
+    function ptrDown(e) {
+      if (animating) return;
+      dragging = true;
+      chip.classList.add('drag');
+      const fr = chip.getBoundingClientRect();
+      const cr = court.getBoundingClientRect();
+      ox = e.clientX;
+      oy = e.clientY;
+      sl = fr.left - cr.left;
+      st = fr.top - cr.top;
+      chip.style.bottom = 'auto';
+      chip.style.left = sl + 'px';
+      chip.style.top = st + 'px';
+      try { chip.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    function ptrMove(e) {
+      if (!dragging) return;
+      const cr = court.getBoundingClientRect();
+      var nx = sl + (e.clientX - ox);
+      var ny = st + (e.clientY - oy);
+      nx = Math.max(-8, Math.min(cr.width - 36, nx));
+      ny = Math.max(-8, Math.min(cr.height - 36, ny));
+      chip.style.left = nx + 'px';
+      chip.style.top = ny + 'px';
+      trail(e.clientX, e.clientY);
+    }
+    function ptrUp(e) {
+      if (!dragging) return;
+      dragging = false;
+      chip.classList.remove('drag');
+      const rim = rimCenter();
+      const cr = court.getBoundingClientRect();
+      const cx = e.clientX - cr.left;
+      const cy = e.clientY - cr.top;
+      const near = Math.hypot(cx - rim.x, cy - rim.y) < 42;
+      if (near) {
+        if (pending && pending.length) {
+          celebrate(pending);
+        } else {
+          resetChip();
+          input.click();
+        }
+      } else {
+        chip.style.transition = 'left .3s ease, top .3s ease';
+        resetChip();
+        setTimeout(function () { chip.style.transition = 'none'; }, 320);
+      }
+    }
+    chip.addEventListener('pointerdown', ptrDown);
+    chip.addEventListener('pointermove', ptrMove);
+    chip.addEventListener('pointerup', ptrUp);
+    chip.addEventListener('pointercancel', ptrUp);
 
     return {
-      setProgress(p, text) {
-        prog.classList.add('show');
+      setProgress: function (p, text) {
+        prog.classList.add('on');
         bar.style.width = Math.max(0, Math.min(100, p)) + '%';
-        progPct.textContent = Math.floor(p) + '%';
-        if (text) progText.textContent = text;
+        pp.textContent = Math.floor(p) + '%';
+        if (text) pt.textContent = text;
       },
-      reset() {
-        container.querySelector('[data-bb-reset]').click();
-      }
+      reset: function () { root.querySelector('.bb-reset').click(); }
     };
   }
 
-  global.BBallUpload = { mount, injectCSS };
+  global.BBallUpload = { mount: mount, injectCSS: injectCSS };
 })(typeof window !== 'undefined' ? window : this);
