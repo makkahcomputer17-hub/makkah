@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<script src="auth-guard.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ফটো স্টুডিও টুলস | মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</title>
@@ -71,15 +70,16 @@ canvas { max-width:100%; }
 .bg-step { border:1px solid rgba(15,124,107,.25); background:rgba(15,124,107,.06); border-radius:0.85rem; padding:0.75rem; }
 #toast { position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%); z-index:60; padding:.65rem 1.1rem; border-radius:.75rem; color:#fff; font-size:.875rem; font-weight:600; box-shadow:0 10px 25px rgba(0,0,0,.2); opacity:0; pointer-events:none; transition:opacity .25s; max-width:92vw; text-align:center; }
 </style>
-<style>.ic{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}</style></head>
+<script src="bball-upload.js"></script>
+<script src="shredder-delete.js"></script>
+</head>
 <body class="text-navy-dark">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="ic-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></symbol><symbol id="ic-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol><symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="ic-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></symbol><symbol id="ic-hand" viewBox="0 0 24 24"><path d="M8 12V6.5a1.5 1.5 0 013 0V11M11 11V5a1.5 1.5 0 013 0v6M14 11V7a1.5 1.5 0 013 0v6a6 6 0 01-6 6h-1a6 6 0 01-5-3l-2-3a1.5 1.5 0 012.4-1.7L8 14"/></symbol><symbol id="ic-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></symbol><symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol><symbol id="ic-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-7h8v7"/></symbol><symbol id="ic-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol><symbol id="ic-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol><symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol><symbol id="ic-clip" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol><symbol id="ic-pin" viewBox="0 0 24 24"><path d="M12 21s6-5.5 6-11a6 6 0 10-12 0c0 5.5 6 11 6 11z"/><circle cx="12" cy="10" r="2"/></symbol><symbol id="ic-book" viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/></symbol><symbol id="ic-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 8l5-5 5 5M4 20h16"/></symbol><symbol id="ic-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol><symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol><symbol id="ic-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2"/><rect x="7" y="14" width="10" height="7"/></symbol><symbol id="ic-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></symbol><symbol id="ic-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol></defs></svg>
 
 <div class="sticky top-0 z-40 shadow-lg shadow-navy/10">
   <header class="bg-gradient-to-r from-navy-dark via-navy to-navy-light text-white">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <img src="logo.png" alt="" class="w-11 h-11 rounded-xl bg-white p-0.5 object-contain shrink-0">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-light to-gold flex items-center justify-center shadow-inner shrink-0 text-navy-dark text-xl">📷</div>
         <div class="min-w-0">
           <div class="font-bold text-base md:text-lg leading-tight truncate">মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার</div>
           <div class="text-xs text-gold-light/90">ফটো স্টুডিও টুলস — ১০০% ব্রাউজারে প্রসেস, কোনো আপলোড নয়</div>
@@ -214,15 +214,15 @@ canvas { max-width:100%; }
         <!-- Sticky top tool rail: Hand + Pen + Zoom always together -->
         <div id="mj-l-toolbar" class="tool-rail sticky top-[7.5rem] z-30 shadow-lg">
           <span class="text-[10px] font-bold text-gold-light uppercase tracking-wide mr-1">Tools</span>
-          <button type="button" id="mj-l-hand" class="btn btn-tool on" title="Hand — ছবি সরান"><svg class="ic"><use href="#ic-hand"/></svg> Hand</button>
-          <button type="button" id="mj-l-pen" class="btn btn-tool" title="Pen — কাটার পথ আঁকুন"> Pen</button>
-          <button type="button" id="mj-l-zin" class="btn btn-tool" title="Zoom In"><svg class="ic"><use href="#ic-search"/></svg>+</button>
-          <button type="button" id="mj-l-zout" class="btn btn-tool" title="Zoom Out"><svg class="ic"><use href="#ic-search"/></svg>−</button>
-          <button type="button" id="mj-l-rmbg" class="btn btn-tool" title="Auto BG Remove"><svg class="ic"><use href="#ic-spark"/></svg> Auto</button>
-          <button type="button" id="mj-l-applycut" class="btn btn-tool" title="পেন পাথ Apply" style="display:none"><svg class="ic"><use href="#ic-check"/></svg> Apply Cut</button>
-          <button type="button" id="mj-l-clearpath" class="btn btn-tool" title="পাথ মুছুন" style="display:none"><svg class="ic"><use href="#ic-x"/></svg> Path</button>
+          <button type="button" id="mj-l-hand" class="btn btn-tool on" title="Hand — ছবি সরান">✋ Hand</button>
+          <button type="button" id="mj-l-pen" class="btn btn-tool" title="Pen — কাটার পথ আঁকুন">✒️ Pen</button>
+          <button type="button" id="mj-l-zin" class="btn btn-tool" title="Zoom In">🔍+</button>
+          <button type="button" id="mj-l-zout" class="btn btn-tool" title="Zoom Out">🔍−</button>
+          <button type="button" id="mj-l-rmbg" class="btn btn-tool" title="Auto BG Remove">🪄 Auto</button>
+          <button type="button" id="mj-l-applycut" class="btn btn-tool" title="পেন পাথ Apply" style="display:none">✓ Apply Cut</button>
+          <button type="button" id="mj-l-clearpath" class="btn btn-tool" title="পাথ মুছুন" style="display:none">✕ Path</button>
         </div>
-        <p id="mj-l-toolhint" class="text-[11px] text-slate-600"><svg class="ic"><use href="#ic-hand"/></svg> Hand = সরান ·  Pen = ক্যানভাসে ক্লিক করে কাটুন · <svg class="ic"><use href="#ic-search"/></svg> জুম যেকোনো সময়</p>
+        <p id="mj-l-toolhint" class="text-[11px] text-slate-600">✋ Hand = সরান · ✒️ Pen = ক্যানভাসে ক্লিক করে কাটুন · 🔍 জুম যেকোনো সময়</p>
         <canvas id="mj-left-cv" class="w-full h-auto rounded border bg-slate-100 touch-none"></canvas>
         <div id="mj-l-bgfill" class="hidden bg-step space-y-2">
           <div class="font-bold text-sm text-navy">নতুন ব্যাকগ্রাউন্ড দিন</div>
@@ -260,15 +260,15 @@ canvas { max-width:100%; }
       <div id="mj-right-ctrl" class="hidden space-y-2">
         <div id="mj-r-toolbar" class="tool-rail sticky top-[7.5rem] z-30 shadow-lg">
           <span class="text-[10px] font-bold text-gold-light uppercase tracking-wide mr-1">Tools</span>
-          <button type="button" id="mj-r-hand" class="btn btn-tool on" title="Hand"><svg class="ic"><use href="#ic-hand"/></svg> Hand</button>
-          <button type="button" id="mj-r-pen" class="btn btn-tool" title="Pen"> Pen</button>
-          <button type="button" id="mj-r-zin" class="btn btn-tool" title="Zoom In"><svg class="ic"><use href="#ic-search"/></svg>+</button>
-          <button type="button" id="mj-r-zout" class="btn btn-tool" title="Zoom Out"><svg class="ic"><use href="#ic-search"/></svg>−</button>
-          <button type="button" id="mj-r-rmbg" class="btn btn-tool" title="Auto BG"><svg class="ic"><use href="#ic-spark"/></svg> Auto</button>
-          <button type="button" id="mj-r-applycut" class="btn btn-tool" style="display:none"><svg class="ic"><use href="#ic-check"/></svg> Apply Cut</button>
-          <button type="button" id="mj-r-clearpath" class="btn btn-tool" style="display:none"><svg class="ic"><use href="#ic-x"/></svg> Path</button>
+          <button type="button" id="mj-r-hand" class="btn btn-tool on" title="Hand">✋ Hand</button>
+          <button type="button" id="mj-r-pen" class="btn btn-tool" title="Pen">✒️ Pen</button>
+          <button type="button" id="mj-r-zin" class="btn btn-tool" title="Zoom In">🔍+</button>
+          <button type="button" id="mj-r-zout" class="btn btn-tool" title="Zoom Out">🔍−</button>
+          <button type="button" id="mj-r-rmbg" class="btn btn-tool" title="Auto BG">🪄 Auto</button>
+          <button type="button" id="mj-r-applycut" class="btn btn-tool" style="display:none">✓ Apply Cut</button>
+          <button type="button" id="mj-r-clearpath" class="btn btn-tool" style="display:none">✕ Path</button>
         </div>
-        <p class="text-[11px] text-slate-600"><svg class="ic"><use href="#ic-hand"/></svg> Hand ·  Pen · <svg class="ic"><use href="#ic-search"/></svg> জুম — একসাথে ব্যবহার করুন</p>
+        <p class="text-[11px] text-slate-600">✋ Hand · ✒️ Pen · 🔍 জুম — একসাথে ব্যবহার করুন</p>
         <canvas id="mj-right-cv" class="w-full h-auto rounded border bg-slate-100 touch-none"></canvas>
         <div id="mj-r-bgfill" class="hidden bg-step space-y-2">
           <div class="font-bold text-sm text-navy">নতুন ব্যাকগ্রাউন্ড দিন</div>
@@ -363,15 +363,15 @@ canvas { max-width:100%; }
       <div id="mp-ed" class="hidden space-y-2">
         <div id="mp-toolbar" class="tool-rail sticky top-[7.5rem] z-30 shadow-lg">
           <span class="text-[10px] font-bold text-gold-light uppercase tracking-wide mr-1">Tools</span>
-          <button type="button" id="mp-hand" class="btn btn-tool on" title="Hand"><svg class="ic"><use href="#ic-hand"/></svg> Hand</button>
-          <button type="button" id="mp-pen" class="btn btn-tool" title="Pen"> Pen</button>
-          <button type="button" id="mp-zin" class="btn btn-tool" title="Zoom In"><svg class="ic"><use href="#ic-search"/></svg>+</button>
-          <button type="button" id="mp-zout" class="btn btn-tool" title="Zoom Out"><svg class="ic"><use href="#ic-search"/></svg>−</button>
-          <button type="button" id="mp-rmbg" class="btn btn-tool" title="Auto BG"><svg class="ic"><use href="#ic-spark"/></svg> Auto</button>
-          <button type="button" id="mp-applycut" class="btn btn-tool" style="display:none"><svg class="ic"><use href="#ic-check"/></svg> Apply Cut</button>
-          <button type="button" id="mp-clearpath" class="btn btn-tool" style="display:none"><svg class="ic"><use href="#ic-x"/></svg> Path</button>
+          <button type="button" id="mp-hand" class="btn btn-tool on" title="Hand">✋ Hand</button>
+          <button type="button" id="mp-pen" class="btn btn-tool" title="Pen">✒️ Pen</button>
+          <button type="button" id="mp-zin" class="btn btn-tool" title="Zoom In">🔍+</button>
+          <button type="button" id="mp-zout" class="btn btn-tool" title="Zoom Out">🔍−</button>
+          <button type="button" id="mp-rmbg" class="btn btn-tool" title="Auto BG">🪄 Auto</button>
+          <button type="button" id="mp-applycut" class="btn btn-tool" style="display:none">✓ Apply Cut</button>
+          <button type="button" id="mp-clearpath" class="btn btn-tool" style="display:none">✕ Path</button>
         </div>
-        <p class="text-[11px] text-slate-600"><svg class="ic"><use href="#ic-hand"/></svg> Hand ·  Pen · <svg class="ic"><use href="#ic-search"/></svg> জুম — একই সময়ে কাজ করে</p>
+        <p class="text-[11px] text-slate-600">✋ Hand · ✒️ Pen · 🔍 জুম — একই সময়ে কাজ করে</p>
         <canvas id="mp-cv" class="w-full h-auto rounded border bg-slate-100 touch-none"></canvas>
         <div id="mp-bgfill" class="hidden bg-step space-y-2">
           <div class="font-bold text-sm text-navy">নতুন ব্যাকগ্রাউন্ড দিন</div>
@@ -579,7 +579,7 @@ canvas { max-width:100%; }
 </main>
 
 <footer class="text-center text-xs text-slate-500 py-6 px-4">
-  <svg class="ic"><use href="#ic-lock"/></svg> সব ছবি শুধু আপনার ডিভাইসের ব্রাউজারে প্রসেস হয়। · © মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার
+  🔒 সব ছবি শুধু আপনার ডিভাইসের ব্রাউজারে প্রসেস হয়। · © মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার
 </footer>
 <div id="toast"></div>
 
@@ -589,7 +589,7 @@ canvas { max-width:100%; }
     <div class="flex items-center gap-2 font-semibold"><span style="color:#7ec8ff">◆</span> Photoshop Cut — মক্কা স্টুডিও <span id="ps-title-name" class="opacity-70 font-normal"></span></div>
     <div class="flex gap-1">
       <button type="button" id="ps-cancel" class="px-3 py-1 rounded hover:bg-white/10 text-white/90">Cancel</button>
-      <button type="button" id="ps-apply" class="px-3 py-1 rounded font-semibold text-white" style="background:#2d6a9f">Apply Cut <svg class="ic"><use href="#ic-check"/></svg></button>
+      <button type="button" id="ps-apply" class="px-3 py-1 rounded font-semibold text-white" style="background:#2d6a9f">Apply Cut ✓</button>
     </div>
   </div>
   <div class="flex flex-wrap items-center gap-3 px-2 py-1.5 text-xs text-white border-b border-black/30" style="background:#5c5c5c">
@@ -609,15 +609,15 @@ canvas { max-width:100%; }
   </div>
   <div class="flex flex-1 min-h-0">
     <div class="flex flex-col items-center gap-0.5 py-2 px-1 border-r border-black/40" style="background:#3a3a3a;width:42px">
-      <button type="button" class="ps-tool on" data-tool="pen" title="Pen (P)"></button>
-      <button type="button" class="ps-tool" data-tool="hand" title="Hand (H)"><svg class="ic"><use href="#ic-hand"/></svg></button>
-      <button type="button" class="ps-tool" data-tool="zoom" title="Zoom (Z)"><svg class="ic"><use href="#ic-search"/></svg></button>
+      <button type="button" class="ps-tool on" data-tool="pen" title="Pen (P)">✒️</button>
+      <button type="button" class="ps-tool" data-tool="hand" title="Hand (H)">✋</button>
+      <button type="button" class="ps-tool" data-tool="zoom" title="Zoom (Z)">🔍</button>
       <div class="h-px w-7 my-1 bg-white/20"></div>
       <button type="button" id="ps-zin" class="ps-tool" title="Zoom In">＋</button>
       <button type="button" id="ps-zout" class="ps-tool" title="Zoom Out">－</button>
       <div class="h-px w-7 my-1 bg-white/20"></div>
       <button type="button" id="ps-undo" class="ps-tool" title="Undo">↶</button>
-      <button type="button" id="ps-clear" class="ps-tool" title="Clear Path"><svg class="ic"><use href="#ic-x"/></svg></button>
+      <button type="button" id="ps-clear" class="ps-tool" title="Clear Path">✕</button>
     </div>
     <div id="ps-stage" class="flex-1 relative overflow-auto flex items-center justify-center" style="background:#6e6e6e">
       <canvas id="ps-cv" style="box-shadow:0 0 0 1px #222,0 8px 32px rgba(0,0,0,.45);touch-action:none"></canvas>
@@ -697,16 +697,28 @@ function fileToCanvas(file) {
 }
 function dzHTML(label) {
   return '<label class="drop"><input type="file" accept="image/*" class="hidden">' +
-    '<div class="text-3xl mb-1"></div><div class="font-semibold text-ink">' + label + '</div>' +
+    '<div class="text-3xl mb-1">📤</div><div class="font-semibold text-ink">' + label + '</div>' +
     '<div class="text-xs text-slate-500 mt-1">ক্লিক বা টেনে ছাড়ুন</div></label>';
 }
 function wireDZ(root, onFile) {
-  const lab = root.querySelector('.drop') || root.querySelector('label');
+  if (!root) return;
+  if (window.BBallUpload) {
+    root.innerHTML = '';
+    BBallUpload.mount(root, {
+      accept: 'image/*',
+      multiple: false,
+      title: 'ছবি আপলোড',
+      onFiles: files => { if (files && files[0]) onFile(files[0]); }
+    });
+    return;
+  }
+  const lab = root.querySelector('.drop') || root.querySelector('label') || root.querySelector('.dropzone');
   if (!lab) return;
   const inp = lab.querySelector('input[type=file]');
+  if (!inp) return;
   inp.addEventListener('change', () => { if (inp.files[0]) onFile(inp.files[0]); inp.value = ''; });
-  ['dragenter','dragover'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); lab.style.borderColor = '#059669'; }));
-  ['dragleave','drop'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); lab.style.borderColor = ''; }));
+  ['dragenter','dragover'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); }));
+  ['dragleave','drop'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); }));
   lab.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) onFile(f); });
 }
 const loadErr = () => toast('ছবি লোড হয়নি — JPG/PNG দিন', 'err');
@@ -2371,7 +2383,7 @@ function initTeletalk() {
     const kb = (outBlob.size / 1024).toFixed(1);
     const sp = specs[mode];
     const ok = outBlob.size <= sp.maxKB * 1024;
-    $('#tt-meta').textContent = out.width + ' × ' + out.height + ' px · ' + kb + ' KB' + (ok ? ' ' : ' (সীমার উপরে)');
+    $('#tt-meta').textContent = out.width + ' × ' + out.height + ' px · ' + kb + ' KB' + (ok ? ' ✓' : ' (সীমার উপরে)');
     $('#tt-meta').style.color = ok ? '#047857' : '#b91c1c';
     const cv = $('#tt-cv');
     const maxW = 360;

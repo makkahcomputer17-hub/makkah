@@ -129,6 +129,7 @@
       picker.value = '';
     };
 
+    // Drop on panel
     panel.addEventListener('dragover', function (e) { e.preventDefault(); });
     panel.addEventListener('drop', function (e) {
       e.preventDefault();
@@ -236,6 +237,7 @@
       } else if (!files.length) picker.click();
     };
 
+    // click drop zone = browse
     container.querySelector('.bb-drop').addEventListener('click', function () { picker.click(); });
 
     return {

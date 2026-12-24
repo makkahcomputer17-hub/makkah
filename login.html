@@ -78,6 +78,10 @@ input[type=checkbox]{accent-color:var(--brand)}
 .bubble{position:absolute;z-index:4;top:0;left:50%;translate:-50%;white-space:nowrap;padding:7px 16px;border:0;border-radius:16px;background:#fff;color:#0D3F66;font:700 .95rem 'Hind Siliguri',sans-serif;cursor:pointer}
 .bubble::after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
 </style>
+<script src="welcome.js"></script>
+<script src="dovetail-otp.js"></script>
+
+<script src="shredder-delete.js"></script>
 </head>
 <body>
 <main class="card" id="card">
@@ -126,8 +130,9 @@ input[type=checkbox]{accent-color:var(--brand)}
         <label class="f">Gmail ঠিকানা<span class="box" data-i="mail"><input type="email" data-v="email" autocomplete="email" placeholder="example@gmail.com"></span></label>
       </div>
       <div id="s2" hidden>
-        <label class="f">ইমেইলে পাঠানো ৬ সংখ্যার OTP<span class="box" data-i="lock"><input id="sotp" data-v="otp" inputmode="numeric" maxlength="6" placeholder="******" autocomplete="one-time-code"></span></label>
-        <p style="font-size:.8rem;color:var(--muted);margin-top:8px;text-align:center">স্প্যাম ফোল্ডারও চেক করুন · OTP ১০ মিনিট মেয়াদি</p>
+        <div id="otpMount"></div>
+        <input type="hidden" id="sotp" data-v="otp" value="">
+        <p style="font-size:.8rem;color:var(--muted);margin-top:4px;text-align:center">স্প্যাম ফোল্ডারও চেক করুন · OTP ১০ মিনিট মেয়াদি</p>
       </div>
       <div id="s3" hidden>
         <label class="f">নতুন পাসওয়ার্ড (কমপক্ষে ৬)<span class="box" data-i="lock"><input type="password" id="spass" data-v="pass" autocomplete="new-password"></span></label>
@@ -136,7 +141,23 @@ input[type=checkbox]{accent-color:var(--brand)}
     </div></div>
 
     <p id="hint" aria-live="polite"></p>
-    <div class="runway" id="runway"><button id="go" type="submit">লগইন করুন</button></div>
+    <div class="runway" id="runway">
+    <div class="pane" id="reset" inert style="display:none"><div>
+      <p style="text-align:center;font-size:.85rem;color:var(--muted);margin:4px 0 12px">পাসওয়ার্ড রিসেট</p>
+      <div id="r1">
+        <label class="f">নিবন্ধিত Gmail<span class="box" data-i="mail"><input id="remail" type="email" autocomplete="email" placeholder="example@gmail.com"></span></label>
+      </div>
+      <div id="r2" hidden>
+        <div id="rotpMount"></div>
+        <input type="hidden" id="rotp" value="">
+      </div>
+      <div id="r3" hidden>
+        <label class="f">নতুন পাসওয়ার্ড (কমপক্ষে ৬)<span class="box" data-i="lock"><input type="password" id="rpass" autocomplete="new-password"></span></label>
+        <label class="f">পাসওয়ার্ড কনফার্ম<span class="box" data-i="lock"><input type="password" id="rconfirm" autocomplete="new-password"></span></label>
+      </div>
+    </div></div>
+
+<button id="go" type="submit">লগইন করুন</button></div>
   </form>
 
   <section class="ok" id="ok" hidden aria-live="polite">
@@ -146,8 +167,8 @@ input[type=checkbox]{accent-color:var(--brand)}
     <button type="button" id="back">ফিরে যান (Back)</button>
     <a href="index.html#check" id="goSite" class="ok" style="display:inline-block;margin-top:12px;padding:9px 26px;border-radius:99px;border:1px solid var(--brand);color:var(--text);text-decoration:none;font:600 .95rem 'Hind Siliguri',sans-serif">মূল সাইটে যান</a>
   </section>
-  <p style="text-align:center;margin-top:16px;font-size:.85rem;color:var(--muted)">
-    লগইন ছাড়া শুধু <a href="index.html#check" style="color:var(--light)">আবেদনের অবস্থা যাচাই</a> করা যাবে
+  <p style="text-align:center;margin-top:14px;font-size:.85rem;color:var(--muted)">
+    <a href="index.html#check" style="color:var(--light)">অবস্থা যাচাই</a>
   </p>
 </main>
 
@@ -156,7 +177,7 @@ input[type=checkbox]{accent-color:var(--brand)}
 const API = 'https://script.google.com/macros/s/AKfycbxubi3autXbwKM3boEavKFf7mwr564OtUTw3bPju8zDugKIW-rVjrYKJgMn6JhCPZ7-/exec';
 const $ = id => document.getElementById(id);
 const card = $('card'), form = $('form'), go = $('go'), hint = $('hint'), runway = $('runway');
-let tab = 'login', side = 1, busy = false, lastDodge = 0, regPhase = 1, regEmail = '';
+let tab = 'login', side = 1, busy = false, lastDodge = 0, regPhase = 1, regEmail = '', resetPhase = 0, resetEmail = '', otpUI = null, rotpUI = null;
 
 // ---------- Icons ----------
 const icons = {
@@ -226,24 +247,22 @@ function showRegPhase(p) {
   $('s2').hidden = p !== 2;
   $('s3').hidden = p !== 3;
   const labels = {1:'নাম, মোবাইল ও Gmail', 2:'OTP যাচাই', 3:'পাসওয়ার্ড সেট'};
-  $('regStep').innerHTML = 'ধাপ <b style="color:var(--light)">' + p + '/৩</b> — ' + labels[p];
+  if ($('regStep')) $('regStep').textContent = 'ধাপ ' + p + '/3 · ' + (labels[p] || '');
   go.textContent = p === 1 ? 'OTP পাঠান' : p === 2 ? 'OTP যাচাই করুন' : 'রেজিস্ট্রেশন শেষ করুন';
+  if (p === 2) { ensureOtpUI(); otpUI && otpUI.clear(); setTimeout(() => otpUI && otpUI.focus(), 200); }
   // re-bind eye icons for new password fields
-  document.querySelectorAll('#s3 .box').forEach(box => {
-    if (box.querySelector('.eye')) return;
-    if (!box.dataset.i) box.dataset.i = 'lock';
-    if (!box.querySelector('svg')) box.insertAdjacentHTML('afterbegin', svg('lock'));
-    const input = box.querySelector('input');
+  document.querySelectorAll('#s3 .eye').forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    const input = btn.parentElement && btn.parentElement.querySelector('input');
     if (input && input.type === 'password') {
-      box.insertAdjacentHTML('beforeend', `<button type="button" class="eye" aria-label="পাসওয়ার্ড দেখান" aria-pressed="false">${svg('eye')}</button>`);
-      box.lastElementChild.onclick = e => {
+      btn.addEventListener('click', () => {
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
-        e.currentTarget.setAttribute('aria-pressed', show);
-      };
+      });
     }
   });
-  update();
+  validate();
 }
 
 // ---------- Catch the button ----------
@@ -263,20 +282,79 @@ go.addEventListener('touchstart', dodge, { passive: false });
 function setTab(name) {
   if (busy) return;
   tab = name;
+  resetPhase = 0;
   card.classList.toggle('signup', name === 'signup');
   ['login', 'signup'].forEach(n => { $(n).classList.toggle('on', n === name); $(n).inert = n !== name; });
+  const rp = $('reset');
+  if (rp) { rp.style.display = 'none'; rp.inert = true; rp.classList.remove('on'); }
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
   if (name === 'login') go.textContent = 'লগইন করুন';
   else showRegPhase(regPhase);
-  go.style.transform = 'none';
+  hint.classList.remove('good');
+  hint.textContent = '';
   update();
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 form.addEventListener('input', update);
+
+function ensureOtpUI() {
+  const mount = $('otpMount');
+  if (!mount) return null;
+  if (otpUI) return otpUI;
+  otpUI = DovetailOTP.mount(mount, {
+    length: 6,
+    title: 'কোড লিখুন',
+    sub: 'আমরা ৬ সংখ্যার কোড পাঠিয়েছি আপনার ইমেইলে',
+    onChange: v => { $('sotp').value = v; validate(); },
+    onComplete: v => { $('sotp').value = v; validate(); }
+  });
+  return otpUI;
+}
+function ensureROtpUI() {
+  const mount = $('rotpMount');
+  if (!mount) return null;
+  if (rotpUI) return rotpUI;
+  rotpUI = DovetailOTP.mount(mount, {
+    length: 6,
+    title: 'রিসেট কোড',
+    sub: 'ইমেইলে পাঠানো ৬ সংখ্যার কোড দিন',
+    onChange: v => { $('rotp').value = v; validate(); },
+    onComplete: v => { $('rotp').value = v; validate(); }
+  });
+  return rotpUI;
+}
+function startResetFlow() {
+  resetPhase = 1;
+  resetEmail = '';
+  tab = 'reset';
+  ['login','signup'].forEach(n => { const el=$(n); if(el){ el.classList.remove('on'); el.inert = true; }});
+  const rp = $('reset');
+  if (rp) { rp.style.display = 'block'; rp.inert = false; rp.classList.add('on'); }
+  $('r1').hidden = false; $('r2').hidden = true; $('r3').hidden = true;
+  card.classList.remove('signup');
+  go.textContent = 'OTP পাঠান';
+  hint.classList.remove('good');
+  hint.textContent = 'নিবন্ধিত Gmail দিন — OTP যাবে শুধু ইমেইলে';
+  validate();
+}
+function showResetPhase(p) {
+  resetPhase = p;
+  $('r1').hidden = p !== 1;
+  $('r2').hidden = p !== 2;
+  $('r3').hidden = p !== 3;
+  if (p === 2) { ensureROtpUI(); rotpUI && rotpUI.clear(); }
+  go.textContent = p === 1 ? 'OTP পাঠান' : p === 2 ? 'OTP যাচাই' : 'পাসওয়ার্ড সেট করুন';
+  validate();
+}
+
+
+['remail','rpass','rconfirm'].forEach(id => {
+  const el = $(id);
+  if (el) el.addEventListener('input', update);
+});
 $('forgot').onclick = e => {
   e.preventDefault();
-  hint.classList.remove('good');
-  hint.textContent = 'পাসওয়ার্ড রিসেট করতে সেন্টারে যোগাযোগ করুন: 01623832754';
+  startResetFlow();
 };
 
 async function api(body) {
@@ -314,8 +392,41 @@ form.onsubmit = async e => {
       $('okInfo').textContent = (r.user.name || '') + (r.user.email ? ' · ' + r.user.email : '');
       form.hidden = true;
       $('ok').hidden = false;
-      // auto redirect to main site
-      setTimeout(() => { location.href = 'index.html'; }, 900);
+      if (window.Welcome) Welcome.show({ name: (r.user && r.user.name) || '', ms: 2800 });
+      setTimeout(() => { location.href = 'index.html'; }, 2600);
+    } else if (tab === 'reset') {
+      if (resetPhase === 1) {
+        const em = $('remail').value.trim();
+        const r = await api({ action: 'passwordResetStart', email: em });
+        if (!r.ok) throw new Error(r.error || 'ব্যর্থ');
+        resetEmail = em.toLowerCase();
+        hint.classList.add('good');
+        hint.textContent = r.message || 'OTP পাঠানো হয়েছে';
+        showResetPhase(2);
+      } else if (resetPhase === 2) {
+        if (rotpUI) rotpUI.setChecking('যাচাই হচ্ছে…');
+        const r = await api({ action: 'passwordResetVerify', email: resetEmail, otp: $('rotp').value.trim() });
+        if (!r.ok) {
+          if (rotpUI) rotpUI.setError(r.error || 'কোড মিলছে না');
+          throw new Error(r.error || 'OTP ভুল');
+        }
+        if (rotpUI) rotpUI.setSuccess('কোড সঠিক');
+        hint.classList.add('good');
+        hint.textContent = r.message || 'OTP সঠিক';
+        setTimeout(() => showResetPhase(3), 600);
+      } else {
+        const r = await api({ action: 'passwordResetComplete', email: resetEmail, password: $('rpass').value, confirm: $('rconfirm').value });
+        if (!r.ok) throw new Error(r.error || 'ব্যর্থ');
+        hint.classList.add('good');
+        hint.textContent = r.message || 'পাসওয়ার্ড আপডেট হয়েছে';
+        setTimeout(() => {
+          resetPhase = 0; tab = 'login';
+          const rp = $('reset'); if (rp) { rp.style.display = 'none'; rp.inert = true; rp.classList.remove('on'); }
+          $('login').classList.add('on'); $('login').inert = false;
+          go.textContent = 'লগইন করুন';
+          hint.textContent = 'নতুন পাসওয়ার্ড দিয়ে লগইন করুন';
+        }, 900);
+      }
     } else if (regPhase === 1) {
       const name = $('sname').value.trim();
       const phone = $('signup').querySelector('[data-v=mobile]').value.trim();
@@ -327,11 +438,16 @@ form.onsubmit = async e => {
       hint.textContent = r.message || 'OTP পাঠানো হয়েছে';
       showRegPhase(2);
     } else if (regPhase === 2) {
+      if (otpUI) otpUI.setChecking('যাচাই হচ্ছে…');
       const r = await api({ action: 'registerVerify', email: regEmail, otp: $('sotp').value.trim() });
-      if (!r.ok) throw new Error(r.error || 'OTP ভুল');
+      if (!r.ok) {
+        if (otpUI) otpUI.setError(r.error || 'কোড মিলছে না');
+        throw new Error(r.error || 'OTP ভুল');
+      }
+      if (otpUI) otpUI.setSuccess('কোড সঠিক');
       hint.classList.add('good');
       hint.textContent = r.message || 'OTP সঠিক';
-      showRegPhase(3);
+      setTimeout(() => showRegPhase(3), 600);
     } else {
       const r = await api({
         action: 'registerComplete',

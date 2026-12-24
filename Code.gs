@@ -227,15 +227,52 @@ function normPhone(p) {
 function normEmail(e) {
   return String(e || '').trim().toLowerCase();
 }
-function sendOtpMail(email, otp, name) {
-  const subject = 'মক্কা কম্পিউটার — OTP কোড: ' + otp;
-  const body =
+function sendOtpMail(email, otp, name, purpose) {
+  purpose = purpose || 'verification';
+  const titleMap = {
+    verification: 'অ্যাকাউন্ট যাচাইকরণ',
+    reset: 'পাসওয়ার্ড রিসেট',
+    login: 'লগইন যাচাই'
+  };
+  const title = titleMap[purpose] || titleMap.verification;
+  const subject = 'মক্কা কম্পিউটার — ' + title + ' · কোড ' + otp;
+  const digits = String(otp).split('').map(function (d) {
+    return '<td style="width:44px;height:52px;text-align:center;font-size:22px;font-weight:700;color:#0D3F66;background:#f0f7fc;border:1px solid #c5d9e8;border-radius:10px;">' + d + '</td>';
+  }).join('<td style="width:8px"></td>');
+  const html =
+    '<div style="margin:0;padding:0;background:#0a1628;font-family:Segoe UI,Arial,sans-serif">' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#0a1628;padding:28px 12px">' +
+    '<tr><td align="center">' +
+    '<table role="presentation" width="560" cellspacing="0" cellpadding="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25)">' +
+    '<tr><td style="background:linear-gradient(135deg,#0D3F66,#0f7c6b);padding:22px 28px;text-align:center">' +
+    '<div style="font-size:20px;font-weight:700;color:#fff;letter-spacing:.3px">মক্কা কম্পিউটার</div>' +
+    '<div style="font-size:12px;color:#d7f3ee;margin-top:4px">এন্ড ট্রেনিং সেন্টার</div>' +
+    '</td></tr>' +
+    '<tr><td style="padding:28px 28px 8px">' +
+    '<p style="margin:0 0 6px;font-size:15px;color:#334155">প্রিয় <strong style="color:#0D3F66">' + (name || 'গ্রাহক') + '</strong>,</p>' +
+    '<p style="margin:0 0 18px;font-size:14px;line-height:1.55;color:#475569">' + title + ' সম্পন্ন করতে নিচের এককালীন কোডটি ব্যবহার করুন।</p>' +
+    '<table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:8px auto 18px"><tr>' + digits + '</tr></table>' +
+    '<p style="margin:0 0 8px;text-align:center;font-size:12px;color:#64748b">কোডটি <strong style="color:#0f7c6b">১০ মিনিট</strong> মেয়াদি · শুধু আপনার জন্য</p>' +
+    '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 14px;margin:16px 0">' +
+    '<p style="margin:0;font-size:12px;line-height:1.5;color:#9a3412">⚠ এই কোড কাউকে দেবেন না। মক্কা কম্পিউটার কখনো ফোন/মেসেজে কোড চাইবে না।</p>' +
+    '</div>' +
+    '</td></tr>' +
+    '<tr><td style="padding:8px 28px 24px;border-top:1px solid #e2e8f0">' +
+    '<p style="margin:12px 0 0;font-size:12px;color:#64748b;line-height:1.5">রাজগঞ্জ বাজার, বেগমগঞ্জ, নোয়াখালী<br>📞 01623832754 · এই মেইলটি স্বয়ংক্রিয়</p>' +
+    '</td></tr></table></td></tr></table></div>';
+  const plain =
     'প্রিয় ' + (name || 'গ্রাহক') + ',\n\n' +
-    'আপনার OTP কোড: ' + otp + '\n' +
-    'এই কোড ১০ মিনিটের মধ্যে ব্যবহার করুন।\n\n' +
-    'কেউ জিজ্ঞাসা করলে এই কোড কাউকে বলবেন না।\n\n' +
+    title + ' কোড: ' + otp + '\n' +
+    'মেয়াদ: ১০ মিনিট\n\n' +
+    'এই কোড কাউকে বলবেন না।\n\n' +
     'মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার\nরাজগঞ্জ বাজার, বেগমগঞ্জ, নোয়াখালী\n01623832754';
-  MailApp.sendEmail(email, subject, body);
+  MailApp.sendEmail({
+    to: email,
+    subject: subject,
+    body: plain,
+    htmlBody: html,
+    name: 'Makkah Computer'
+  });
 }
 
 // ধাপ ১: নাম, মোবাইল, ইমেইল নিয়ে OTP পাঠানো
@@ -277,7 +314,7 @@ function registerStart(q) {
   }
   put('users', u);
   try {
-    sendOtpMail(email, otp, name);
+    sendOtpMail(email, otp, name, 'verification');
   } catch (err) {
     throw new Error('ইমেইল পাঠানো যায়নি — Gmail অনুমতি ও ঠিকানা চেক করুন');
   }
@@ -310,9 +347,10 @@ function registerComplete(q) {
   const u = rows('users').find(x => x.email === email);
   if (!u) throw new Error('রেজিস্ট্রেশন শুরু করেননি');
   if (u.otp !== 'OK' && u.verified !== 'pending') throw new Error('আগে OTP যাচাই করুন');
-  // শেখার ভার্সন: পাসওয়ার্ড সরাসরি শিটে থাকে। লাইভ করার আগে অবশ্যই hash করতে হবে।
+  // simple reversible-not storage: store as base64 of salt+pass for demo; production should use proper hash
+  const stored = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, pass + '|' + u.id));
   const u2 = Object.assign({}, u, {
-    password: pass,
+    password: stored,
     verified: 'হ্যাঁ',
     otp: '',
     otpExpires: ''
@@ -332,24 +370,56 @@ function userLogin(q) {
     x.verified === 'হ্যাঁ' && (x.email === email || x.phone === phone || x.email === id.toLowerCase())
   );
   if (!u) throw new Error('অ্যাকাউন্ট পাওয়া যায়নি — আগে রেজিস্ট্রেশন করুন');
-  if (u.password !== pass) throw new Error('পাসওয়ার্ড ভুল');
+  const stored = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, pass + '|' + u.id));
+  if (u.password !== stored) throw new Error('পাসওয়ার্ড ভুল');
   return {
     ok: true,
     user: { id: u.id, name: u.name, phone: u.phone, email: u.email }
   };
 }
 
-// ---- জন্মসনদের PDF: Google Drive এ সেভ, শিটে শুধু লিংক ----
-function uploadPdf(q) {
-  const b64 = String(q.data || '');
-  if (!b64 || b64.length > 7e6) throw new Error('PDF ৫ MB এর কম হতে হবে');
-  const birth = rows('births').find(r => r.id === q.id);
-  if (!birth) throw new Error('আবেদন পাওয়া যায়নি');
-  const folders = DriveApp.getFoldersByName('মক্কা জন্মসনদ PDF');
-  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder('মক্কা জন্মসনদ PDF');
-  const safe = String(q.name || 'sonod').replace(/[^\w\u0980-\u09FF.\- ]/g, '').slice(0, 60);
-  const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), 'application/pdf', (birth.code || 'MC') + ' ' + safe));
-  put('births', Object.assign({}, birth, { pdf: file.getUrl() }));
+
+
+// ---- পাসওয়ার্ড ভুলে গেলে: Gmail OTP → নতুন পাসওয়ার্ড ----
+function passwordResetStart(q) {
+  limit('pwreset', 10, 600);
+  const email = normEmail(q.email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new Error('সঠিক Gmail/ইমেইল দিন');
+  const all = rows('users');
+  const u = all.find(x => x.email === email && x.verified === 'হ্যাঁ');
+  if (!u) throw new Error('এই ইমেইলে কোনো যাচাইকৃত অ্যাকাউন্ট নেই');
+  const otp = makeOtp();
+  put('users', Object.assign({}, u, { otp: otp, otpExpires: otpExpiry() }));
+  try {
+    sendOtpMail(email, otp, u.name, 'reset');
+  } catch (err) {
+    throw new Error('ইমেইল পাঠানো যায়নি — পরে চেষ্টা করুন');
+  }
+  return { ok: true, step: 'otp', message: 'রিসেট কোড পাঠানো হয়েছে: ' + email };
+}
+
+function passwordResetVerify(q) {
+  limit('otp', 30, 600);
+  const email = normEmail(q.email);
+  const otp = String(q.otp || '').replace(/\D/g, '');
+  if (!email || otp.length !== 6) throw new Error('ইমেইল ও ৬ সংখ্যার OTP দিন');
+  const u = rows('users').find(x => x.email === email);
+  if (!u) throw new Error('অ্যাকাউন্ট পাওয়া যায়নি');
+  if (u.otp !== otp) throw new Error('OTP ভুল');
+  if (u.otpExpires && u.otpExpires < stampFull()) throw new Error('OTP মেয়াদ শেষ — আবার পাঠান');
+  put('users', Object.assign({}, u, { otp: 'RESET_OK:' + otp }));
+  return { ok: true, step: 'password', message: 'OTP সঠিক — নতুন পাসওয়ার্ড দিন' };
+}
+
+function passwordResetComplete(q) {
+  const email = normEmail(q.email);
+  const password = String(q.password || '');
+  if (password.length < 6) throw new Error('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর');
+  const u = rows('users').find(x => x.email === email);
+  if (!u) throw new Error('অ্যাকাউন্ট পাওয়া যায়নি');
+  if (String(u.otp || '').indexOf('RESET_OK:') !== 0) throw new Error('আগে OTP যাচাই করুন');
+  put('users', Object.assign({}, u, { password: password, otp: '', otpExpires: '' }));
+  return { ok: true, message: 'পাসওয়ার্ড আপডেট হয়েছে — এখন লগইন করুন' };
 }
 
 function doGet(e) {
@@ -384,6 +454,9 @@ function doPost(e) {
     if (q.action === 'registerVerify') return out(registerVerify(q));
     if (q.action === 'registerComplete') return out(registerComplete(q));
     if (q.action === 'userLogin') return out(userLogin(q));
+    if (q.action === 'passwordResetStart') return out(passwordResetStart(q));
+    if (q.action === 'passwordResetVerify') return out(passwordResetVerify(q));
+    if (q.action === 'passwordResetComplete') return out(passwordResetComplete(q));
 
     // Admin actions
     const cache = CacheService.getScriptCache(), fails = Number(cache.get('fails') || 0);
@@ -398,7 +471,6 @@ function doPost(e) {
     else if (q.action === 'backup') backup();
     else if (q.action === 'issueKey') issueKey(q.id);
     else if (q.action === 'receipt') receipt(q.rows);
-    else if (q.action === 'uploadPdf') uploadPdf(q);
     else if (q.action === 'setStatus') note = setStatus(q.ids, q.status);
     else if (q.action === 'remove') remove(q.table, q.id);
     else if (q.action === 'collect') collect(q);

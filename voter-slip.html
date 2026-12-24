@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<script src="auth-guard.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>নির্বাচন ভোটার স্লিপ মেকার</title>
@@ -12,6 +11,7 @@
 <script>self.tailwind=self.tailwind||{};tailwind.config={theme:{extend:{colors:{indigo:{50:'#e8f0f8',100:'#d3e2f0',200:'#a9c4de',400:'#b98f2f',500:'#0d3f66',600:'#0d3f66',700:'#0a3252',800:'#072640'},violet:{600:'#0f7c6b'}}}}}</script>
 <link rel="icon" href="logo.png"><link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="bball-upload.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   body{font-family:'Hind Siliguri','Noto Sans Bengali',sans-serif;background:#faf8f2;color:#072640}
@@ -122,6 +122,7 @@
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
+<script src="shredder-delete.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -166,13 +167,9 @@
 
 <!-- ========================= SECTION 1 ========================= -->
 <section class="card p-4 md:p-5" id="sec1">
-  <h2 class="text-lg font-bold flex items-center gap-2 mb-3"><span class="secnum">১</span> ভোটার তালিকা PDF আপলোড</h2>
-  <div id="dz" class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center cursor-pointer hover:border-indigo-400 transition">
-    <div class="text-4xl mb-1 text-slate-500"><svg class="ic"><use href="#i-file"/></svg></div>
-    <p class="font-semibold">PDF ফাইল এখানে ড্রাগ করে ছাড়ুন, অথবা ক্লিক করে বেছে নিন</p>
-    <p class="text-sm text-slate-500">একাধিক ফাইল একসাথে দেওয়া যাবে (বাংলাদেশ নির্বাচন কমিশনের চূড়ান্ত ভোটার তালিকা)</p>
-    <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple class="hidden">
-  </div>
+  <h2 class="text-lg font-bold flex items-center gap-2 mb-3"><span class="secnum">১</span> PDF আপলোড</h2>
+  <div id="dz"></div>
+  <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple class="hidden">
   <div id="progWrap" class="hidden mt-3">
     <div class="flex justify-between text-sm mb-1"><span id="progText">প্রস্তুত হচ্ছে…</span><span id="progPct">0%</span></div>
     <div class="h-3 bg-slate-200 rounded-full overflow-hidden"><div id="progBar" class="h-full bg-indigo-600 transition-all" style="width:0"></div></div>
@@ -1089,12 +1086,25 @@ function bindLicense(){
 function init(){
   loadSettings(); buildFieldInputs(); bindControls(); bindTable(); bindLicense();
   const dz = $('dz');
-  dz.onclick = () => $('fileInput').click();
+  if (window.BBallUpload) {
+    BBallUpload.mount(dz, {
+      accept: 'application/pdf,.pdf',
+      multiple: true,
+      title: 'PDF আপলোড',
+      onFiles: files => { handleFiles(files); }
+    });
+  } else {
+    dz.innerHTML = '<p class="p-6 text-center cursor-pointer">PDF ক্লিক করে বেছে নিন</p>';
+    dz.onclick = () => $('fileInput').click();
+  }
   $('fileInput').onchange = e => { handleFiles(e.target.files); e.target.value = ''; };
-  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
-  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
-  dz.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
-  $('btnClear').onclick = () => { if (!S.files.length || confirm('সব ফাইল ও এডিট মুছে ফেলবেন?')){ S.files = []; S.voters = []; S.sel.clear(); S.areaAuto = true; $('progWrap').classList.add('hidden'); renderFiles(); renderGlyphBox([]); renderTable(); renderPreview(); } };
+  $('btnClear').onclick = async () => {
+    if (!S.files.length) return;
+    const ok = window.ShredderDelete ? await ShredderDelete.confirm({ name: 'সব PDF / ডেটা' }) : confirm('মুছবেন?');
+    if (!ok) return;
+    S.files = []; S.voters = []; S.sel.clear(); S.areaAuto = true;
+    $('progWrap').classList.add('hidden'); renderFiles(); renderGlyphBox([]); renderTable(); renderPreview();
+  };
   $('btnGlyph').onclick = () => {
     const extra = loadExtraGlyphs(); let n = 0;
     $$('[data-glyph]').forEach(i => { if (i.value.trim()){ extra[i.dataset.glyph] = i.value.trim(); n++; } });
@@ -1159,5 +1169,34 @@ $('orderForm').onsubmit = async e => {
 };
 document.addEventListener('DOMContentLoaded', () => { init(); loadRemote(); renderLicBadge(); });
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.BBallUpload) return;
+  ['posterFile','photoFile','symbolFile'].forEach(id => {
+    const inp = document.getElementById(id);
+    if (!inp) return;
+    const lab = inp.closest('div') || inp.parentElement;
+    const holder = document.createElement('div');
+    holder.id = id + '-bball';
+    holder.style.marginTop = '6px';
+    inp.style.display = 'none';
+    lab.appendChild(holder);
+    BBallUpload.mount(holder, {
+      accept: inp.accept || 'image/*',
+      multiple: false,
+      title: (lab.querySelector('.lbl') && lab.querySelector('.lbl').textContent) || 'ছবি',
+      onFiles: files => {
+        if (!files || !files[0]) return;
+        const dt = new DataTransfer();
+        dt.items.add(files[0]);
+        inp.files = dt.files;
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  });
+});
+</script>
+
 </body>
 </html>
