@@ -15,7 +15,7 @@ const T = {
   closings: ['id','date','opening','counted','note'],
   products: ['id','date','name','price','details','image'],
   cats: ['id','type','name'],
-  users: ['id','date','name','phone','email','password','verified','otp','otpExpires','created']
+  users: ['id','date','name','phone','email','password','verified','otp','otpExpires','created','gender','avatar']
 };
 const props = () => PropertiesService.getScriptProperties();
 
@@ -374,13 +374,46 @@ function userLogin(q) {
   if (u.password !== stored) throw new Error('পাসওয়ার্ড ভুল');
   return {
     ok: true,
-    user: { id: u.id, name: u.name, phone: u.phone, email: u.email }
+    user: { id: u.id, name: u.name, phone: u.phone, email: u.email, gender: u.gender || '', avatar: u.avatar || '' }
   };
 }
 
 
 
 // ---- পাসওয়ার্ড ভুলে গেলে: Gmail OTP → নতুন পাসওয়ার্ড ----
+
+function profileUpdate(q) {
+  limit('prof', 20, 600);
+  const email = normEmail(q.email);
+  if (!email) throw new Error('ইমেইল প্রয়োজন');
+  const u = rows('users').find(x => x.email === email && x.verified === 'হ্যাঁ');
+  if (!u) throw new Error('অ্যাকাউন্ট পাওয়া যায়নি');
+  const next = Object.assign({}, u);
+  if (q.name) {
+    const name = String(q.name || '').trim().slice(0, 80);
+    if (name.length < 3) throw new Error('নাম কমপক্ষে ৩ অক্ষর');
+    next.name = name;
+  }
+  if (q.gender === 'male' || q.gender === 'female' || q.gender === '') {
+    next.gender = String(q.gender || '');
+    next.avatar = next.gender === 'female' ? 'female' : next.gender === 'male' ? 'male' : '';
+  }
+  if (q.password) {
+    const password = String(q.password || '');
+    if (password.length < 6) throw new Error('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর');
+    if (q.confirm != null && String(q.confirm) !== password) throw new Error('পাসওয়ার্ড মিলছে না');
+    next.password = Utilities.base64EncodeWebSafe(
+      Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, password + '|' + u.id)
+    );
+  }
+  put('users', next);
+  return {
+    ok: true,
+    message: 'প্রোফাইল আপডেট হয়েছে',
+    user: { id: next.id, name: next.name, phone: next.phone, email: next.email, gender: next.gender || '', avatar: next.avatar || '' }
+  };
+}
+
 function passwordResetStart(q) {
   limit('pwreset', 10, 600);
   const email = normEmail(q.email);
@@ -418,7 +451,8 @@ function passwordResetComplete(q) {
   const u = rows('users').find(x => x.email === email);
   if (!u) throw new Error('অ্যাকাউন্ট পাওয়া যায়নি');
   if (String(u.otp || '').indexOf('RESET_OK:') !== 0) throw new Error('আগে OTP যাচাই করুন');
-  put('users', Object.assign({}, u, { password: password, otp: '', otpExpires: '' }));
+  const stored = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, password + '|' + u.id));
+  put('users', Object.assign({}, u, { password: stored, otp: '', otpExpires: '' }));
   return { ok: true, message: 'পাসওয়ার্ড আপডেট হয়েছে — এখন লগইন করুন' };
 }
 
@@ -454,6 +488,7 @@ function doPost(e) {
     if (q.action === 'registerVerify') return out(registerVerify(q));
     if (q.action === 'registerComplete') return out(registerComplete(q));
     if (q.action === 'userLogin') return out(userLogin(q));
+    if (q.action === 'profileUpdate') return out(profileUpdate(q));
     if (q.action === 'passwordResetStart') return out(passwordResetStart(q));
     if (q.action === 'passwordResetVerify') return out(passwordResetVerify(q));
     if (q.action === 'passwordResetComplete') return out(passwordResetComplete(q));

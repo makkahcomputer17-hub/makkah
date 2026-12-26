@@ -612,6 +612,9 @@ canvas { max-width:100%; }
       <button type="button" class="ps-tool on" data-tool="pen" title="Pen (P)">✒️</button>
       <button type="button" class="ps-tool" data-tool="hand" title="Hand (H)">✋</button>
       <button type="button" class="ps-tool" data-tool="zoom" title="Zoom (Z)">🔍</button>
+      <button type="button" class="ps-tool" data-tool="lasso" title="Freehand Lasso (L)">〰️</button>
+      <button type="button" class="ps-tool" data-tool="wand" title="Magic Wand BG (W)">🪄</button>
+      <button type="button" class="ps-tool" data-tool="movept" title="Direct Select (A)">✧</button>
       <div class="h-px w-7 my-1 bg-white/20"></div>
       <button type="button" id="ps-zin" class="ps-tool" title="Zoom In">＋</button>
       <button type="button" id="ps-zout" class="ps-tool" title="Zoom Out">－</button>
@@ -702,23 +705,15 @@ function dzHTML(label) {
 }
 function wireDZ(root, onFile) {
   if (!root) return;
-  if (window.BBallUpload) {
-    root.innerHTML = '';
-    BBallUpload.mount(root, {
-      accept: 'image/*',
-      multiple: false,
-      title: 'ছবি আপলোড',
-      onFiles: files => { if (files && files[0]) onFile(files[0]); }
-    });
-    return;
-  }
-  const lab = root.querySelector('.drop') || root.querySelector('label') || root.querySelector('.dropzone');
-  if (!lab) return;
+  /* Reliable image drop for photo tools (simple, always works) */
+  root.innerHTML = '<label class="drop" style="display:block;cursor:pointer;border:2px dashed #17b39a;background:rgba(15,124,107,.08);border-radius:.9rem;padding:1.4rem;text-align:center">' +
+    '<input type="file" accept="image/*" class="hidden">' +
+    '<div style="font-size:1.6rem">📷</div><strong>ছবি আপলোড</strong><br><small style="color:#64748b">ক্লিক বা ড্র্যাগ-ড্রপ · JPG/PNG</small></label>';
+  const lab = root.querySelector('.drop');
   const inp = lab.querySelector('input[type=file]');
-  if (!inp) return;
   inp.addEventListener('change', () => { if (inp.files[0]) onFile(inp.files[0]); inp.value = ''; });
-  ['dragenter','dragover'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); }));
-  ['dragleave','drop'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); }));
+  ['dragenter','dragover'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); lab.style.borderColor = '#0f7c6b'; lab.style.background = 'rgba(15,124,107,.18)'; }));
+  ['dragleave','drop'].forEach(ev => lab.addEventListener(ev, e => { e.preventDefault(); lab.style.borderColor = ''; lab.style.background = ''; }));
   lab.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) onFile(f); });
 }
 const loadErr = () => toast('ছবি লোড হয়নি — JPG/PNG দিন', 'err');
@@ -818,7 +813,7 @@ function autoBgRemove(src, strength) {
 let penTarget = null, penPts = [], penSrc = null, penClosed = false;
 let penHistory = [], penFuture = [];
 let psTool = 'pen', psZoom = 1, psPanX = 0, psPanY = 0;
-let psDrag = false, psLX = 0, psLY = 0, psWired = false;
+let psDrag = false, psLX = 0, psLY = 0, psWired = false, psDragPt = -1, psLasso = false, psLassoPts = [];
 
 function penPushHistory() {
   penHistory.push(JSON.stringify(penPts));
@@ -852,6 +847,42 @@ function catmullRom(pts, smooth, closed) {
   if (!closed && pts.length) out.push(pts[pts.length - 1]);
   return out;
 }
+
+function magicCut(src, sx, sy, tol) {
+  try {
+    const w = src.width, h = src.height;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(src, 0, 0);
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    sx = Math.max(0, Math.min(w - 1, sx|0));
+    sy = Math.max(0, Math.min(h - 1, sy|0));
+    const i0 = (sy * w + sx) * 4;
+    const tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2];
+    /* sample corners average as bg if click near edge else use click as subject - remove similar to corners */
+    const corners = [[0,0],[w-1,0],[0,h-1],[w-1,h-1]];
+    let cr=0,cg=0,cb=0;
+    corners.forEach(([cx,cy]) => {
+      const j = (cy * w + cx) * 4;
+      cr += d[j]; cg += d[j+1]; cb += d[j+2];
+    });
+    cr/=4; cg/=4; cb/=4;
+    const dist = (r,g,b, r2,g2,b2) => Math.abs(r-r2)+Math.abs(g-g2)+Math.abs(b-b2);
+    /* remove pixels similar to corner BG */
+    for (let i = 0; i < d.length; i += 4) {
+      if (dist(d[i], d[i+1], d[i+2], cr, cg, cb) <= tol * 3) d[i+3] = 0;
+    }
+    ctx.putImageData(img, 0, 0);
+    return cv;
+  } catch (e) {
+    console.error(e);
+    toast('Magic Wand ব্যর্থ', 'err');
+    return null;
+  }
+}
+
 function cutByPath(src, pts, opts) {
   opts = opts || {};
   if (!pts || pts.length < 3) return src;
@@ -930,11 +961,14 @@ function psHist(msg) {
 function setPSTool(t) {
   psTool = t;
   document.querySelectorAll('.ps-tool[data-tool]').forEach(b => b.classList.toggle('on', b.getAttribute('data-tool') === t));
-  const labels = { pen: 'Pen Tool', hand: 'Hand Tool', zoom: 'Zoom Tool' };
-  const el = document.getElementById('ps-tool-label');
-  if (el) el.textContent = labels[t] || t;
+  const labels = { pen: 'Pen Tool', hand: 'Hand Tool', zoom: 'Zoom Tool', lasso: 'Lasso Tool', wand: 'Magic Wand', movept: 'Direct Select' };
+  const lab = document.getElementById('ps-tool-label');
+  if (lab) lab.textContent = labels[t] || t;
   const cv = document.getElementById('ps-cv');
-  if (cv) cv.style.cursor = t === 'hand' ? 'grab' : (t === 'zoom' ? 'zoom-in' : 'crosshair');
+  if (cv) {
+    cv.style.cursor = t === 'hand' ? 'grab' : t === 'zoom' ? 'zoom-in' : t === 'movept' ? 'default' : 'crosshair';
+  }
+  updatePSBar();
 }
 function openPenModal(srcCanvas, onDone) {
   penSrc = srcCanvas;
@@ -1028,8 +1062,11 @@ function updatePSBar() {
   if (zoom) zoom.textContent = 'Zoom: ' + Math.round(psZoom * 100) + '%';
   const st = document.getElementById('ps-status');
   if (st) {
-    if (psTool === 'pen') st.textContent = 'Pen: বিষয়ের চারপাশে ক্লিক করে anchor বসান। প্রথম পয়েন্টে ফিরে ক্লিক বা ডাবল-ক্লিক = path close।';
-    else if (psTool === 'hand') st.textContent = 'Hand: ছবি টেনে সরান।';
+    if (psTool === 'pen') st.textContent = 'Pen: ক্লিক = anchor · টেনে সরান · প্রথম পয়েন্টে ফিরে/ডাবল-ক্লিক = Close · Apply Cut।';
+    else if (psTool === 'hand') st.textContent = 'Hand: ছবি টেনে pan করুন।';
+    else if (psTool === 'lasso') st.textContent = 'Lasso: মাউস চেপে freehand এঁকে ছাড়ুন — path auto-close।';
+    else if (psTool === 'wand') st.textContent = 'Magic Wand: ক্লিক করলে কোণার মতো BG স্বয়ংক্রিয় কেটে যাবে।';
+    else if (psTool === 'movept') st.textContent = 'Direct Select: anchor টেনে সরাবেন।';
     else st.textContent = 'Zoom: ক্লিক = zoom in, Alt+ক্লিক = zoom out। Scroll ও কাজ করে।';
   }
 }
@@ -1125,15 +1162,57 @@ function wirePenModal() {
       drawPS();
       return;
     }
+    if (psTool === 'movept') {
+      const near = nearestPS(x, y, 14 / psZoom);
+      if (near >= 0) {
+        penPushHistory();
+        psDragPt = near;
+        return;
+      }
+      return;
+    }
+    if (psTool === 'lasso') {
+      penPushHistory();
+      psLasso = true;
+      psLassoPts = [[x, y]];
+      penPts = [[x, y]];
+      penClosed = false;
+      drawPS();
+      return;
+    }
+    if (psTool === 'wand') {
+      /* magic wand: flood-select similar edge pixels from click → outer path approx via alpha */
+      const tol = 32;
+      const cut = magicCut(penSrc, Math.round(x), Math.round(y), tol);
+      if (cut) {
+        penSrc = cut;
+        penPts = [];
+        penClosed = false;
+        drawPS();
+        psHist('Magic wand cut');
+        toast('Magic Wand প্রয়োগ — প্রয়োজনে Fill BG চালু করে Apply');
+      }
+      return;
+    }
     /* pen */
-    const auto = document.getElementById('ps-auto-add').checked;
+    const auto = document.getElementById('ps-auto-add') && document.getElementById('ps-auto-add').checked;
     if (auto) {
       const near = nearestPS(x, y, 10 / psZoom);
       if (near > 0) {
         penPushHistory();
         penPts.splice(near, 1);
+        penClosed = false;
         drawPS();
         psHist('Delete point');
+        return;
+      }
+    }
+    /* drag existing point if close */
+    {
+      const near = nearestPS(x, y, 10 / psZoom);
+      if (near >= 0 && psTool === 'pen') {
+        penPushHistory();
+        psDragPt = near;
         return;
       }
     }
@@ -1159,8 +1238,24 @@ function wirePenModal() {
     psHist('New Anchor Point');
   };
   const onMove = e => {
+    e.preventDefault && e.preventDefault();
+    if (psDragPt >= 0 && penPts[psDragPt]) {
+      const [x, y] = psCanvasPos(e);
+      penPts[psDragPt] = [x, y];
+      penClosed = false;
+      drawPS();
+      return;
+    }
+    if (psLasso && psTool === 'lasso') {
+      const [x, y] = psCanvasPos(e);
+      const last = penPts[penPts.length - 1];
+      if (!last || Math.hypot(x - last[0], y - last[1]) > 3 / psZoom) {
+        penPts.push([x, y]);
+        drawPS();
+      }
+      return;
+    }
     if (!psDrag || psTool !== 'hand') return;
-    e.preventDefault();
     const cx = e.touches ? e.touches[0].clientX : e.clientX;
     const cy = e.touches ? e.touches[0].clientY : e.clientY;
     stage.scrollLeft -= (cx - psLX);
@@ -1168,6 +1263,13 @@ function wirePenModal() {
     psLX = cx; psLY = cy;
   };
   const onUp = () => {
+    if (psLasso && psTool === 'lasso' && penPts.length >= 3) {
+      penClosed = true;
+      drawPS();
+      toast('Lasso বন্ধ — Apply Cut চাপুন');
+    }
+    psLasso = false;
+    psDragPt = -1;
     if (psDrag) {
       psDrag = false;
       if (psTool === 'hand') cv.style.cursor = 'grab';
@@ -1199,6 +1301,9 @@ function wirePenModal() {
     if (e.key === 'p' || e.key === 'P') setPSTool('pen');
     if (e.key === 'h' || e.key === 'H') setPSTool('hand');
     if (e.key === 'z' || e.key === 'Z') setPSTool('zoom');
+    if (e.key === 'l' || e.key === 'L') setPSTool('lasso');
+    if (e.key === 'w' || e.key === 'W') setPSTool('wand');
+    if (e.key === 'a' || e.key === 'A') setPSTool('movept');
     if (e.key === 'Escape') closePS();
   });
 }

@@ -53,7 +53,7 @@ footer{background:var(--night);color:#fff;text-align:center;padding:26px}
 .cols{display:flex;gap:8px;align-items:flex-end;padding:12px;min-height:200px}.cols div{flex:1;min-width:52px;text-align:center}.cols i{display:block;border-radius:8px 8px 0 0;background:linear-gradient(var(--gold),var(--navy));animation:up .8s var(--ease)}@keyframes up{from{height:0}}
 #doc{display:none;text-align:center;padding:24px}#doc table{margin-bottom:16px}
 @media print{.doc>*{display:none!important}.doc #doc{display:block!important}}
-.hero{background:radial-gradient(circle at 50% 30%,#fff 30%,#f4ead0);color:var(--night);text-align:center;padding:32px 0 48px;border-bottom:5px solid var(--gold)}.hero .wrap{display:block}.hero h1{color:var(--navy)}.hero img{display:block;width:min(520px,92%);margin:0 auto 16px;animation:rise 1s var(--ease)}
+.hero{background:radial-gradient(circle at 50% 30%,#fff 30%,#f4ead0);color:var(--night);text-align:center;padding:32px 0 48px;border-bottom:5px solid var(--gold)}.hero .wrap{display:block}.hero h1{color:var(--navy)}.hero img{display:block;width:min(200px,40%);margin:0 auto 12px}
 .slip{max-width:520px;margin:auto;border:2px solid #0d3f66;border-radius:12px;padding:20px;text-align:left}.slip td{white-space:normal}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}@keyframes grow{from{width:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -80,8 +80,6 @@ footer{background:var(--night);color:#fff;text-align:center;padding:26px}
 @keyframes fly{to{transform:translate(40px,-900px);opacity:0}}@keyframes sweep{60%,100%{left:130%}}@keyframes pop{from{opacity:0;transform:scale(.7) rotate(-4deg)}}
 
 /* পরিশীলিত মোশন */
-#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#faf8f2;pointer-events:none;animation:leave .7s var(--ease) 1.3s forwards}
-#intro img{width:min(280px,70vw);animation:zoom 1.3s var(--ease)}
 #progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--gold),#23c7ad,var(--rose));z-index:11}
 .blob{position:absolute;width:42vmax;height:42vmax;border-radius:50%;filter:blur(70px);opacity:.3;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
 .marquee{overflow:hidden;background:var(--night);color:var(--sun);white-space:nowrap;padding:10px 0;border-bottom:3px solid var(--gold)}
@@ -95,8 +93,7 @@ footer{background:var(--night);color:#fff;text-align:center;padding:26px}
 @keyframes leave{to{opacity:0;visibility:hidden}}@keyframes zoom{from{opacity:0;transform:scale(.6);filter:blur(10px)}}
 @keyframes drift{to{transform:translate(25vw,12vh) scale(1.3)}}@keyframes slide{to{transform:translateX(-50%)}}
 @keyframes ring{0%{box-shadow:0 0 0 0 #1f9d5599}70%,100%{box-shadow:0 0 0 16px #1f9d5500}}
-@media(prefers-reduced-motion:reduce){#intro{display:none}}
-@media print{#intro,#progress,#wa,.marquee{display:none!important}}
+@media print{#progress,#wa,.marquee{display:none!important}}
 #services .card{cursor:pointer}#services .card::after{content:'কী কী লাগবে দেখুন ›';display:block;margin-top:8px;color:var(--teal);font-weight:700}
 dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(--gold);border-radius:18px;padding:22px;margin:auto}dialog[open]{animation:pop .4s var(--ease)}dialog::backdrop{background:#072640b3;backdrop-filter:blur(4px)}dialog h3{margin:16px 0 6px;color:var(--navy)}dialog ul{padding-left:20px}
 
@@ -146,16 +143,16 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
 <script src="bball-upload.js"></script>
 <script src="shredder-delete.js"></script>
 <script src="welcome.js"></script>
+<script src="scene-intro.js"></script>
 </head>
 <body>
-<div id="intro" aria-hidden="true"><img src="logo.png" alt=""></div>
-<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="#tools" style="margin-right:6px" data-auth-only>টুলস</a><span id="userChip" style="margin-right:6px;font-size:.85rem;color:var(--navy)"></span><a class="btn" id="navLogin" href="login.html" style="margin-right:6px;background:var(--teal)">লগইন</a><button id="navLogout" class="btn" style="margin-right:6px;background:var(--rose);display:none">লগআউট</button><button id="go" title="অ্যাডমিন" style="opacity:.35;font-size:.75rem;padding:6px 10px">⚙️</button></div></nav>
+<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="#tools" style="margin-right:6px" data-auth-only>টুলস</a><a id="navProfile" href="profile.html" data-auth-only class="btn" style="margin-right:6px;background:var(--navy);display:none;align-items:center;gap:6px">প্রোফাইল</a><span id="userChip" style="margin-right:6px;font-size:.85rem;color:var(--navy)"></span><a class="btn" id="navLogin" href="login.html" style="margin-right:6px;background:var(--teal)">লগইন</a><button id="navLogout" class="btn" style="margin-right:6px;background:var(--rose);display:none">লগআউট</button><button id="go" title="অ্যাডমিন" style="opacity:.35;font-size:.75rem;padding:6px 10px">⚙️</button></div></nav>
 
 <main id="site">
   <div class="hero"><div class="wrap">
-    <img src="logo.png" alt="মক্কা কম্পিউটার এন্ড ট্রেনিং সেন্টার">
+    <div id="heroScene"></div>
     <h1>আপনার সেবা, আমাদের দায়িত্ব</h1><p>ঝামেলাহীন অনলাইন আবেদন, কম্পিউটার প্রশিক্ষণ ও সব ধরনের ডিজিটাল সেবা।</p>
-    <p style="margin-top:20px"><a class="btn gold" href="#products">পণ্য দেখুন</a></p>
+    <p style="margin-top:20px"><a class="btn gold" href="#products">পণ্য দেখুন</a> <a class="btn" href="profile.html" data-auth-only style="background:var(--teal);margin-left:8px">প্রোফাইল</a></p>
   </div></div>
   <div id="noticebox" hidden><div id="notices"></div></div>
   <div id="services" hidden></div>
@@ -244,7 +241,14 @@ function requireAuthUI() {
   const chip = document.getElementById('userChip');
   const navLogin = document.getElementById('navLogin');
   const navLogout = document.getElementById('navLogout');
-  if (chip) chip.textContent = logged ? ('👤 ' + (user.name || user.email || '')) : '';
+  const genderIcon = (user && user.gender === 'female') ? '👩' : (user && user.gender === 'male') ? '👨' : '👤';
+  if (chip) {
+    if (logged) {
+      chip.innerHTML = '<a href="profile.html" style="color:inherit;text-decoration:none;font-weight:600">' + genderIcon + ' ' + (user.name || user.email || '') + '</a>';
+    } else chip.textContent = '';
+  }
+  const navProfile = document.getElementById('navProfile');
+  if (navProfile) navProfile.style.display = logged ? 'inline-flex' : 'none';
   if (navLogin) navLogin.style.display = logged ? 'none' : '';
   if (navLogout) {
     navLogout.style.display = logged ? '' : 'none';
@@ -688,6 +692,12 @@ draw = () => {
 
 const track = new URLSearchParams(location.search).get('track');
 requireAuthUI();
+
+document.addEventListener('DOMContentLoaded', function () {
+  var el = document.getElementById('heroScene');
+  if (el && window.SceneIntro) SceneIntro.play(el, { logo: 'logo.png' });
+});
+
 
 /* services image via basketball */
 const _svcObserver = new MutationObserver(() => {

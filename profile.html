@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>প্রোফাইল — মক্কা কম্পিউটার</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0D3F66;--teal:#0f7c6b;--gold:#b98f2f;--bg:#eef3f8;--rose:#e11d48}
+*{box-sizing:border-box}body{margin:0;font-family:'Hind Siliguri',system-ui,sans-serif;background:var(--bg);color:#0f172a}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+nav{background:linear-gradient(135deg,var(--navy),#0a2a45);color:#fff;padding:12px 0}
+nav .wrap{display:flex;align-items:center;gap:10px}
+nav img{height:40px;border-radius:8px}.btn{display:inline-block;padding:10px 16px;border-radius:10px;border:0;font:600 .9rem inherit;cursor:pointer;text-decoration:none;color:#fff;background:var(--teal)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#f1d68a);color:#072640}
+.card{background:#fff;border-radius:18px;padding:22px;margin-top:18px;box-shadow:0 8px 28px #07264014;border:1px solid #e2e8f0}
+h1{font-size:1.35rem;color:var(--navy);margin:0 0 6px}
+.sub{color:#64748b;font-size:.9rem;margin:0 0 18px}
+.avatar-row{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(145deg,#e0f2fe,#ccfbf1);display:grid;place-items:center;font-size:2.4rem;border:3px solid #f1d68a;box-shadow:0 6px 16px #0D3F6622}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--navy);margin:12px 0 6px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #cbd5e1;font:inherit}
+.gender{display:flex;gap:10px}
+.gender label{flex:1;margin:0;padding:12px;border:2px solid #e2e8f0;border-radius:12px;text-align:center;cursor:pointer;font-size:1.4rem}
+.gender input{display:none}
+.gender input:checked+span{display:block}
+.gender label:has(input:checked){border-color:var(--teal);background:#f0fdfa}
+.hint{font-size:.8rem;color:#64748b;margin-top:4px}
+#msg{min-height:1.4em;margin-top:12px;font-weight:600;font-size:.9rem}
+#msg.ok{color:var(--teal)}#msg.err{color:var(--rose)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+hr{border:0;border-top:1px solid #e2e8f0;margin:20px 0}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a href="index.html"><img src="logo.png" alt=""></a>
+  <b>প্রোফাইল</b>
+  <span style="flex:1"></span>
+  <a class="btn gold" href="index.html">হোম</a>
+</div></nav>
+<main class="wrap">
+  <div class="card">
+    <h1>আমার প্রোফাইল</h1>
+    <p class="sub">নাম, লিঙ্গ, আইকন ও পাসওয়ার্ড আপডেট করুন</p>
+    <div class="avatar-row">
+      <div class="avatar" id="avatarPrev">👤</div>
+      <div>
+        <div id="dispName" style="font-weight:700;color:var(--navy)"></div>
+        <div id="dispMail" style="font-size:.85rem;color:#64748b"></div>
+      </div>
+    </div>
+    <label>পূর্ণ নাম</label>
+    <input id="name" maxlength="80" autocomplete="name">
+    <label>লিঙ্গ / প্রোফাইল আইকন</label>
+    <div class="gender">
+      <label><input type="radio" name="gender" value="male"><span>👨 পুরুষ</span></label>
+      <label><input type="radio" name="gender" value="female"><span>👩 মহিলা</span></label>
+    </div>
+    <p class="hint">পুরুষ হলে পুরুষ আইকন, মহিলা হলে মহিলা আইকন দেখাবে</p>
+    <div class="actions">
+      <button class="btn gold" type="button" id="saveProfile">প্রোফাইল সেভ</button>
+    </div>
+    <hr>
+    <label>নতুন পাসওয়ার্ড (ঐচ্ছিক)</label>
+    <input id="pass" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর">
+    <label>পাসওয়ার্ড কনফার্ম</label>
+    <input id="pass2" type="password" autocomplete="new-password">
+    <div class="actions">
+      <button class="btn" type="button" id="savePass">পাসওয়ার্ড বদলান</button>
+    </div>
+    <p id="msg"></p>
+  </div>
+</main>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbxubi3autXbwKM3boEavKFf7mwr564OtUTw3bPju8zDugKIW-rVjrYKJgMn6JhCPZ7-/exec";
+const $ = s => document.querySelector(s);
+function getUser() {
+  try { return JSON.parse(sessionStorage.getItem('mcUser') || localStorage.getItem('mcUser') || 'null'); }
+  catch { return null; }
+}
+function saveUser(u) {
+  const raw = JSON.stringify(u);
+  sessionStorage.setItem('mcUser', raw);
+  try { if (localStorage.getItem('mcUser')) localStorage.setItem('mcUser', raw); } catch(e){}
+}
+function icon(g) { return g === 'female' ? '👩' : g === 'male' ? '👨' : '👤'; }
+function paint() {
+  const u = getUser();
+  if (!u) { location.replace('login.html'); return; }
+  $('#name').value = u.name || '';
+  $('#dispName').textContent = u.name || '';
+  $('#dispMail').textContent = (u.email || '') + (u.phone ? ' · ' + u.phone : '');
+  const g = u.gender || '';
+  document.querySelectorAll('input[name=gender]').forEach(r => { r.checked = r.value === g; });
+  $('#avatarPrev').textContent = icon(g);
+}
+document.querySelectorAll('input[name=gender]').forEach(r => {
+  r.addEventListener('change', () => { $('#avatarPrev').textContent = icon(r.value); });
+});
+async function api(body) {
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify(body) });
+  return r.json();
+}
+function msg(t, ok) {
+  const m = $('#msg'); m.textContent = t; m.className = ok ? 'ok' : 'err';
+}
+$('#saveProfile').onclick = async () => {
+  const u = getUser(); if (!u) return;
+  const name = $('#name').value.trim();
+  const gender = (document.querySelector('input[name=gender]:checked') || {}).value || '';
+  if (name.length < 3) return msg('নাম কমপক্ষে ৩ অক্ষর', false);
+  try {
+    const r = await api({ action: 'profileUpdate', email: u.email, name, gender });
+    if (!r.ok) throw new Error(r.error || 'ব্যর্থ');
+    const next = Object.assign({}, u, { name, gender: gender || u.gender });
+    saveUser(next);
+    paint();
+    msg('প্রোফাইল আপডেট হয়েছে', true);
+  } catch (e) { msg(e.message || 'ব্যর্থ', false); }
+};
+$('#savePass').onclick = async () => {
+  const u = getUser(); if (!u) return;
+  const password = $('#pass').value;
+  const confirm = $('#pass2').value;
+  if (password.length < 6) return msg('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর', false);
+  if (password !== confirm) return msg('পাসওয়ার্ড মিলছে না', false);
+  try {
+    const r = await api({ action: 'profileUpdate', email: u.email, password, confirm });
+    if (!r.ok) throw new Error(r.error || 'ব্যর্থ');
+    $('#pass').value = ''; $('#pass2').value = '';
+    msg('পাসওয়ার্ড বদলানো হয়েছে', true);
+  } catch (e) { msg(e.message || 'ব্যর্থ', false); }
+};
+paint();
+</script>
+</body>
+</html>

@@ -807,21 +807,7 @@ function initWriter(){
   $('#w-add-legal').onclick=()=>{ pageSize='legal'; $('#w-pagesize').value='legal'; addPage('',true); };
   $('#w-save-html').onclick=()=>{
     const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Backup</title></head><body>'+
-      pages.map(p=>'<div class="page">'+p.querySelector('.page-content').innerHTML+'</div>').join('<hr>')+'
-<script>
-document.addEventListener('DOMContentLoaded',()=>{
-  const inp=document.getElementById('w-img');
-  if(!inp||!window.BBallUpload)return;
-  const lab=inp.closest('label');
-  const box=document.createElement('div');
-  box.style.cssText='margin:8px 0;max-width:420px';
-  if(lab) lab.insertAdjacentElement('afterend', box);
-  BBallUpload.mount(box,{accept:'image/*',title:'ছবি ঢোকান',onFiles:fs=>{
-    if(!fs[0])return; const dt=new DataTransfer(); dt.items.add(fs[0]); inp.files=dt.files; inp.dispatchEvent(new Event('change',{bubbles:true}));
-  }});
-});
-</script>
-</body></html>';
+      pages.map(p=>'<div class="page">'+p.querySelector('.page-content').innerHTML+'</div>').join('<hr>')+'</body></html>';
     saveBlob(new Blob([html],{type:'text/html'}), 'document-backup.html');
   };
   $('#w-open-html').onclick=()=>{
@@ -839,21 +825,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
   $('#w-doc').onclick=()=>{
     const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>'+
-      pages.map(p=>p.querySelector('.page-content').innerHTML).join('<br style="page-break-before:always">')+'
-<script>
-document.addEventListener('DOMContentLoaded',()=>{
-  const inp=document.getElementById('w-img');
-  if(!inp||!window.BBallUpload)return;
-  const lab=inp.closest('label');
-  const box=document.createElement('div');
-  box.style.cssText='margin:8px 0;max-width:420px';
-  if(lab) lab.insertAdjacentElement('afterend', box);
-  BBallUpload.mount(box,{accept:'image/*',title:'ছবি ঢোকান',onFiles:fs=>{
-    if(!fs[0])return; const dt=new DataTransfer(); dt.items.add(fs[0]); inp.files=dt.files; inp.dispatchEvent(new Event('change',{bubbles:true}));
-  }});
-});
-</script>
-</body></html>';
+      pages.map(p=>p.querySelector('.page-content').innerHTML).join('<br style="page-break-before:always">')+'</body></html>';
     saveBlob(new Blob(['\ufeff'+html],{type:'application/msword'}), 'document.doc');
   };
   function doPdf(){
@@ -1209,18 +1181,30 @@ route();
 })();
 </script>
 
+
 <script>
-document.addEventListener('DOMContentLoaded',()=>{
-  const inp=document.getElementById('w-img');
-  if(!inp||!window.BBallUpload)return;
-  const lab=inp.closest('label');
-  const box=document.createElement('div');
-  box.style.cssText='margin:8px 0;max-width:420px';
-  if(lab) lab.insertAdjacentElement('afterend', box);
-  BBallUpload.mount(box,{accept:'image/*',title:'ছবি ঢোকান',onFiles:fs=>{
-    if(!fs[0])return; const dt=new DataTransfer(); dt.items.add(fs[0]); inp.files=dt.files; inp.dispatchEvent(new Event('change',{bubbles:true}));
-  }});
+document.addEventListener("DOMContentLoaded", function () {
+  var inp = document.getElementById("w-img");
+  if (!inp || !window.BBallUpload) return;
+  var lab = inp.closest("label");
+  var box = document.createElement("div");
+  box.style.cssText = "margin:8px 0;max-width:420px";
+  if (lab) lab.insertAdjacentElement("afterend", box);
+  else if (inp.parentNode) inp.parentNode.appendChild(box);
+  BBallUpload.mount(box, {
+    accept: "image/*",
+    multiple: false,
+    title: "ছবি ঢোকান",
+    onFiles: function (fs) {
+      if (!fs || !fs[0]) return;
+      var dt = new DataTransfer();
+      dt.items.add(fs[0]);
+      inp.files = dt.files;
+      inp.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
 });
 </script>
+
 </body>
 </html>
