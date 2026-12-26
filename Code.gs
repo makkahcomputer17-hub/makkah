@@ -396,7 +396,13 @@ function profileUpdate(q) {
   }
   if (q.gender === 'male' || q.gender === 'female' || q.gender === '') {
     next.gender = String(q.gender || '');
-    next.avatar = next.gender === 'female' ? 'female' : next.gender === 'male' ? 'male' : '';
+  }
+  if (q.avatar) {
+    const av = String(q.avatar || '');
+    if (av.indexOf('data:image/') === 0) {
+      if (av.length > 45000) throw new Error('ছবি অনেক বড় — ছোট ছবি দিন');
+      next.avatar = av;
+    }
   }
   if (q.password) {
     const password = String(q.password || '');

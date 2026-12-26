@@ -112,60 +112,84 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
 #admin .scroll{max-height:70vh;overflow:auto}
 
 /* ===== Admin Dashboard ===== */
-#admin{max-width:none;padding:0;margin:0;background:#0b1c2c;min-height:100vh;color:#e8eef5}
+#admin{max-width:none!important;padding:0!important;margin:0!important;background:#0b1c2c!important;min-height:100vh;color:#e8eef5!important}
+#admin *{color:inherit}
 #admin .adm-shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-#admin .adm-side{background:linear-gradient(180deg,#0d3f66,#072640);border-right:1px solid #f1d68a33;padding:16px 12px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;height:100vh;overflow:auto}
+#admin .adm-side{background:linear-gradient(180deg,#0d3f66,#072640);border-right:1px solid #f1d68a33;padding:16px 12px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;height:100vh;overflow:auto;color:#e8eef5}
 #admin .adm-brand{display:flex;gap:10px;align-items:center;padding:8px 8px 14px;border-bottom:1px solid #ffffff18}
 #admin .adm-brand img{width:44px;height:44px;border-radius:10px;object-fit:cover;box-shadow:0 4px 12px #0005}
-#admin .adm-brand strong{display:block;font-size:.92rem;color:#f1d68a}
-#admin .adm-brand span{font-size:.72rem;opacity:.75}
+#admin .adm-brand strong{display:block;font-size:.92rem;color:#f1d68a!important}
+#admin .adm-brand span{font-size:.72rem;color:#9db4c9!important;opacity:1}
 #admin .adm-side .tabs{display:flex;flex-direction:column;gap:4px;margin:8px 0;flex:1}
-#admin .adm-side .tabs button{width:100%;text-align:left;background:transparent;color:#d7e6f5;border-radius:10px;padding:10px 12px;font-weight:600;font-size:.88rem;border:1px solid transparent}
-#admin .adm-side .tabs button:hover{background:#ffffff12}
-#admin .adm-side .tabs button.on{background:linear-gradient(90deg,#b98f2f,#f1d68a);color:#072640;border-color:transparent;box-shadow:0 6px 16px #b98f2f44}
-#admin .adm-side-foot{padding-top:8px;border-top:1px solid #ffffff14}
+#admin .adm-side .tabs button{width:100%;text-align:left;background:transparent!important;color:#d7e6f5!important;border-radius:10px;padding:10px 12px;font-weight:600;font-size:.88rem;border:1px solid transparent;box-shadow:none!important;transform:none!important}
+#admin .adm-side .tabs button:hover{background:#ffffff12!important;transform:none!important;box-shadow:none!important}
+#admin .adm-side .tabs button.on{background:linear-gradient(90deg,#b98f2f,#f1d68a)!important;color:#072640!important;border-color:transparent;box-shadow:0 6px 16px #b98f2f44!important}
+#admin .adm-side-foot{padding-top:8px;border-top:1px solid #ffffff14;display:flex;flex-direction:column;gap:8px}
 #admin:has(#panel[hidden]) .adm-side .tabs{opacity:.35;pointer-events:none}
-#admin .adm-ghost{background:#ffffff14;color:#f1d68a;border:1px solid #f1d68a44;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;font:inherit}
-#admin .adm-ghost:hover{background:#ffffff22}
-#admin .adm-main{padding:18px 20px 40px;background:radial-gradient(circle at 90% 0%,#13466f55,transparent 40%),#0b1c2c}
+#admin .adm-ghost{background:#ffffff14!important;color:#f1d68a!important;border:1px solid #f1d68a44;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;font:inherit;width:100%}
+#admin .adm-ghost:hover{background:#ffffff22!important;transform:none!important;box-shadow:none!important}
+#admin .adm-main{padding:18px 20px 40px;background:radial-gradient(circle at 90% 0%,#13466f55,transparent 40%),#0b1c2c;color:#e8eef5}
 #admin .adm-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin-bottom:16px}
-#admin .adm-top h1{margin:0;font-size:1.45rem;color:#f1d68a}
-#admin .adm-sub{margin:4px 0 0;opacity:.7;font-size:.88rem}
+#admin .adm-top h1{margin:0;font-size:1.45rem;color:#f1d68a!important;font-family:inherit}
+#admin .adm-sub{margin:4px 0 0;color:#9db4c9!important;font-size:.88rem}
 #admin .adm-top-actions{display:flex;gap:8px;align-items:center}
-#admin .adm-pill{background:#ffffff12;border:1px solid #ffffff18;padding:6px 12px;border-radius:999px;font-size:.8rem;color:#cfe0f0}
-#admin .adm-login{max-width:400px;margin:48px auto;text-align:center;background:#112a40;border:1px solid #f1d68a33;border-radius:18px;padding:28px 22px;box-shadow:0 16px 40px #0006}
+#admin .adm-pill{background:#ffffff12;border:1px solid #ffffff18;padding:6px 12px;border-radius:999px;font-size:.8rem;color:#cfe0f0!important}
+#admin .adm-login{max-width:400px;margin:48px auto;text-align:center;background:#112a40!important;border:1px solid #f1d68a33;border-radius:18px;padding:28px 22px;box-shadow:0 16px 40px #0006;display:block!important;grid-template-columns:none!important}
 #admin .adm-login-ico{font-size:2rem;margin-bottom:6px}
-#admin .adm-login h2{margin:0 0 4px;color:#f1d68a}
-#admin .adm-login p{opacity:.7;margin:0 0 14px}
-#admin .adm-login label{display:block;text-align:left;color:#cfe0f0;font-size:.88rem;margin-bottom:12px}
-#admin .adm-login input{width:100%;margin-top:6px;background:#0b1c2c;border:1px solid #2a4a66;color:#fff;border-radius:10px;padding:11px 12px}
-#admin .adm-login button{width:100%;margin-top:4px}
-#admin .adm-view h2{color:#f1d68a;font-size:1.15rem;margin:0 0 14px}
+#admin .adm-login h2{margin:0 0 4px;color:#f1d68a!important;font-size:1.25rem}
+#admin .adm-login p{color:#9db4c9!important;margin:0 0 14px;opacity:1}
+#admin .adm-login label{display:block;text-align:left;color:#cfe0f0!important;font-size:.88rem;margin-bottom:12px}
+#admin .adm-login input[type=password],#admin .adm-login input[type=text]{width:100%;margin-top:6px;background:#0b1c2c!important;border:1px solid #2a4a66!important;color:#fff!important;border-radius:10px;padding:11px 12px}
+#admin .adm-login button{width:100%;margin-top:8px;background:linear-gradient(120deg,#f1d68a,#b98f2f)!important;color:#072640!important}
+#admin .adm-login #loginmsg{color:#fca5a5!important;min-height:1.4em}
+#admin .adm-login label.adm-peek{display:flex;align-items:center;gap:8px;margin:8px 0;cursor:pointer;color:#cfe0f0!important}
+#admin .adm-login input[type=checkbox]{width:auto;margin:0}
+#admin #panel{color:#e8eef5}
+#admin .adm-view{color:#e8eef5!important}
+#admin .adm-view h2,#admin .adm-view h3{color:#f1d68a!important}
+#admin .adm-view p,#admin .adm-view small,#admin .adm-view span{color:#cfe0f0}
 #admin .adm-view .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0 18px}
-#admin .adm-view .stat{background:linear-gradient(145deg,#0f7c6b,#0a5c50);border:1px solid #ffffff18;border-radius:16px;padding:16px;box-shadow:0 10px 24px #0004;color:#fff}
-#admin .adm-view .stat:nth-child(2){background:linear-gradient(145deg,#e11d48,#9f1239)}
-#admin .adm-view .stat:nth-child(3){background:linear-gradient(145deg,#0d3f66,#0a2a45)}
-#admin .adm-view .stat:nth-child(4){background:linear-gradient(145deg,#b98f2f,#8a6a18);color:#0b1c2c}
-#admin .adm-view .stat b{display:block;font-size:1.55rem;margin-top:4px}
-#admin .adm-view .tools{background:#112a40;border:1px solid #ffffff14;border-radius:12px;padding:10px;margin:10px 0}
-#admin .adm-view .tools input,#admin .adm-view .tools select{background:#0b1c2c;border:1px solid #2a4a66;color:#e8eef5;border-radius:8px}
-#admin .adm-view form#entry,#admin .adm-view form#rcpt,#admin .adm-view form#pwf,#admin .adm-view form#cat{background:#112a40;border:1px solid #f1d68a22;border-radius:14px;padding:14px;margin:12px 0}
-#admin .adm-view label{color:#cfe0f0}
-#admin .adm-view input,#admin .adm-view select,#admin .adm-view textarea{background:#0b1c2c;border:1px solid #2a4a66;color:#fff;border-radius:8px}
-#admin .adm-view .scroll{background:#112a40;border:1px solid #ffffff12;border-radius:14px;overflow:auto}
-#admin .adm-view table{color:#e8eef5}
-#admin .adm-view th{background:#0d3f66;color:#f1d68a;position:sticky;top:0}
-#admin .adm-view td{border-bottom-color:#ffffff12}
-#admin .adm-view tr:hover td{background:#ffffff08}
-#admin .adm-view .bar{background:#112a40;border-radius:10px;padding:8px 10px;margin:6px 0;border:1px solid #ffffff10}
-#admin .adm-view h3{color:#f1d68a;margin-top:18px}
-#admin .card-adm{background:#112a40}
+#admin .adm-view .stat{background:linear-gradient(145deg,#0f7c6b,#0a5c50)!important;border:1px solid #ffffff18;border-radius:16px;padding:16px;box-shadow:0 10px 24px #0004;color:#fff!important}
+#admin .adm-view .stat:nth-child(2){background:linear-gradient(145deg,#e11d48,#9f1239)!important}
+#admin .adm-view .stat:nth-child(3){background:linear-gradient(145deg,#0d3f66,#0a2a45)!important}
+#admin .adm-view .stat:nth-child(4){background:linear-gradient(145deg,#b98f2f,#8a6a18)!important;color:#0b1c2c!important}
+#admin .adm-view .stat b{display:block;font-size:1.55rem;margin-top:4px;color:inherit!important}
+#admin .adm-view .tools{background:#112a40!important;border:1px solid #ffffff14;border-radius:12px;padding:10px;margin:10px 0}
+#admin .adm-view .tools input,#admin .adm-view .tools select{background:#0b1c2c!important;border:1px solid #2a4a66!important;color:#e8eef5!important;border-radius:8px;width:auto}
+#admin .adm-view form{background:#112a40!important;border:1px solid #f1d68a22;border-radius:14px;padding:14px;margin:12px 0;box-shadow:none!important}
+#admin .adm-view form label{color:#cfe0f0!important}
+#admin .adm-view input,#admin .adm-view select,#admin .adm-view textarea{background:#0b1c2c!important;border:1px solid #2a4a66!important;color:#fff!important;border-radius:8px}
+#admin .adm-view button{color:#fff}
+#admin .adm-view button.gold{color:#072640!important}
+#admin .adm-view .scroll{background:#112a40!important;border:1px solid #ffffff12;border-radius:14px;overflow:auto;max-height:70vh}
+#admin .adm-view table{color:#e8eef5!important}
+#admin .adm-view th{background:#0d3f66!important;color:#f1d68a!important;position:sticky;top:0}
+#admin .adm-view td{border-bottom-color:#ffffff12!important;color:#e8eef5!important;background:transparent!important}
+#admin .adm-view tr:hover td{background:#ffffff10!important}
+#admin .adm-view .bar{background:#112a40!important;border-radius:10px;padding:8px 10px;margin:6px 0;border:1px solid #ffffff10;color:#e8eef5!important}
+#admin .adm-view .print{color:#e8eef5}
+#admin .adm-view .print h2{color:#f1d68a!important}
+#admin #admLogout{background:#ab3652!important;color:#fff!important;border:0;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;width:100%}
 @media(max-width:860px){
   #admin .adm-shell{grid-template-columns:1fr}
   #admin .adm-side{position:relative;height:auto;border-right:0;border-bottom:1px solid #f1d68a33}
   #admin .adm-side .tabs{flex-direction:row;flex-wrap:wrap}
   #admin .adm-side .tabs button{width:auto}
 }
+/* Profile avatar menu */
+.prof-wrap{position:relative;display:inline-flex;align-items:center;margin-right:6px}
+.prof-btn{width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);background:linear-gradient(145deg,#e0f2fe,#ccfbf1);cursor:pointer;display:grid;place-items:center;font-size:1.25rem;padding:0;overflow:hidden;box-shadow:0 2px 8px #0D3F6622}
+.prof-btn img{width:100%;height:100%;object-fit:cover}
+.prof-menu{display:none;position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:#fff;border-radius:14px;box-shadow:0 12px 32px #07264033;border:1px solid #e2e8f0;z-index:20;padding:8px;overflow:hidden}
+.prof-menu.open{display:block;animation:pop .25s var(--ease)}
+.prof-menu button,.prof-menu label{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:var(--navy);border:0;border-radius:10px;padding:10px 12px;font:600 .88rem inherit;cursor:pointer}
+.prof-menu button:hover,.prof-menu label:hover{background:#f1f5f9;transform:none;box-shadow:none}
+.prof-menu .danger{color:var(--rose)}
+.prof-menu input[type=file]{display:none}
+.prof-head{padding:10px 12px 8px;border-bottom:1px solid #e2e8f0;margin-bottom:4px}
+.prof-head b{display:block;color:var(--navy);font-size:.9rem}
+.prof-head span{font-size:.75rem;color:#64748b}
+
 
 
 
@@ -203,7 +227,17 @@ dialog{width:min(640px,94vw);max-height:86vh;border:0;border-top:6px solid var(-
 <script src="scene-intro.js"></script>
 </head>
 <body>
-<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="#tools" style="margin-right:6px" data-auth-only>টুলস</a><a id="navProfile" href="profile.html" data-auth-only class="btn" style="margin-right:6px;background:var(--navy);display:none;align-items:center;gap:6px">প্রোফাইল</a><span id="userChip" style="margin-right:6px;font-size:.85rem;color:var(--navy)"></span><a class="btn" id="navLogin" href="login.html" style="margin-right:6px;background:var(--teal)">লগইন</a><button id="navLogout" class="btn" style="margin-right:6px;background:var(--rose);display:none">লগআউট</button><button id="go" title="অ্যাডমিন" style="opacity:.35;font-size:.75rem;padding:6px 10px">⚙️</button></div></nav>
+<nav><div class="wrap"><img src="logo.png" alt="লোগো"><b>মক্কা কম্পিউটার<br>এন্ড ট্রেনিং সেন্টার<br><small id="clock"></small></b><a class="btn gold" href="#tools" style="margin-right:6px" data-auth-only>টুলস</a><div class="prof-wrap" id="profWrap" hidden>
+  <button type="button" class="prof-btn" id="profBtn" title="প্রোফাইল" aria-haspopup="true" aria-expanded="false">👤</button>
+  <div class="prof-menu" id="profMenu" role="menu">
+    <div class="prof-head"><b id="profName">—</b><span id="profMail">—</span></div>
+    <label>📷 প্রোফাইল ছবি<input type="file" id="profPhoto" accept="image/*"></label>
+    <button type="button" id="profNameBtn">✏️ নাম আপডেট</button>
+    <button type="button" id="profPassBtn">🔑 পাসওয়ার্ড পরিবর্তন</button>
+    <button type="button" id="profLogout" class="danger">🚪 লগআউট</button>
+  </div>
+</div>
+<a class="btn" id="navLogin" href="login.html" style="margin-right:6px;background:var(--teal)">লগইন</a><button id="go" title="অ্যাডমিন" style="opacity:.35;font-size:.75rem;padding:6px 10px">⚙️</button></div></nav>
 
 <main id="site">
   <div class="hero"><div class="wrap">
@@ -328,28 +362,98 @@ function getUser() {
     return JSON.parse(sessionStorage.getItem('mcUser') || localStorage.getItem('mcUser') || 'null');
   } catch { return null; }
 }
+
+function wireProfileMenu() {
+  const wrap = document.getElementById('profWrap');
+  const btn = document.getElementById('profBtn');
+  const menu = document.getElementById('profMenu');
+  if (!wrap || !btn || !menu || menu.dataset.wired) return;
+  menu.dataset.wired = '1';
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    const open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  document.addEventListener('click', () => menu.classList.remove('open'));
+  menu.addEventListener('click', e => e.stopPropagation());
+  const photo = document.getElementById('profPhoto');
+  if (photo) photo.onchange = async () => {
+    const f = photo.files && photo.files[0];
+    if (!f) return;
+    const u = getUser(); if (!u) return;
+    try {
+      const data = await shrink(f);
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'profileUpdate', email: u.email, avatar: data }) }).then(x => x.json());
+      if (!r.ok) throw new Error(r.error || 'ব্যর্থ');
+      const next = Object.assign({}, u, { avatar: data });
+      sessionStorage.setItem('mcUser', JSON.stringify(next));
+      try { if (localStorage.getItem('mcUser')) localStorage.setItem('mcUser', JSON.stringify(next)); } catch(e){}
+      btn.innerHTML = '<img src="' + data + '" alt="">';
+      toast('প্রোফাইল ছবি আপডেট হয়েছে');
+    } catch (err) { toast(err.message || 'ছবি আপডেট হয়নি'); }
+    photo.value = '';
+    menu.classList.remove('open');
+  };
+  const nameBtn = document.getElementById('profNameBtn');
+  if (nameBtn) nameBtn.onclick = async () => {
+    const u = getUser(); if (!u) return;
+    const name = prompt('নতুন নাম', u.name || '');
+    if (!name || name.trim().length < 3) return;
+    try {
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'profileUpdate', email: u.email, name: name.trim() }) }).then(x => x.json());
+      if (!r.ok) throw new Error(r.error || 'ব্যর্থ');
+      const next = Object.assign({}, u, { name: name.trim() });
+      sessionStorage.setItem('mcUser', JSON.stringify(next));
+      try { if (localStorage.getItem('mcUser')) localStorage.setItem('mcUser', JSON.stringify(next)); } catch(e){}
+      const pn = document.getElementById('profName'); if (pn) pn.textContent = next.name;
+      toast('নাম আপডেট হয়েছে');
+    } catch (err) { toast(err.message || 'নাম আপডেট হয়নি'); }
+    menu.classList.remove('open');
+  };
+  const passBtn = document.getElementById('profPassBtn');
+  if (passBtn) passBtn.onclick = async () => {
+    const u = getUser(); if (!u) return;
+    const password = prompt('নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)');
+    if (!password) return;
+    if (password.length < 6) return toast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর');
+    const confirm = prompt('পাসওয়ার্ড আবার লিখুন');
+    if (password !== confirm) return toast('পাসওয়ার্ড মিলছে না');
+    try {
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'profileUpdate', email: u.email, password, confirm }) }).then(x => x.json());
+      if (!r.ok) throw new Error(r.error || 'ব্যর্থ');
+      toast('পাসওয়ার্ড বদলানো হয়েছে');
+    } catch (err) { toast(err.message || 'পাসওয়ার্ড বদলানো যায়নি'); }
+    menu.classList.remove('open');
+  };
+  const lo = document.getElementById('profLogout');
+  if (lo) lo.onclick = () => {
+    try { sessionStorage.removeItem('mcUser'); localStorage.removeItem('mcUser'); } catch {}
+    location.href = 'login.html';
+  };
+}
+
 function requireAuthUI() {
   const user = getUser();
   const logged = !!user;
-  const chip = document.getElementById('userChip');
   const navLogin = document.getElementById('navLogin');
   const navLogout = document.getElementById('navLogout');
   const genderIcon = (user && user.gender === 'female') ? '👩' : (user && user.gender === 'male') ? '👨' : '👤';
-  if (chip) {
-    if (logged) {
-      chip.innerHTML = '<a href="profile.html" style="color:inherit;text-decoration:none;font-weight:600">' + genderIcon + ' ' + (user.name || user.email || '') + '</a>';
-    } else chip.textContent = '';
-  }
-  const navProfile = document.getElementById('navProfile');
-  if (navProfile) navProfile.style.display = logged ? 'inline-flex' : 'none';
+  const profWrap = document.getElementById('profWrap');
+  const profBtn = document.getElementById('profBtn');
+  if (profWrap) profWrap.hidden = !logged;
   if (navLogin) navLogin.style.display = logged ? 'none' : '';
-  if (navLogout) {
-    navLogout.style.display = logged ? '' : 'none';
-    navLogout.onclick = () => {
-      try { sessionStorage.removeItem('mcUser'); localStorage.removeItem('mcUser'); } catch {}
-      location.href = 'login.html';
-    };
+  if (logged && profBtn) {
+    if (user.avatar && String(user.avatar).indexOf('data:image/') === 0) {
+      profBtn.innerHTML = '<img src="' + user.avatar + '" alt="">';
+    } else {
+      profBtn.textContent = genderIcon;
+    }
+    const pn = document.getElementById('profName');
+    const pm = document.getElementById('profMail');
+    if (pn) pn.textContent = user.name || 'ইউজার';
+    if (pm) pm.textContent = user.email || user.phone || '';
   }
+  wireProfileMenu();
   // লগইন ছাড়া: #check (অবস্থা) বা #admin (অ্যাডমিন পাসওয়ার্ড প্যানেল)
   const site = document.getElementById('site');
   if (!site) return logged;
@@ -1243,30 +1347,72 @@ $('#check').onsubmit = e => { e.preventDefault(); watch(String(new URLSearchPara
 setInterval(() => { if (watching && !document.hidden && !$('#site').hidden) watch(watching, true); }, 60000);
 if (track) { $('#result').scrollIntoView(); watch(String(new URLSearchParams({track}))); }
 
-// ---- সহজ ও পরিষ্কার লগইন ----
-$('#login').innerHTML = `<img src="logo.png" alt=""><h2>এডমিন প্রবেশ</h2><input type="password" id="pass" placeholder="পাসওয়ার্ড" aria-label="পাসওয়ার্ড" autocomplete="current-password" autocapitalize="off" required><label><input type="checkbox" id="peek">পাসওয়ার্ড দেখুন</label><button>প্রবেশ করুন</button><p id="loginmsg" role="alert"></p>`;
-$('#peek').onchange = e => $('#pass').type = e.target.checked ? 'text' : 'password';
+// ---- অ্যাডমিন লগইন (ফর্ম স্ট্রাকচার রাখা) ----
+(function setupAdminLogin() {
+  const form = document.getElementById('login');
+  if (!form) return;
+  // peek checkbox if missing
+  if (!document.getElementById('peek')) {
+    const lab = document.createElement('label');
+    lab.className = 'adm-peek';
+    lab.innerHTML = '<input type="checkbox" id="peek"> পাসওয়ার্ড দেখুন';
+    const pass = document.getElementById('pass');
+    if (pass && pass.parentNode) pass.parentNode.insertAdjacentElement('afterend', lab);
+  }
+  const peek = document.getElementById('peek');
+  if (peek) peek.onchange = e => { const p = document.getElementById('pass'); if (p) p.type = e.target.checked ? 'text' : 'password'; };
+})();
 async function enter(password) {
-  const msg = $('#loginmsg'), button = $('#login button');
+  const msg = document.getElementById('loginmsg');
+  const button = document.querySelector('#login button[type=submit], #login button');
   if (busy) return;
-  pw = password; button.disabled = true; msg.textContent = 'যাচাই হচ্ছে… কয়েক সেকেন্ড অপেক্ষা করুন';
-  const ok = await api({action:'list'});
-  button.disabled = false;
-  if (!ok) return msg.textContent = lastError;
-  msg.textContent = '';
+  pw = password;
+  if (button) button.disabled = true;
+  if (msg) msg.textContent = 'যাচাই হচ্ছে… কয়েক সেকেন্ড অপেক্ষা করুন';
+  const ok = await api({ action: 'list' });
+  if (button) button.disabled = false;
+  if (!ok) { if (msg) msg.textContent = lastError; return; }
+  if (msg) msg.textContent = '';
   try { sessionStorage.setItem('mk', pw); } catch {}
-  $('#login').hidden = true; $('#panel').hidden = false; $('#pass').value = '';
-  try { draw(); } catch (err) { $('#view').textContent = 'প্যানেল দেখাতে সমস্যা: ' + err.message; }
+  const loginEl = document.getElementById('login');
+  const panel = document.getElementById('panel');
+  if (loginEl) loginEl.hidden = true;
+  if (panel) panel.hidden = false;
+  const pass = document.getElementById('pass');
+  if (pass) pass.value = '';
+  try { draw(); } catch (err) {
+    const v = document.getElementById('view');
+    if (v) v.textContent = 'প্যানেল দেখাতে সমস্যা: ' + err.message;
+  }
 }
 $('#login').onsubmit = e => { e.preventDefault(); enter($('#pass').value); };
-// রিফ্রেশ করলে আবার পাসওয়ার্ড লাগবে না
-function resume() { let saved; try { saved = sessionStorage.getItem('mk'); } catch {} if (saved && !$('#admin').hidden && $('#panel').hidden) enter(saved); }
+function resume() {
+  let saved;
+  try { saved = sessionStorage.getItem('mk'); } catch {}
+  if (saved && !$('#admin').hidden && $('#panel').hidden) enter(saved);
+}
 $('#go').addEventListener('click', resume);
 resume();
-const logout = document.createElement('button');
-logout.textContent = 'লগআউট'; logout.style.background = 'var(--rose)';
-logout.onclick = () => { try { sessionStorage.removeItem('mk'); } catch {} location.hash = ''; location.reload(); };
-$('#panel').prepend(logout);
+(function placeAdmLogout() {
+  let btn = document.getElementById('admLogout');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.id = 'admLogout';
+    btn.type = 'button';
+    btn.textContent = 'অ্যাডমিন লগআউট';
+    const foot = document.querySelector('.adm-side-foot');
+    if (foot) foot.appendChild(btn);
+    else {
+      const panel = document.getElementById('panel');
+      if (panel) panel.prepend(btn);
+    }
+  }
+  btn.onclick = () => {
+    try { sessionStorage.removeItem('mk'); sessionStorage.removeItem('mcAdmin'); } catch {}
+    location.hash = '';
+    location.reload();
+  };
+})();
 
 // ---- মোশন ----
 document.body.insertAdjacentHTML('beforeend', '<div id="progress"></div>');
