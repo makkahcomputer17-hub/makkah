@@ -60,7 +60,7 @@
     opts = opts || {};
     var logo = opts.logo || 'logo.png';
     container.innerHTML =
-      '<div class="sc-root" role="img" aria-label="animation">' +
+      '<div class="sc-root" role="img" aria-label="অ্যানিমেশন">' +
       '<div class="sc-stage">' +
       '<div class="sc-floor"></div>' +
       '<div class="sc-glow" id="scGlow"></div>' +
@@ -68,7 +68,7 @@
       '<div class="sc-desk-leg l"></div><div class="sc-desk-leg r"></div>' +
       '<div class="sc-desk-top"></div>' +
       '<div class="sc-pc"><div class="sc-monitor"><div class="sc-screen" id="scScreen">' +
-      '<img src="' + logo + '" alt="logo" onerror="this.style.display=\'none\'">' +
+      '<img src="' + logo + '" alt="লোগো" onerror="this.style.display=\'none\'">' +
       '</div></div><div class="sc-stand"></div><div class="sc-base"></div></div>' +
       '</div>' +
       '<div class="sc-chair"><div class="sc-chair-back"></div><div class="sc-chair-seat"></div>' +
@@ -98,6 +98,7 @@
       return;
     }
 
+    // force reflow then walk
     void char.offsetWidth;
     char.classList.add('walk');
 
